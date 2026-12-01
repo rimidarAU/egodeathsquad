@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>KNN 24 Live · Debate</title>
+<meta name="description" content="A fictional cable news studio for the fictional Republic of Kessarine. Silent, live, and entirely made up.">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FF2D95'/%3E%3Cpath d='M8 8h16M8 16h12M8 24h16' fill='none' stroke='%230A0A0B' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-sun" viewBox="0 0 8 8"><g fill="currentColor"><rect x="3" y="0" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="0" y="3" width="1" height="2"/><rect x="7" y="3" width="1" height="2"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="2" width="4" height="4"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 8 8"><g fill="currentColor"><rect x="0" y="4" width="8" height="2"/><rect x="2" y="2" width="4" height="2"/><rect x="1" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/></g></symbol>
+  <symbol id="i-rain" viewBox="0 0 8 8"><g fill="currentColor"><rect x="1" y="0" width="6" height="2"/><rect x="0" y="2" width="8" height="2"/><rect x="2" y="5" width="1" height="2"/><rect x="5" y="5" width="1" height="2"/><rect x="4" y="6" width="1" height="2"/></g></symbol>
+  <symbol id="i-fog" viewBox="0 0 8 8"><g fill="currentColor"><rect x="0" y="1" width="8" height="1"/><rect x="1" y="3" width="6" height="1"/><rect x="0" y="5" width="8" height="1"/><rect x="2" y="7" width="4" height="1"/></g></symbol>
+  <symbol id="i-frost" viewBox="0 0 8 8"><g fill="currentColor"><rect x="3" y="0" width="2" height="8"/><rect x="0" y="3" width="8" height="2"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/></g></symbol>
+</svg>
+
+<div class="shell">
+  <div class="status mono-label"><span class="live">On air</span><span>Fictional country · fictional people · no speaking yet</span></div>
+
+  <main class="wrap">
+    <header class="masthead">
+      <div class="mono-label">Debate / File 001 · Simulation</div>
+      <h1>KNN<span class="dot">.</span><span class="lime">24</span></h1>
+      <p class="lede">The Kessarine News Network, live from the Quillmarsh studio. Two anchors, one desk. Nothing here is real, and nobody is talking yet.</p>
+    </header>
+
+    <section class="broadcast" aria-label="Simulated live news broadcast">
+      <div class="set">
+        <div class="bug">
+          <span class="bug-logo">KNN 24</span>
+          <span class="tally">LIVE</span>
+          <span class="clock" id="clock">--:--:--</span>
+        </div>
+
+        <div class="stage">
+          <figure class="anchor" id="anchor-a">
+            <canvas id="canvas-a" width="180" height="220" role="img" aria-label="Studio portrait of Margit Halloway-Tesk, animated and silent"></canvas>
+            <figcaption class="chyron">
+              <span class="chy-name">Margit Halloway-Tesk</span>
+              <span class="chy-title">Senior Anchor · Evening Desk</span>
+            </figcaption>
+          </figure>
+          <figure class="anchor" id="anchor-b">
+            <canvas id="canvas-b" width="180" height="220" role="img" aria-label="Studio portrait of Teodor Brannick-Osei, animated and silent"></canvas>
+            <figcaption class="chyron chyron-b">
+              <span class="chy-name">Teodor Brannick-Osei</span>
+              <span class="chy-title">Weather &amp; Science Desk</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <aside class="weather" aria-labelledby="wx-title">
+          <h2 id="wx-title" class="mono-label">Weather · Kessarine Met</h2>
+          <table class="wx">
+            <thead>
+              <tr><th scope="col">Town</th><th scope="col">Today</th><th scope="col">Tue</th><th scope="col">Hi / Lo</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Quillmarsh<small>coast</small></th>
+                <td><svg class="ico"><use href="#i-cloud"/></svg></td>
+                <td><svg class="ico"><use href="#i-rain"/></svg></td>
+                <td>14° / 9°</td>
+              </tr>
+              <tr>
+                <th scope="row">Pellford<small>inland</small></th>
+                <td><svg class="ico"><use href="#i-sun"/></svg></td>
+                <td><svg class="ico"><use href="#i-cloud"/></svg></td>
+                <td>18° / 10°</td>
+              </tr>
+              <tr>
+                <th scope="row">Orrin Bay<small>harbour</small></th>
+                <td><svg class="ico"><use href="#i-fog"/></svg></td>
+                <td><svg class="ico"><use href="#i-sun"/></svg></td>
+                <td>12° / 7°</td>
+              </tr>
+              <tr>
+                <th scope="row">Tessing Hts<small>hills</small></th>
+                <td><svg class="ico"><use href="#i-frost"/></svg></td>
+                <td><svg class="ico"><use href="#i-cloud"/></svg></td>
+                <td>6° / −2°</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="wx-foot">Fog banks at Orrin Bay clear by lunchtime. Frost on the hills until ten.</p>
+        </aside>
+
+        <div class="breaking">
+          <span class="mono-label breaking-tag">Breaking</span>
+          <span id="breaking-text">Orrin Bay lighthouse adds a fifth stripe for the spring season</span>
+        </div>
+      </div>
+
+      <div class="ticker" aria-label="Scrolling headlines">
+        <div class="ticker-track">
+          <div class="ticker-group">
+            <span>Ferry to Lower Quillmarsh delayed 40 minutes after a goose boards without a ticket</span>
+            <span>Marrow Festival crowns a 61 kg winner in Pellford</span>
+            <span>Kessarine Rail adds a request stop at the Lantern Square kite field</span>
+            <span>Local bakery Crumb &amp; Co. wins the Golden Loaf for a seventh year</span>
+            <span>Tessing Heights council approves a bench shaped like a whale</span>
+            <span>Pellford kite festival postponed as the wind takes a holiday</span>
+          </div>
+          <div class="ticker-group" aria-hidden="true">
+            <span>Ferry to Lower Quillmarsh delayed 40 minutes after a goose boards without a ticket</span>
+            <span>Marrow Festival crowns a 61 kg winner in Pellford</span>
+            <span>Kessarine Rail adds a request stop at the Lantern Square kite field</span>
+            <span>Local bakery Crumb &amp; Co. wins the Golden Loaf for a seventh year</span>
+            <span>Tessing Heights council approves a bench shaped like a whale</span>
+            <span>Pellford kite festival postponed as the wind takes a holiday</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bios" aria-labelledby="bios-title">
+      <h2 id="bios-title" class="mono-label">Who is on the desk</h2>
+      <div class="bio-grid">
+        <details class="bio">
+          <summary><span class="bio-name">Margit Halloway-Tesk</span><span class="bio-role">Senior Anchor</span></summary>
+          <p>Fifty-eight. Grew up in Orrin Bay, where her father piloted fishing boats through the morning fog and taught her to read a harbour by its bells. Joined the school radio club at fourteen and never really left a microphone. Spent twenty-two years on the Kessarine evening desk. Owns sixty-one fountain pens, one for each fair she has covered, and wears reading glasses that she pretends not to need.</p>
+          <p>Does the crossword before every broadcast, in pen. Grows prize marrows on the balcony of her flat in Quillmarsh.</p>
+        </details>
+        <details class="bio">
+          <summary><span class="bio-name">Teodor Brannick-Osei</span><span class="bio-role">Weather &amp; Science Desk</span></summary>
+          <p>Forty-one. Spent six years as a weather-balloon technician at the Tessing Heights observatory, launching instruments into the cold before dawn. He moved to broadcasting after explaining a fog bank to a live audience with a single bowl of water and a candle, and the producers never let him go back.</p>
+          <p>Keeps a tortoise named Admiral Pemberton who has outlived three forecasts. Carries a red pen in his breast pocket and checks the barometer out of habit before every hit.</p>
+        </details>
+      </div>
+      <p class="note">Everyone, town, country and event on this page is fictional. The anchors are silent until someone asks them to speak.</p>
+    </section>
+  </main>
+
+  <footer class="mono-label"><span>End of file</span><span>Kessarine is fictional</span></footer>
+</div>
+
+<script src="studio.js"></script>
+</body>
+</html>

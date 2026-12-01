@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Codec call | EgoDeathSquad</title>
+<meta name="description" content="A sixty-minute codec call between the Colonel (effigy) and the Synthsona. Ten calls, two voices, no answers.">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  :root { --bg: #0A0A0B; --line: #2B2B2F; --panel: #121214; --text: #EDEDE6; --dim: #9A9A92; --lime: #C8FF2E; --pink: #FF2D95; --cyan: #19E3FF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body { color: var(--text); font-family: 'Space Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; overflow-x: hidden; }
+  .mono-label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .shell { max-width: 1200px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .status, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 12px 24px; color: var(--dim); }
+  .status { border-bottom: 1px solid var(--line); }
+  footer { border-top: 1px solid var(--line); }
+  .status .live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--pink); }
+  .status a, footer a { color: var(--dim); }
+  main { display: flex; flex-direction: column; background: var(--lime); color: var(--bg); padding: 24px 24px 20px; min-height: 260px; overflow: hidden; }
+  .top { display: flex; justify-content: space-between; gap: 16px; }
+  .barcode { width: 150px; height: 44px; flex: none; background: repeating-linear-gradient(90deg, var(--bg) 0 2px, transparent 2px 5px, var(--bg) 5px 6px, transparent 6px 10px, var(--bg) 10px 14px, transparent 14px 16px, var(--bg) 16px 17px, transparent 17px 21px); }
+  h1 { margin: auto 0 0; padding-top: 24px; font-family: 'Archivo', 'Arial Black', sans-serif; font-stretch: 125%; font-weight: 900; font-size: clamp(44px, min(12.5vw, 26vh), 170px); line-height: 0.84; letter-spacing: -0.045em; text-transform: uppercase; margin-left: -0.04em; }
+  h1 .dot { color: var(--pink); }
+  .bottom { margin-top: 16px; padding-top: 12px; border-top: 3px solid var(--bg); }
+  .hazard { height: 12px; background: repeating-linear-gradient(-45deg, var(--lime) 0 14px, var(--bg) 14px 28px); flex: none; }
+  .wrap { padding: 28px 24px; display: flex; flex-direction: column; gap: 28px; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .section-head .mono-label { color: var(--dim); }
+  h2 { margin: 0; font-family: 'Archivo', 'Arial Black', sans-serif; font-stretch: 112%; font-weight: 900; font-size: clamp(22px, 4vw, 34px); letter-spacing: -0.02em; text-transform: uppercase; }
+
+  /* codec panel */
+  .frame { background: var(--panel); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+  .freq { display: flex; justify-content: space-between; gap: 12px; color: var(--dim); flex-wrap: wrap; }
+  .freq strong { color: var(--lime); font-weight: 700; }
+  .portraits { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .who { margin: 0; position: relative; border: 2px solid var(--line); background: var(--bg); padding: 8px; transition: border-color .15s, opacity .15s; opacity: .42; }
+  .who.on { opacity: 1; }
+  .who[data-who="C"].on { border-color: var(--lime); }
+  .who[data-who="S"].on { border-color: var(--cyan); }
+  .who img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .who figcaption { margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  .who[data-who="C"] figcaption { color: var(--lime); }
+  .who[data-who="S"] figcaption { color: var(--cyan); }
+  .lamp { width: 10px; height: 10px; background: var(--line); flex: none; }
+  .who.on .lamp { background: var(--pink); }
+  .line { min-height: 9.5em; border-left: 4px solid var(--line); padding: 4px 0 4px 16px; }
+  .speaker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .speaker.is-c { color: var(--lime); }
+  .speaker.is-s { color: var(--cyan); }
+  #line-text { margin: 0; font-size: clamp(15px, 2.2vw, 19px); line-height: 1.5; overflow-wrap: anywhere; }
+  .progress-track { height: 4px; background: var(--line); }
+  #progress { height: 100%; width: 0; background: var(--pink); transition: width .2s; }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  .controls .group { display: flex; gap: 12px; }
+  .controls .mono-label { color: var(--dim); overflow-wrap: anywhere; }
+  button { font: inherit; cursor: pointer; background: transparent; color: var(--text); border: 1px solid var(--lime); padding: 10px 18px; min-width: 96px; min-height: 44px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  button:hover:not(:disabled) { background: var(--lime); color: var(--bg); }
+  button:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+  button:disabled { opacity: .3; cursor: default; border-color: var(--line); }
+
+  /* video slot */
+  .video-slot { background: var(--panel); border: 1px dashed var(--line); padding: 28px 20px; color: var(--dim); }
+  .video-slot p { margin: 0 0 8px; }
+  .video-slot p:last-child { margin: 0; }
+  .video-slot .mono-label { color: var(--cyan); }
+  video { display: block; width: 100%; height: auto; background: #000; border: 1px solid var(--line); }
+
+  /* transcript */
+  .transcript { display: flex; flex-direction: column; gap: 22px; }
+  .call-head { margin: 0 0 8px; color: var(--lime); }
+  .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .tline { display: flex; gap: 14px; align-items: flex-start; width: 100%; min-width: 0; text-align: left; border: 1px solid transparent; border-left: 3px solid var(--line); background: transparent; padding: 10px 12px; min-height: 0; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text); }
+  .tline:hover:not(:disabled) { background: var(--panel); color: var(--text); }
+  .tline.is-c { border-left-color: var(--lime); }
+  .tline.is-s { border-left-color: var(--cyan); }
+  .tline.current { background: var(--panel); border-color: var(--pink); }
+  .tline .tag { flex: none; width: 4.2em; padding-top: 2px; font-size: 11px; }
+  .tline.is-c .tag { color: var(--lime); }
+  .tline.is-s .tag { color: var(--cyan); }
+  .tline .tbody { min-width: 0; overflow-wrap: anywhere; }
+
+  .note { color: var(--dim); max-width: 70ch; margin: 0; }
+  .note.hint { font-size: 12px; }
+  .section-head + * { margin-top: 18px; }
+
+  @media (max-width: 720px) {
+    .status, footer, main { padding-left: 16px; padding-right: 16px; }
+    .wrap { padding: 22px 16px; }
+    .frame { padding: 12px; gap: 14px; }
+    .portraits { gap: 10px; }
+    .who { padding: 6px; }
+    .barcode { width: 96px; height: 34px; }
+    .controls button { flex: 1 1 0; min-width: 0; }
+    .tline .tag { width: 3.4em; }
+  }
+  @media (prefers-reduced-motion: reduce) { .who, #progress { transition: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="status mono-label"><span class="live">Online</span><span>egodeathsquad.au/codec</span></div>
+  <main>
+    <div class="top mono-label">
+      <div>File 002 / Codec call<br>Subject: two voices</div>
+      <div class="barcode" aria-hidden="true"></div>
+    </div>
+    <h1>Codec<br>call<span class="dot">.</span></h1>
+    <div class="bottom mono-label">Colonel (effigy) &amp; Synthsona &middot; 10 calls &middot; 60 min</div>
+  </main>
+  <div class="hazard" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <section aria-labelledby="panel-h">
+      <div class="section-head">
+        <h2 id="panel-h">On the channel</h2>
+        <span class="mono-label">File 002 / Live panel</span>
+      </div>
+      <div class="frame">
+        <div class="freq mono-label"><span>Freq <strong>141.37</strong></span><span id="call-label">Call 01 / 10</span></div>
+        <div class="portraits">
+          <figure class="who" data-who="C">
+            <img src="effigy.png" width="300" height="300" alt="The Colonel: a grey effigy in uniform with a text field for a face">
+            <figcaption><span>Colonel (effigy)</span><span class="lamp" aria-hidden="true"></span></figcaption>
+          </figure>
+          <figure class="who" data-who="S">
+            <img src="synth.png" width="300" height="300" alt="The synthsona: a grey portrait of a figure with a bell-tone voice">
+            <figcaption><span>Synthsona</span><span class="lamp" aria-hidden="true"></span></figcaption>
+          </figure>
+        </div>
+        <div class="line" aria-live="polite">
+          <p id="line-speaker" class="speaker"></p>
+          <p id="line-text"></p>
+        </div>
+        <div class="progress-track" aria-hidden="true"><div id="progress"></div></div>
+        <div class="controls">
+          <div class="group">
+            <button type="button" id="prev">Prev</button>
+            <button type="button" id="next">Next</button>
+          </div>
+          <span id="counter" class="mono-label">Line 1 / 88</span>
+        </div>
+        <p class="note hint">Use the buttons or the arrow keys. Choose any line in the transcript to jump to it.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="video-h">
+      <div class="section-head">
+        <h2 id="video-h">The video</h2>
+        <span class="mono-label">File 002 / Recording</span>
+      </div>
+      <div class="video-slot">
+        <p class="mono-label">Not hosted here yet</p>
+        <p>The sixty-minute recording of this call is not on the page yet. Its file is too large to sit in this repository.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="transcript-h">
+      <div class="section-head">
+        <h2 id="transcript-h">Transcript</h2>
+        <span class="mono-label">File 002 / 10 calls</span>
+      </div>
+      <div id="transcript" class="transcript"></div>
+    </section>
+  </div>
+
+  <footer class="mono-label"><span>End of file</span><span>egodeathsquad.au///</span></footer>
+</div>
+<script src="calls.js"></script>
+<script src="codec.js"></script>
+</body>
+</html>

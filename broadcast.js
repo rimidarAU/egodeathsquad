@@ -10,15 +10,16 @@
   /* Voices come from the browser, which does not say whether a voice is male or female.
      These lists recognise the common ones by name. */
   var FEMALE_NAMES = /female|samantha|karen|moira|tessa|victoria|fiona|serena|kate|martha|susan|hazel|zira|aria|jenny|sonia|natasha|libby|catherine|allison|ava|nicky|michelle|emma|amy|salli|joanna|google us english/i;
-  var MALE_NAMES = /(^|[^e])male|daniel|alex\b|fred\b|oliver|arthur|gordon|aaron|rishi|david|mark\b|george|guy\b|ryan|william|james|thomas|brian|russell|lee\b|tom\b/i;
+  var MALE_NAMES = /(^|[^e])male|daniel|alex\b|oliver|arthur|gordon|aaron|rishi|david|mark\b|george|guy\b|ryan|william|james|thomas|brian|russell|lee\b|tom\b/i;
   // Margit: a female voice, British or Australian for preference. Teodor: a male voice, American for preference.
   var WANT = {
     a: { names: FEMALE_NAMES, others: MALE_NAMES, langs: ['en-GB', 'en-AU', 'en-IE', 'en-ZA'] },
     b: { names: MALE_NAMES, others: FEMALE_NAMES, langs: ['en-US', 'en-CA'] }
   };
+  var NOVELTY_NAMES = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred\b|grandma|grandpa|eddy|flo\b|reed\b|rocko|sandy|shelley/i;   // includes Apple's retro robot voices
   var chosen = null;   // { a: {voice, pitch}, b: {voice, pitch} }, worked out once the voices have loaded
 
-  var state = { started: false, hourKey: null, hour: null, turn: 0, nextAt: 0, bumperOn: false };
+  var state = { started: false, hourKey: null, hour: null, turn: 0, nextAt: 0, bumperOn: false, utter: null, spokeAt: 0, spokeFor: 0 };
   window.KNNSpeaking = { a: false, b: false };
 
   var startBtn = document.getElementById('start');
@@ -34,6 +35,7 @@
     var idx = want.langs.indexOf(lang);
     if (idx >= 0) score += 4 - idx * 0.5;                     // preferred accent
     if (/natural|enhanced|premium|neural/i.test(v.name)) score += 2;   // the better-quality voices
+    if (NOVELTY_NAMES.test(v.name)) score -= 25;                        // joke and robot voices
     if (v.localService) score += 0.5;                         // works without the network
     return score;
   }
@@ -71,14 +73,45 @@
     var gap = (pause || 0.6) * 1000;
     var v = voiceFor(anchor);
     if (v.voice) u.voice = v.voice;
+    // say which language this is; some phones otherwise read English with a non-English voice, or stay silent
+    u.lang = v.voice && v.voice.lang ? v.voice.lang.replace('_', '-') : 'en-US';
     u.pitch = v.pitch;
     u.rate = RATE;
+    u.volume = 1;
     u.onstart = function () { window.KNNSpeaking[anchor] = true; };
     u.onend = u.onerror = function () {
       window.KNNSpeaking[anchor] = false;
+      if (state.utter === u) { state.utter = null; state.spokeAt = 0; }
       state.nextAt = Date.now() + gap;   // the beat before the next line, or the silence after a scene
     };
+    state.utter = u;                     // keep hold of it: some browsers drop the end event otherwise
+    state.spokeAt = Date.now();
+    state.spokeFor = 6000 + text.length * 130;   // generous allowance for this line, for the watchdog
+    try { speechSynthesis.resume(); } catch (e) { /* not paused */ }
     speechSynthesis.speak(u);
+  }
+
+  /* Speaks the next line if it is time. Called from the clock, and directly from the Start tap:
+     phones only allow speech that begins from a tap, and that first tap unlocks the rest. */
+  function trySpeak(sec) {
+    if (!state.started || !hasSpeech) return;
+    if (speechSynthesis.speaking || speechSynthesis.pending) {
+      // watchdog: phones sometimes leave the engine "speaking" for ever, which would silence the hour
+      if (state.spokeAt && Date.now() - state.spokeAt > state.spokeFor) {
+        speechSynthesis.cancel();
+        state.spokeAt = 0;
+        state.utter = null;
+        window.KNNSpeaking.a = false;
+        window.KNNSpeaking.b = false;
+        state.nextAt = Date.now() + 300;
+      }
+      return;
+    }
+    var phase = window.KNNScript.phaseAt(sec);
+    if (!phase) return;
+    if (Date.now() < state.nextAt) return;
+    var turn = window.KNNScript.nextTurn(state.hour, phase.kind);
+    if (turn && turn.text) speak(turn.anchor, turn.text, turn.pause);
   }
 
   function stopSpeech() {
@@ -234,16 +267,7 @@
     // safety: the track may only play inside the bumper window
     if (!inBumper && track && !track.paused) forceEndOfBumper();
     if (inBumper) { stopSpeech(); return; }
-    if (!state.started || !hasSpeech) return;
-    if (speechSynthesis.speaking || speechSynthesis.pending) return;
-
-    var phase = window.KNNScript.phaseAt(sec);
-    if (!phase) return;
-
-    if (Date.now() < state.nextAt) return;
-
-    var turn = window.KNNScript.nextTurn(state.hour, phase.kind);
-    if (turn && turn.text) speak(turn.anchor, turn.text, turn.pause);
+    trySpeak(sec);
   }
 
   if (startBtn) {
@@ -264,12 +288,26 @@
         var p = track.play();
         if (p && p.then) p.then(function () { track.pause(); track.currentTime = 0; }, function () {});
       }
-      if (hasSpeech) { speechSynthesis.getVoices(); chosen = null; }
+      if (hasSpeech) {
+        speechSynthesis.getVoices();
+        chosen = null;
+        if (sec >= BUMPER_AT) {
+          // nothing to say during the bumper, but speech must still be unlocked by this tap for later
+          try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* ignore */ }
+        } else {
+          trySpeak(sec);               // the first line starts inside the tap itself
+        }
+      }
       startBtn.classList.add('done');
     });
   }
 
   if (hasSpeech && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', function () { chosen = null; });
+
+  // phones pause speech when the page is hidden; pick it up again when it comes back
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && hasSpeech) { try { speechSynthesis.resume(); } catch (e) { /* ignore */ } }
+  });
 
   tick();
   setInterval(tick, 500);

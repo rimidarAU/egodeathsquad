@@ -5,8 +5,18 @@
   'use strict';
 
   var BUMPER_AT = 3300;             // 55:00 past the hour
-  var PITCH = { a: 0.8, b: 1.3 };   // two distinct voices even on one system voice
   var RATE = 0.95;
+
+  /* Voices come from the browser, which does not say whether a voice is male or female.
+     These lists recognise the common ones by name. */
+  var FEMALE_NAMES = /female|samantha|karen|moira|tessa|victoria|fiona|serena|kate|martha|susan|hazel|zira|aria|jenny|sonia|natasha|libby|catherine|allison|ava|nicky|michelle|emma|amy|salli|joanna|google us english/i;
+  var MALE_NAMES = /(^|[^e])male|daniel|alex\b|fred\b|oliver|arthur|gordon|aaron|rishi|david|mark\b|george|guy\b|ryan|william|james|thomas|brian|russell|lee\b|tom\b/i;
+  // Margit: a female voice, British or Australian for preference. Teodor: a male voice, American for preference.
+  var WANT = {
+    a: { names: FEMALE_NAMES, others: MALE_NAMES, langs: ['en-GB', 'en-AU', 'en-IE', 'en-ZA'] },
+    b: { names: MALE_NAMES, others: FEMALE_NAMES, langs: ['en-US', 'en-CA'] }
+  };
+  var chosen = null;   // { a: {voice, pitch}, b: {voice, pitch} }, worked out once the voices have loaded
 
   var state = { started: false, hourKey: null, hour: null, turn: 0, nextAt: 0, bumperOn: false };
   window.KNNSpeaking = { a: false, b: false };
@@ -16,11 +26,43 @@
   var track = document.getElementById('track');
   var hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 
+  function scoreVoice(v, want) {
+    var lang = (v.lang || '').replace('_', '-');
+    var score = 0;
+    if (want.names.test(v.name)) score += 10;                 // sounds like the right sex
+    else if (want.others.test(v.name)) score -= 10;           // sounds like the wrong one
+    var idx = want.langs.indexOf(lang);
+    if (idx >= 0) score += 4 - idx * 0.5;                     // preferred accent
+    if (/natural|enhanced|premium|neural/i.test(v.name)) score += 2;   // the better-quality voices
+    if (v.localService) score += 0.5;                         // works without the network
+    return score;
+  }
+
+  /* Picks a voice for each anchor. If the browser has nothing recognisably female or male,
+     or only one usable voice, the two are told apart by pitch instead. */
+  function chooseVoices() {
+    var voices = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang || ''); });
+    if (!voices.length) return { a: { voice: null, pitch: 1.25 }, b: { voice: null, pitch: 0.75 } };
+    function best(who, avoid) {
+      var top = null, topScore = -Infinity;
+      voices.forEach(function (v) {
+        if (v === avoid && voices.length > 1) return;
+        var sc = scoreVoice(v, WANT[who]);
+        if (sc > topScore) { top = v; topScore = sc; }
+      });
+      return { voice: top, matched: topScore >= 10 };
+    }
+    var a = best('a', null), b = best('b', a.voice);
+    return {
+      a: { voice: a.voice, pitch: a.matched ? 1.0 : 1.25 },
+      b: { voice: b.voice, pitch: b.matched ? (b.voice === a.voice ? 0.75 : 0.95) : 0.75 }
+    };
+  }
+
   function voiceFor(anchor) {
-    if (!hasSpeech) return null;
-    var voices = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
-    if (!voices.length) return null;
-    return anchor === 'a' ? voices[0] : voices[voices.length > 1 ? 1 : 0];
+    if (!hasSpeech) return { voice: null, pitch: 1 };
+    if (!chosen || !chosen[anchor].voice) chosen = chooseVoices();   // voices can arrive late; keep trying until there are some
+    return chosen[anchor];
   }
 
   function speak(anchor, text, pause) {
@@ -28,8 +70,8 @@
     var u = new SpeechSynthesisUtterance(text);
     var gap = (pause || 0.6) * 1000;
     var v = voiceFor(anchor);
-    if (v) u.voice = v;
-    u.pitch = PITCH[anchor];
+    if (v.voice) u.voice = v.voice;
+    u.pitch = v.pitch;
     u.rate = RATE;
     u.onstart = function () { window.KNNSpeaking[anchor] = true; };
     u.onend = u.onerror = function () {
@@ -222,10 +264,12 @@
         var p = track.play();
         if (p && p.then) p.then(function () { track.pause(); track.currentTime = 0; }, function () {});
       }
-      if (hasSpeech) speechSynthesis.getVoices();
+      if (hasSpeech) { speechSynthesis.getVoices(); chosen = null; }
       startBtn.classList.add('done');
     });
   }
+
+  if (hasSpeech && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', function () { chosen = null; });
 
   tick();
   setInterval(tick, 500);

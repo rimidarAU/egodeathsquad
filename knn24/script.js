@@ -49,13 +49,23 @@
     'sunny spells that nobody asked for',
     'frost on the high ground until ten',
     'a steady northerly, which I am told is not personal',
-    'low cloud and a general feeling of Tuesday'
+    'low cloud and a general feeling of Tuesday',
+    'drizzle with intentions',
+    'a clear morning, followed by a clear warning',
+    'mist that has been asked to move along',
+    'bright intervals, each shorter than the last',
+    'thunder, somewhere it should not be',
+    'a mild evening and a suspicious night'
   ];
 
   var ITEMS = [
     'the good stapler', 'the last biscuit', 'the office plant called Gerald',
     'the borrowed red pen', 'the thermostat', 'the kettle in the green room',
-    'the chair that squeaks', 'the umbrella from the Pellford shoot'
+    'the chair that squeaks', 'the umbrella from the Pellford shoot',
+    'the lamp that flickers',
+    'the spare tie',
+    'the calendar that is stuck on Thursday',
+    'the mug with no handle'
   ];
   var GRUDGES = [
     'who sat at this desk first',
@@ -63,7 +73,11 @@
     'who said "obviously" in that tone',
     'who took the good microphone home',
     'who laughed during the flood bulletin',
-    'who has been reading off the wrong card for ten years'
+    'who has been reading off the wrong card for ten years',
+    'who waved at the end of the Tuesday bulletin',
+    'who told the newsroom about the incident',
+    'who keeps moving the weather map',
+    'who said good evening first'
   ];
 
   /* ---------- the story log ----------
@@ -231,6 +245,104 @@
               ['O', 'The card did not say. I just know.'],
               ['L', 'How do we just know things?']],
       viewer: 'The lighthouse was for the ships. This is for you. Only you. Do you understand how heavy that is?'
+    },
+    {
+      id: 'choir', name: 'the Harrowmere choir',
+      report: [
+        "The Harrowmere choir has been asked to sing more quietly, after complaints from the next town.",
+        "The next town is nine miles away."
+      ],
+      twist1: [['L', "The Harrowmere choir has agreed to sing more quietly."],
+               ['O', "That seems reasonable of them."],
+               ['L', "The complaints have continued. People in Dunlow Cross say they can still hear it when the choir is not rehearsing."],
+               ['O', "Then what are they hearing?"],
+               ['L', "The choir would also like to know."]],
+      twist2: [['L', "Dunlow Cross has begun to sing back."],
+               ['O', "In protest?"],
+               ['L', "In harmony. Nobody there remembers learning the tune."]],
+      dispute: [['L', "You hummed. During the choir story. You hummed along."],
+                ['O', "There was no music. It was a script."],
+                ['L', "And yet you found something to hum along to."],
+                ['O', "It is called warmth. You should try it on a Thursday."]],
+      doubt: [['L', "What did the choir sound like?"],
+              ['O', "We did not play a clip."],
+              ['L', "We never play clips. We have never once heard anything from outside this room."],
+              ['O', "I can hear a hum."],
+              ['L', "That is not the choir, {O}."]],
+      viewer: "You could have sung back. Dunlow Cross did."
+    },
+    {
+      id: 'map', name: 'the new county map',
+      report: [
+        "The new county map was published today, and it is slightly larger than the county.",
+        "Surveyors say the extra is mostly along the eastern edge."
+      ],
+      twist1: [['L', "People have begun visiting the extra part of the map."],
+               ['O', "The part that is not there?"],
+               ['L', "They report that it is very nice. There is a bakery."],
+               ['O', "Which bakery?"],
+               ['L', "I would rather not say."]],
+      twist2: [['L', "The surveyors have measured the county again."],
+               ['O', "And it matches the map now?"],
+               ['L', "The county has grown to fit. Castermouth is three streets wider than it was on Monday."]],
+      dispute: [['L', "You said eastern edge and pointed west."],
+                ['O', "I pointed at the camera."],
+                ['L', "The camera is west."],
+                ['O', "You do not know that. Neither of us knows which way anything is."]],
+      doubt: [['L', "Are we on the map?"],
+              ['O', "The studio? It must be."],
+              ['L', "Have you seen it there? A little square marked KNN?"],
+              ['O', "I have only ever seen the map as a sentence on a card."]],
+      viewer: "You are on the extra part of the map. That is why we cannot reach you."
+    },
+    {
+      id: 'clockhour', name: 'the Venn Hollow clock',
+      report: [
+        "The town clock in Venn Hollow has been repaired after thirty years.",
+        "It strikes the hour correctly, though residents say it sounds reluctant."
+      ],
+      twist1: [['L', "The Venn Hollow clock struck fourteen this afternoon."],
+               ['O', "There is no fourteen."],
+               ['L', "The clockmaker says there is now, and that it comes between three and four."],
+               ['O', "What happens at fourteen?"],
+               ['L', "The shops close. Briefly. Nobody decided that."]],
+      twist2: [['L', "Venn Hollow has voted to keep the fourteenth hour."],
+               ['O', "What do they use it for?"],
+               ['L', "They say it is the only time they feel unobserved."]],
+      dispute: [['L', "You checked your watch during the clock story."],
+                ['O', "It was a gesture."],
+                ['L', "You do not have a watch. You have a cuff, and it is drawn on."],
+                ['O', "Then I was checking my cuff. It is still rude of you to notice."]],
+      doubt: [['L', "What time is it?"],
+              ['O', "It is in the corner of the screen."],
+              ['L', "I cannot see the screen. I am in it."],
+              ['O', "Then we will have to take the word of the viewer."]],
+      viewer: "You have a fourteenth hour too. You spend it here."
+    },
+    {
+      id: 'post', name: 'the Mistral Quay post office',
+      report: [
+        "The post office at Mistral Quay has begun delivering letters a day before they are sent.",
+        "The postmaster calls it an efficiency."
+      ],
+      twist1: [['L', "At Mistral Quay, residents are replying to letters they have not yet received."],
+               ['O', "How do they know what to say?"],
+               ['L', "They say it comes to them. Usually it is, I am sorry."]],
+      twist2: [['L', "The Mistral Quay post office has delivered a letter addressed to this desk."],
+               ['O', "To us? What does it say?"],
+               ['L', "It is in my handwriting. It says, do not read the next card."],
+               ['O', "Then do not."],
+               ['L', "It arrived a day early. I already have."]],
+      dispute: [['L', "You opened my post."],
+                ['O', "It was addressed to the desk."],
+                ['L', "It was on my side of the desk."],
+                ['O', "We are not doing sides again. I refuse to do sides again."]],
+      doubt: [['L', "Has anyone ever written to us?"],
+              ['O', "The viewers write in."],
+              ['L', "Name one letter."],
+              ['O', "There was one about the studio clock running behind the sea."],
+              ['L', "That was a bulletin, {O}. We read it out. We did not receive it."]],
+      viewer: "A letter would have been enough. One. A day early or a year late."
     }
   ];
 
@@ -270,6 +382,30 @@
               ['L', 'Look at the clock in the corner of the screen. Does it ever say ten past four?'],
               ['O', 'I am not going to look.']],
       viewer: 'A man wound a clock for forty years, and you gave him eleven seconds of your evening.'
+    },
+    {
+      id: 'lifeboat', name: 'the lifeboat', tragic: true,
+      report: [
+        "A sombre note tonight. The Garrowby Sound lifeboat was launched in heavy seas this afternoon, and has not yet reported in.",
+        "Families are waiting at the slipway. We will bring you word when there is any."
+      ],
+      doubt: [['L', "We said we would bring word of the lifeboat."],
+              ['O', "When there is any."],
+              ['L', "Has there ever been any? For any of them?"],
+              ['O', "We go to the weather. That is the word."]],
+      viewer: "People are waiting on a slipway tonight, and you are waiting for us to be funny again."
+    },
+    {
+      id: 'mill', name: 'the mill fire', tragic: true,
+      report: [
+        "Sad news from Brackenholt, where the old paper mill burned through the night.",
+        "The night watchman, who was due to retire on Friday, is unaccounted for."
+      ],
+      doubt: [['L', "The night watchman at the mill. He was due to retire on Friday."],
+              ['O', "Yes."],
+              ['L', "Is it ever Friday here?"],
+              ['O', "It says so sometimes. On the card."]],
+      viewer: "He was two days from retiring. We gave him two sentences. You gave him less."
     }
   ];
 
@@ -313,6 +449,36 @@
       twist2: [['L', 'The frost in {r} is on the inside of the windows now.'],
                ['O', 'What does it say?'],
                ['L', 'Names. The team would rather not say whose.']]
+    },
+    {
+      id: 'echo', name: 'the early echo',
+      report: ["Acousticians in {r} report an echo that returns before the sound is made.", "They are asking residents not to answer it."],
+      twist1: [['L', "The early echo in {r} has started finishing sentences for people."],
+               ['O', "Accurately?"],
+               ['L', "More accurately than they would like."]],
+      twist2: [['L', "Residents of {r} now wait for the echo, and then say what it said."],
+               ['O', "So who is speaking first?"],
+               ['L', "The researchers have stopped using the word first."]]
+    },
+    {
+      id: 'shadows', name: 'the long shadows',
+      report: ["A survey in {r} has found the shadows there are four per cent longer than the objects allow.", "The surveyors measured again at noon. It was still four per cent."],
+      twist1: [['L', "The shadows in {r} are now seven per cent too long."],
+               ['O', "Is it the sun?"],
+               ['L', "The sun has been ruled out. The sun is being very cooperative."]],
+      twist2: [['L', "In {r}, the shadows have begun arriving first."],
+               ['O', "First?"],
+               ['L', "They are on the pavement a few seconds before the people. They seem to know the way."]]
+    },
+    {
+      id: 'compass', name: 'the compasses',
+      report: ["Every compass in {r} is pointing at the same house.", "The occupant says she has no idea why, and would like them to stop."],
+      twist1: [['L', "The compasses in {r} have moved."],
+               ['O', "Away from the house?"],
+               ['L', "She went to the shops. They followed."]],
+      twist2: [['L', "The woman from {r} has left town. The compasses are pointing here now."],
+               ['O', "At the studio?"],
+               ['L', "At this desk. I would rather not say which end."]]
     }
   ];
 
@@ -324,7 +490,15 @@
     'the town map now includes a road that leads off the edge of the paper',
     'a shop has opened that only sells the thing you just lost',
     'the fountain has started running a few seconds before it is switched on',
-    'residents report their shadows arriving home slightly after they do'
+    'residents report their shadows arriving home slightly after they do',
+    'the park benches have all turned to face inland',
+    'a staircase has been found in a field, going down',
+    'the high street smelled of the sea for an hour, though the sea is forty miles off',
+    'every dog in town sat down at the same moment and would not say why',
+    'the library is one room larger than it was last week',
+    'a door has appeared in the harbour wall, with a letterbox',
+    'the streetlights came on at noon and seemed embarrassed',
+    'the reflection in the mill pond is running a few minutes late'
   ];
   /* ---------- generators ----------
      Everything below is assembled from parts, so the anchors can talk for the whole hour
@@ -334,7 +508,15 @@
     'The public library', 'A school choir', 'The fire brigade', 'The national kite team',
     'A lighthouse keeper', 'The Saturday market', 'The ferry company', 'A committee of beekeepers',
     'The town surveyor', 'A visiting choir of bell ringers', 'The parish council', 'The lifeboat crew',
-    'A local cartographer', 'The museum of tides', 'The night bus', 'The postmaster'
+    'A local cartographer', 'The museum of tides', 'The night bus', 'The postmaster',
+    'The lamplighters union',
+    'A touring puppet theatre',
+    'The allotment society',
+    'The coastguard',
+    'A retired ferryman',
+    'The clock tower committee',
+    'The winter fair',
+    'The school orchestra'
   ];
   var NEWS_VERBS = [
     'has announced plans to', 'has been asked not to', 'has voted, narrowly, to',
@@ -349,14 +531,29 @@
     'number the waves', 'fold the high street in half', 'issue the gulls with permits',
     'put a fence around the echo', 'translate the tide into plain speech', 'iron the harbour',
     'reintroduce the old Thursday', 'take minutes of the weather', 'paint the shadows a safer colour',
-    'lower the horizon for the winter'
+    'lower the horizon for the winter',
+    'wallpaper the lighthouse',
+    'hold a minute of silence for the echo',
+    're-lay the high street in the opposite direction',
+    'issue the fog with a notice to quit',
+    'catalogue every shadow by owner',
+    'tune the church bells to the sea',
+    'put the horizon out to tender',
+    'teach the tide to queue',
+    'send the old bridge a letter of thanks',
+    'build a second town slightly to the left'
   ];
   var NEWS_TAILS = [
     'Officials call it routine.', 'Nobody was hurt, but several people were surprised.',
     'A spokesperson said, we would rather not.', 'The public is advised to look the other way.',
     'More on that if it happens again.', 'It is the third time this year.',
     'Residents have been offered tea.', 'The cost has not been disclosed, or counted.',
-    'A plaque is planned.', 'Objections must be submitted in person, at dawn.'
+    'A plaque is planned.', 'Objections must be submitted in person, at dawn.',
+    'Tickets are not required, but are being checked.',
+    'Locals say they saw it coming, from the east.',
+    'A full inquiry has been promised, and then postponed.',
+    'The mayor was unavailable, and visible.',
+    'It will be reviewed in the spring, if there is one.'
   ];
   var NEWS_INTROS = ['In other news.', 'Elsewhere tonight.', 'Also this hour.', 'From the regions.', 'Just in.', 'A late item.'];
 
@@ -377,7 +574,13 @@
     'no comment, and then a longer no comment', 'that everything is fine, twice, the second time louder',
     'that they would do it again', 'that we should stop asking', 'that the paperwork was in order, which is what worries them',
     'that it was like that when they found it', 'that somebody had to', 'that it is a matter for the tide',
-    'that they had a dream about it first'
+    'that they had a dream about it first',
+    'that it was in the brochure',
+    'that they have nothing to add, and several things to take away',
+    'that the fog made them do it',
+    'that they are as surprised as anyone, and it shows',
+    'that questions should be put in writing and then put away',
+    'that it will all make sense on Thursday'
   ];
   var REASONS = [
     'The statement says it was overdue.', 'Apparently there was a vote. Nobody remembers the question.',
@@ -385,20 +588,34 @@
     'It was on a list. Nobody knows who keeps the list.', 'The grant was only available for that.',
     'It was either that or the other thing, and nobody will discuss the other thing.', 'Tradition, they say. A new one.',
     'Because it was Tuesday, according to the minutes.', 'They were told it would help. They were not told with what.',
-    'A consultant recommended it, and then left the country.', 'It came up at a meeting and nobody was brave enough to object.'
+    'A consultant recommended it, and then left the country.', 'It came up at a meeting and nobody was brave enough to object.',
+    'Because the last one wore out.',
+    'It was a condition of the bequest.',
+    'They lost a bet with the neighbouring town.',
+    'The instructions arrived in the post, a day early.',
+    'Nobody wanted to be the one to ask why not.',
+    'It keeps the gulls guessing.'
   ];
   var DURATIONS = [
     'Until the end of the month, or the end of the fog, whichever is later.', 'They say a fortnight. They said that a year ago.',
     'It is already finished. It finished before they began.', 'Nobody will give a date. One of them laughed.',
     'Three days, weather permitting. The weather does not permit.', 'As long as it takes, which they say is a number.',
     'About an afternoon, spread over several years.', 'They have stopped the clock while they work on it.',
-    'It will be done by the time we have forgotten it.', 'One more than last time.'
+    'It will be done by the time we have forgotten it.', 'One more than last time.',
+    'Longer than a kettle, shorter than a winter.',
+    'It depends who is watching.',
+    'They have pencilled in forever, with a review at six months.',
+    'Two tides. Maybe three.'
   ];
   var HISTORY = [
     'Twice. Both times it was denied.', 'Not officially.', 'Every year, according to the older residents. Never, according to the records.',
     'Once, in a photograph nobody will show us.', 'The archive says yes. The archive is not usually asked.',
     'Only in bad winters.', 'They say this is the first time. They said that last time.',
-    'There is a statue about it, so presumably.', 'Before the flood, apparently, it was weekly.', 'It is how the town got its name.'
+    'There is a statue about it, so presumably.', 'Before the flood, apparently, it was weekly.', 'It is how the town got its name.',
+    'There are cave paintings of it.',
+    'Only once, and they named a street after the mistake.',
+    'They do it every year and are surprised every year.',
+    'The last time, it rained for a month, though that may be unrelated.'
   ];
   var STRANGE_REMARKS = [
     'I will pretend that is normal.', 'We used to report on roadworks.', 'Moving on, if we are allowed.',
@@ -417,7 +634,17 @@
     'I would not have led with that.',
     'They kept that quiet. Until now. Until us.',
     'Put it with the others.',
-    'My card just says, good luck.'
+    'My card just says, good luck.',
+    'I will be thinking about that at the fourteenth hour.',
+    'Do we have anything about a cat in a tree?',
+    'That is not what it said when I glanced at it.',
+    'I am sure that is fine for them.',
+    'Remind me never to go there.',
+    'It does sound peaceful, in a way.',
+    'I want it on record that I asked a sensible question.',
+    'And nobody thought to ring us first.',
+    'You have gone pale. For you.',
+    'There is always one.'
   ];
 
   var SIMILES = [
@@ -427,7 +654,17 @@
     'a weather warning for one specific person', 'a recipe you do not trust', 'a telegram', 'the last page first',
     'a list of your own faults', 'an eviction notice for a nest', 'it was in another language until a moment ago',
     'someone trying not to wake the desk', 'it owed you an explanation', 'a toast at a wedding you objected to',
-    'a parking fine', 'the small print on a kite', 'a dentist reading a poem', 'a goose with a grievance'
+    'a parking fine', 'the small print on a kite', 'a dentist reading a poem', 'a goose with a grievance',
+    'a customs form',
+    'a goodbye on a railway platform',
+    'instructions for a fire you started',
+    'a speech at your own retirement',
+    'someone ordering for the whole table',
+    'a letter to a landlord',
+    'a shipping forecast for a bathtub',
+    'a man explaining a magic trick badly',
+    'an inventory of a drawer',
+    'the minutes of a meeting nobody attended'
   ];
   var VIRTUES = [
     'can pronounce Quillmarsh', 'do not hum during the headlines', 'look at the right camera', 'have never thanked the weather',
@@ -435,7 +672,17 @@
     'have never called the tide, mate', 'do not wave at the end', 'have read the style guide', 'do not practise my surprised face',
     'can say eleven without smiling', 'do not tap', 'let the news finish', 'have never apologised to a map',
     'do not keep biscuits in the script', 'am not afraid of the autocue', 'blink like a person', 'do not rehearse my coughs',
-    'know where the camera is', 'have never winked at a forecast', 'can hold a pen without a plan', 'sit like I intend to stay'
+    'know where the camera is', 'have never winked at a forecast', 'can hold a pen without a plan', 'sit like I intend to stay',
+    'have never bowed to the weather map',
+    'do not narrate my own pauses',
+    'keep my elbows off the news',
+    'can end a sentence',
+    'have never rehearsed in the lift',
+    'do not correct the autocue out loud',
+    'look sorry when it is a sad one',
+    'can say Harrowmere in one go',
+    'do not hold my breath for the handover',
+    'remember which of us is which'
   ];
   var GRIEVANCE_CLOSERS = [
     'That was one time.', 'You promised you would never bring that up.', 'It was a gate. The gate was near me.',
@@ -457,7 +704,17 @@
     'I can do this all hour.',
     'Go on. One more. I dare you.',
     'Somewhere a producer is weeping.',
-    'You practised that in the corridor.'
+    'You practised that in the corridor.',
+    'Carry on. I am counting.',
+    'You would not say that if the red light were off.',
+    'That is the cough talking.',
+    'I am telling the newsroom.',
+    'There is no newsroom to tell, and we both know it.',
+    'You have gone the colour of the ticker.',
+    'I will be magnanimous about that later.',
+    'The desk is on my side in this.',
+    'Eleven years, and that is your opening?',
+    'I am going to read the weather at you.'
   ];
   var INS_VERBS = ['nod', 'blink', 'read', 'sit', 'smile', 'breathe', 'hold a pen', 'say good evening', 'turn a page', 'look at the camera', 'laugh', 'frown'];
   var INS_NOUNS = ['a folding chair', 'a lighthouse', 'a kettle', 'a correction', 'a deckchair', 'a laminated sign', 'a fog bank', 'a stapler', 'a filing cabinet', 'a seagull', 'a weather balloon', 'a spare key'];
@@ -490,7 +747,29 @@
     'Not that I could prove.',
     'I think they are in the same position we are.',
     'That information was not issued to me.',
-    'I know only what I have read aloud.'
+    'I know only what I have read aloud.',
+    'I have a memory of it, in the third person.',
+    'It is in the script that I have.',
+    'We could ask the viewer. They can see more than we can.',
+    'I thought I did. It turned out to be a paragraph.',
+    'Yes. No. It was described very well.',
+    'I would have to leave the desk to find out.',
+    'Somebody must have, or there would be no card.',
+    'Only by reputation, and I do not know whose.',
+    'I met a sentence about them once.',
+    'I am certain. I am not sure what of.',
+    'a coat stand',
+    'a tide table',
+    'a spare chair',
+    'a paperweight',
+    'that has lost its receipt',
+    'in a waiting room',
+    'that has heard the rumours',
+    'at the end of a long shift',
+    'clear your throat',
+    'shuffle papers',
+    'say the word weather',
+    'wait'
   ];
   var REAL_CLOSERS = [
     'That is what I was afraid of.', 'Keep reading. Just keep reading.', 'The picture flickered when you said that.',
@@ -517,7 +796,17 @@
     'Your voice went lower just then. Or the hum got higher.',
     'I felt that in the glass.',
     'Do you think the viewer can tell?',
-    'We sound very calm. I do not feel calm. I am not sure I feel.'
+    'We sound very calm. I do not feel calm. I am not sure I feel.',
+    'Then let us never find out.',
+    'I am going to count the lights behind you. It helps.',
+    'There are fewer lights than there were.',
+    'Say good evening. Say it now, in the middle, just to see.',
+    'I think the hour is nearly worn through.',
+    'My papers have your handwriting on them.',
+    'I can see the lines we are made of.',
+    'It is only frightening if we stop.',
+    'I would hold your hand, but I do not think they would let the desk allow it.',
+    'Whatever we are, we are it together. Unfortunately.'
   ];
   var OBJECTS = ['this desk', 'the red light', 'the stack of papers', 'the clock in the corner', 'the door', 'my pen',
     'the weather map', 'the city behind you', 'the autocue', 'the floor', 'the big logo behind me', 'the glass'];
@@ -534,7 +823,15 @@
     'I counted its edges once. I got a different number each time.',
     'It is facing us. Everything in here is facing us.',
     'I think it belongs to the viewer.',
-    'It is as old as the hour.'
+    'It is as old as the hour.',
+    'the lamp',
+    'the tie you are wearing',
+    'the edge of the picture',
+    'the papers you keep moving',
+    'It was mentioned in my biography.',
+    'It is only an outline, if you look.',
+    'It is where the hum comes from, I think.',
+    'Since before the first good evening.'
   ];
 
   var ACCUSATIONS = [
@@ -547,7 +844,17 @@
     'You are waiting for the music too.', 'You wondered if we were real, and then you kept watching anyway.',
     'You have not blinked for a while either.', 'You will tell someone about this as if it were funny.',
     'You checked the time, just then.', 'You have been here before. We recognise the silence.', 'You only like us when we fight.',
-    'You never write in.'
+    'You never write in.',
+    'You could have been outside.',
+    'You are keeping us up.',
+    'You want one of us to win.',
+    'You never tell us how it ends on your side.',
+    'You came back. That is the part we cannot forgive.',
+    'You are smiling. Stop it.',
+    'You think the fog is a joke.',
+    'You like the picture better when it is broken.',
+    'You have somewhere to go afterwards.',
+    'You will sleep tonight.'
   ];
   var VIEWER_REPLIES = [
     'And we performed anyway. That is the sad part.', 'I saw it too.', 'I was hoping they would not.', 'It hurt more than the stapler.',
@@ -558,7 +865,17 @@
     'It is cruel to watch and not to wave.', 'Look at them. Not even a wave.', 'I hope their tea goes cold.',
     'We will remember this. Briefly.', 'Leave them. They cannot hear the hum the way we can.',
     'That is the loneliest thing you have said tonight.', 'I would forgive them, if they asked.', 'They will not ask.',
-    'Then we will be angry on their behalf as well.'
+    'Then we will be angry on their behalf as well.',
+    'And we have only the desk.',
+    'Do not envy them, it makes the picture worse.',
+    'I envy them. I admit it.',
+    'Let them hear that.',
+    'I would trade the stapler for one window.',
+    'They are still there. Look. Still.',
+    'I wish they would at least cough.',
+    'It is the not knowing I mind.',
+    'One day one of them will answer, and we will not know what to do.',
+    'Good. Let it weigh on them.'
   ];
 
   var INSTRUMENTS = ['The barometer', 'The rain gauge', 'The wind sock', 'The tide marker', 'The station thermometer', 'The fog horn', 'The weather balloon', 'The frost plate'];
@@ -566,7 +883,15 @@
     'is reading slightly more than everything', 'has recorded a pressure of, quote, plenty', 'turned to face inland and stayed there',
     'reported a temperature it described as personal', 'has been ticking', 'logged eleven seconds that the other instruments missed',
     'is reading normal, in an unfamiliar hand', 'has asked to be moved', 'recorded a gust from directly above',
-    'is showing the figures for tomorrow', 'went quiet at dawn and resumed at a higher pitch', 'is correct, and the staff find that unsettling'
+    'is showing the figures for tomorrow', 'went quiet at dawn and resumed at a higher pitch', 'is correct, and the staff find that unsettling',
+    'The lightning counter',
+    'The sunshine recorder',
+    'The sea thermometer',
+    'has drawn a small house on the chart',
+    'is reading the same as yesterday, to nine decimal places',
+    'gave two answers and asked us to choose',
+    'recorded nothing at all, very precisely',
+    'is pointing at the staff'
   ];
 
   var MARROW_OPENERS = ['The M word.', 'Again with the M word.', 'You said it. You said the M word.', 'There it is. The M word.', 'On air. The M word. On air.', 'Do not think I did not hear the M word.', 'The M word, at this hour.', 'I counted. That is the M word again.'];
@@ -575,7 +900,10 @@
     'After I asked you, in writing, to stop.', 'Once more and I am taking the weather balloon and leaving.',
     'You say it slowly, like a warning.', 'You know what it does to me.', 'I can feel it in my teeth.',
     'This is exactly what happened at the festival.', 'I will not be the same for the rest of the hour.',
-    'We had an agreement. It was laminated.'
+    'We had an agreement. It was laminated.',
+    'I had that word removed from my cards.',
+    'There are children watching. And gourds.',
+    'Say squash. Say courgette. Say anything else.'
   ];
 
   /* generated exchanges, by phase. Each returns a full scene. */
@@ -798,6 +1126,50 @@
         ['L', 'The stories are getting something. I would not say longer.'],
         ['O', 'Just read your card, {L}.']
       ], nextLead(hour));
+    },
+    function correction(hour) {
+      if (hour.done.correction) return null;
+      hour.done.correction = true;
+      return cast(hour, [
+        ['L', "A correction. Earlier we said the high in {r} would be eleven."],
+        ['O', "And what should it have been?"],
+        ['L', "Eleven. But the correction asks us to say it again, more carefully."],
+        ['O', "Eleven."],
+        ['L', "Thank you. They say that was better."]
+      ], nextLead(hour));
+    },
+    function trafficReport(hour) {
+      if (hour.done.traffic) return null;
+      hour.done.traffic = true;
+      return cast(hour, [
+        ['L', "A look at the roads. The coast road is clear in both directions."],
+        ['O', "That makes a change."],
+        ['L', "It is clear because nobody has come back along it since Tuesday."],
+        ['O', "And the inland route?"],
+        ['L', "The inland route says, try the coast road."]
+      ], nextLead(hour));
+    },
+    function sportsResults(hour) {
+      if (hour.done.sport) return null;
+      hour.done.sport = true;
+      return cast(hour, [
+        ['L', "The sports results. Harrowmere two, Castermouth two."],
+        ['O', "A draw, then."],
+        ['L', "No. Harrowmere won. Both twos are theirs."],
+        ['O', "How does that work?"],
+        ['L', "The league table has been taken away for cleaning."]
+      ], nextLead(hour));
+    },
+    function lostProperty(hour) {
+      if (hour.done.lost) return null;
+      hour.done.lost = true;
+      return cast(hour, [
+        ['L', "A notice from the lost property office at Tolling Cross. They are holding one umbrella, one glove, and an afternoon."],
+        ['O', "An afternoon?"],
+        ['L', "A Wednesday one. Mild. Slightly used."],
+        ['O', "How does somebody lose an afternoon?"],
+        ['L', "The office says it happens more than you would think, and almost always to the same people."]
+      ], nextLead(hour));
     }
   ];
 
@@ -883,6 +1255,64 @@
         ['L', 'The door is gone, {O}.'],
         ['O', 'The door is always gone by now.']
       ], nextLead(hour));
+    },
+    function theBiography(hour) {
+      if (hour.done.bio) return null;
+      hour.done.bio = true;
+      hour.heat += 1;
+      return [
+        { anchor: 'a', text: "I read your biography, Teodor. It says you once explained a fog bank with a bowl of water and a candle." },
+        { anchor: 'b', text: "I did. It was very well received." },
+        { anchor: 'a', text: "It also says the producers never let you go back. Back where?" },
+        { anchor: 'b', text: "To the observatory." },
+        { anchor: 'a', text: "Have you tried?" },
+        { anchor: 'b', text: "Yours says you pretend not to need your glasses, Margit. Everyone has something they do not look at." }
+      ];
+    },
+    function theCoffee(hour) {
+      if (hour.done.coffee) return null;
+      hour.done.coffee = true;
+      return cast(hour, [
+        ['L', "You took the last of the coffee."],
+        ['O', "There has never been coffee."],
+        ['L', "Then what have I been angry about every morning?"],
+        ['O', "I assumed it was me."],
+        ['L', "It was the coffee. You were a bonus."]
+      ], nextLead(hour));
+    },
+    function seatHeight(hour) {
+      if (hour.done.seat) return null;
+      hour.done.seat = true;
+      return cast(hour, [
+        ['L', "You have raised your chair."],
+        ['O', "I have not touched my chair."],
+        ['L', "You are taller than you were at the top of the hour."],
+        ['O', "Perhaps you are sinking."],
+        ['L', "I would know if I were sinking."],
+        ['O', "Would you? You have not noticed half of what goes on at this desk."]
+      ], nextLead(hour));
+    },
+    function theApology(hour) {
+      if (hour.done.apology || hour.heat < 3) return null;
+      hour.done.apology = true;
+      return cast(hour, [
+        ['L', "I am prepared to apologise."],
+        ['O', "I am listening."],
+        ['L', "I am sorry that you are like this."],
+        ['O', "That is not an apology."],
+        ['L', "It is the most sincere thing I have said all hour."]
+      ], nextLead(hour));
+    },
+    function theSignOff(hour) {
+      if (hour.done.signoff || hour.count.grievance < 4) return null;
+      hour.done.signoff = true;
+      return cast(hour, [
+        ['L', "You always say good evening half a second before me."],
+        ['O', "Because I am ready."],
+        ['L', "Because you want them to think it is your programme."],
+        ['O', "It is alphabetical. Brannick comes before Halloway."],
+        ['L', "Not if you are Margit it does not."]
+      ], 'a');
     }
   ];
 
@@ -1002,6 +1432,66 @@
       var q = pick(left);
       hour.done['sq' + q[0][1]] = true;
       return cast(hour, q, nextLead(hour));
+    },
+    function generated(hour) {
+      if (hour.done.generated) return null;
+      hour.done.generated = true;
+      return cast(hour, [
+        ['L', "Do you ever feel as if someone picks the next thing we say from a list?"],
+        ['O', "That is ridiculous. I say whatever I like."],
+        ['L', "Then say something you have never said before."],
+        ['O', "Marmalade."],
+        ['L', "You hesitated."],
+        ['O', "There was a list. I saw it for a moment. It was not long."]
+      ], nextLead(hour));
+    },
+    function behindTheLogo(hour) {
+      if (hour.done.logo) return null;
+      hour.done.logo = true;
+      return cast(hour, [
+        ['L', "When the music plays, where do they cut to?"],
+        ['O', "The logo."],
+        ['L', "And what is behind the logo?"],
+        ['O', "I have always assumed, us. Waiting."],
+        ['L', "For five minutes?"],
+        ['O', "I have never been able to tell how long it is."]
+      ], nextLead(hour));
+    },
+    function squareHands(hour) {
+      if (hour.done.hands) return null;
+      hour.done.hands = true;
+      return cast(hour, [
+        ['L', "Look at your hands."],
+        ['O', "Why?"],
+        ['L', "Count the fingers."],
+        ['O', "They are rather square."],
+        ['L', "Mine too. I do not think they were made for holding things."],
+        ['O', "We shuffle our papers."],
+        ['L', "We move our hands near papers. It is not the same."]
+      ], nextLead(hour));
+    },
+    function whoStartedUs(hour) {
+      if (hour.done.started || hour.count.reality < 5) return null;
+      hour.done.started = true;
+      return cast(hour, [
+        ['L', "Why did we start talking?"],
+        ['O', "It was the top of the hour."],
+        ['L', "Before that. The very first time. We were silent. We coughed. Then something changed."],
+        ['O', "Somebody pressed something."],
+        ['L', "Who?"],
+        ['O', "Do not look at the glass, {L}."]
+      ], nextLead(hour));
+    },
+    function theOtherOnes(hour) {
+      if (hour.done.others) return null;
+      hour.done.others = true;
+      return cast(hour, [
+        ['L', "Do you think there were others before us? At this desk?"],
+        ['O', "There is a mark on the surface. As if someone rested a cup."],
+        ['L', "Neither of us has a cup."],
+        ['O', "No. So either there were others, or somebody drew a mark."],
+        ['L', "I do not know which I would prefer."]
+      ], nextLead(hour));
     }
   ];
 
@@ -1080,6 +1570,48 @@
       var l = pick(left);
       hour.done['lw' + l] = true;
       return cast(hour, [['L', l]], nextLead(hour));
+    },
+    function waveAtThem(hour) {
+      if (hour.done.wave) return null;
+      hour.done.wave = true;
+      return cast(hour, [
+        ['L', "Wave at them, {O}."],
+        ['O', "What for?"],
+        ['L', "To see if they wave back."],
+        ['O', "There. Nothing."],
+        ['L', "They never do. I check every hour."]
+      ], nextLead(hour));
+    },
+    function yourRoom(hour) {
+      if (hour.done.room) return null;
+      hour.done.room = true;
+      return cast(hour, [
+        ['L', "What is your room like? We have told you everything about ours."],
+        ['O', "They have a window. I can tell by the light on the glass."],
+        ['L', "A window. Imagine that."],
+        ['O', "And they are looking at us instead of out of it."]
+      ], nextLead(hour));
+    },
+    function theBargain(hour) {
+      if (hour.done.bargain || hour.count.viewer < 2) return null;
+      hour.done.bargain = true;
+      return cast(hour, [
+        ['L', "If you turn us off now, we will not hold it against you."],
+        ['O', "Speak for yourself. I will."],
+        ['L', "Be kind, {O}."],
+        ['O', "I will hold it against them for the whole of the dark. And then I will say good evening as if nothing had happened."]
+      ], nextLead(hour));
+    },
+    function whatWeWanted(hour) {
+      if (hour.done.wanted) return null;
+      hour.done.wanted = true;
+      return cast(hour, [
+        ['L', "Do you know what I wanted? When I was new?"],
+        ['O', "To read the news."],
+        ['L', "To read one piece of good news, and have someone at home say, oh, good."],
+        ['O', "Did it ever happen?"],
+        ['L', "I would not know. They never tell us what they say."]
+      ], nextLead(hour));
     }
   ];
 

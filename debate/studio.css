@@ -207,7 +207,26 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   image-rendering: crisp-edges;
   filter: blur(0.4px);
 }
-#canvas-a { width: 84%; }
+#canvas-a { width: 84%; z-index: 1; }
+
+/* big faint logo behind the left anchor */
+.bg-logo {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  font-family: 'Archivo', 'Arial Black', sans-serif;
+  font-stretch: 125%;
+  font-weight: 900;
+  font-size: 84px;
+  line-height: 0.86;
+  text-align: center;
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.13);
+  white-space: nowrap;
+  pointer-events: none;
+}
 #canvas-b { width: min(40%, 300px); }
 
 /* chyrons: white bars with a coloured stripe, like the reference */
@@ -405,8 +424,11 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   .panel { position: relative; top: auto; bottom: auto; left: auto; right: auto; height: 100%; }
   .panel-a { width: 36%; }
   .panel-b { width: 64%; }
-  #canvas-a { width: 88%; }
-  #canvas-b { width: 74%; }
+  #canvas-a { width: auto; height: 96%; }
+  #canvas-b { width: auto; height: 96%; }
+  .bg-logo { font-size: 42px; top: 8%; }
+  .weather { padding: 10px; }
+  .wx { font-size: 10px; }
   .chyron { padding: 4px 6px 4px 8px; }
   .chy-name { font-size: 11px; }
   .chy-title { font-size: 9px; }

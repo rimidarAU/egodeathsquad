@@ -112,6 +112,23 @@
       'I have written down every time you said "obviously" since the start of this hour. The list is on my side of the desk.',
       'Do not touch {item}, {you}. I can see you touching it.'
     ],
+    insult: [
+      '{you}, you have the posture of a folding chair that has been told a secret.',
+      'I have watched you read the weather for ten years, {you}, and you still hold the card like it owes you money.',
+      '{you} smells faintly of laminated paper. The whole studio has noticed. Nobody has said anything, because we are British about it.',
+      'You talk like a kettle that has been left on the wrong setting, {you}.',
+      'Your handwriting looks like a spider fell into the ink, {you}, and then the spider went to a meeting.',
+      '{you} reads the autocue with the confidence of someone who has never once been right about a cloud.',
+      'If you were a fog bank, {you}, you would be the one that sits in the car park and will not leave.',
+      'You have the sense of humour of a stapler, {you}, and about as much warmth at this hour.',
+      '{you}, you nod at the camera the way a lighthouse nods at a ship it has not decided about.',
+      'Your voice has a hum in B flat, {you}. The researchers in {r} asked us to mention it.'
+    ],
+    insultSharp: [
+      'You are the kind of anchor a weather balloon would avoid, {you}, and it does not even have eyes.',
+      'Every time you lean in, {you}, the desk tilts slightly toward you. It is not the desk\'s fault. It is yours.',
+      'I would say something kind, {you}, but I was told to keep the sincerity budget for the viewer.'
+    ],
     interrupt: [
       'No, wait, {me} is not finished with {item}.',
       'You cannot say that on air and then look at the camera, {you}.',
@@ -208,20 +225,23 @@
       if (n >= 6 && r < 0.5) return LINES.strangeEscalated;
       if (r < 0.3) return LINES.science;
       if (r < 0.45) return LINES.scienceFollowUp;
-      if (r < 0.7) return LINES.jab;
+      if (r < 0.6) return LINES.jab;
+      if (r < 0.75) return LINES.insult;
       return LINES.strange;
     }
 
     if (kind === 'grievance') {
-      if (r < 0.25) return LINES.interrupt;
-      if (r < 0.55) return sharp ? LINES.grievanceSharp : LINES.grievance;
+      if (r < 0.2) return LINES.interrupt;
+      if (r < 0.4) return sharp ? LINES.insultSharp : LINES.insult;
+      if (r < 0.6) return sharp ? LINES.grievanceSharp : LINES.grievance;
       if (r < 0.8) return LINES.counterJab;
       return LINES.jab;
     }
 
     if (kind === 'reality') {
-      if (r < 0.3) return LINES.realityDisagree;
-      if (r < 0.55) return LINES.counterJab;
+      if (r < 0.25) return LINES.realityDisagree;
+      if (r < 0.45) return LINES.insult;
+      if (r < 0.6) return LINES.counterJab;
       return LINES.reality;
     }
 

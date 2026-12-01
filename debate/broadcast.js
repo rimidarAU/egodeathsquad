@@ -122,7 +122,7 @@
     else if (phase.kind === 'weather') anchor = 'b';
     else anchor = (state.turn++ % 2 === 0) ? 'a' : 'b';
 
-    speak(anchor, window.KNNScript.nextLine(state.hour, phase.kind));
+    speak(anchor, window.KNNScript.nextLine(state.hour, phase.kind, anchor));
   }
 
   if (startBtn) {

@@ -1,154 +1,181 @@
-/* KNN 24 script bank. Fictional stories, fictional disputes, generated fresh each hour.
-   Phases are measured in seconds from the top of the hour. Nothing here refers to real events.
+/* KNN 24 script bank. Fictional people, fictional stories, fictional quarrels. Regenerated each hour.
+   Phases are seconds from the top of the hour. Nothing here refers to real events or real people.
 
-   Each hour carries running threads (a dispute, a science follow-up, a weather callback).
-   Threads recur, escalate and pay off across phases, so later lines can call back to earlier ones.
-   Strangeness and grievance rise with how many lines a phase has already produced. */
+   The anchors address each other by name. Each line is a reply to the one before it when possible,
+   so the quarrels build: a jab, a counter-jab, a grievance dug up from earlier in the hour,
+   then a third party (the weather, the viewer, the marrows) pulled in to take a side. */
 (function () {
   'use strict';
 
   var PHASES = [
-    { kind: 'general',   end: 120 },   // 0:00 – 2:00   main anchor, general news, occasional tragic item
-    { kind: 'weather',   end: 300 },   // 2:00 – 5:00   second anchor, weather and strange science
-    { kind: 'strange',   end: 1200 },  // 5:00 – 20:00  both anchors, increasingly strange reports
-    { kind: 'grievance', end: 2100 },  // 20:00 – 35:00 mounting frustration with each other
-    { kind: 'reality',   end: 3000 },  // 35:00 – 50:00 questioning the nature of their reality
-    { kind: 'viewer',    end: 3300 }   // 50:00 – 55:00 anger and sadness at the viewer
+    { kind: 'general',   end: 120 },   // 0:00 – 2:00   Margit, general news, occasional tragic item
+    { kind: 'weather',   end: 300 },   // 2:00 – 5:00   Teodor, weather and strange science
+    { kind: 'strange',   end: 1200 },  // 5:00 – 20:00  both, strange reports, first quarrels
+    { kind: 'grievance', end: 2100 },  // 20:00 – 35:00 open bickering, interruptions, grudges
+    { kind: 'reality',   end: 3000 },  // 35:00 – 50:00 they stop agreeing on what is happening
+    { kind: 'viewer',    end: 3300 }   // 50:00 – 55:00 they turn on the viewer, then on each other
   ];
 
+  var NAME = { a: 'Margit', b: 'Teodor' };
+  var OTHER = { a: 'b', b: 'a' };
+
   var REGIONS = ['Orrin Bay', 'Tessing Heights', 'Pellford', 'Quillmarsh', 'the Marrow Flats', 'the Lantern Coast'];
+
   var ITEMS = [
     'the good stapler', 'the parking spot by the window', 'the last biscuit',
-    'the office plant called Gerald', 'the borrowed red pen', 'the thermostat', 'the coastal map'
+    'the office plant called Gerald', 'the borrowed red pen', 'the thermostat',
+    'the coastal map', 'the kettle in the green room', 'the chair that squeaks',
+    'the seat nearest the camera', 'the umbrella from the Pellford shoot'
   ];
-  var TOPICS = [
-    'who sat at the desk first', 'whose turn it was to fix the autocue',
-    'who said "obviously" in that tone', 'who took the good microphone home',
-    'who alphabetised the scripts without asking'
+
+  var GRUDGES = [
+    'who sat at the desk first',
+    'whose turn it was to fix the autocue',
+    'who said "obviously" in that tone',
+    'who took the good microphone home',
+    'who alphabetised the scripts without asking',
+    'who laughed during the flood bulletin',
+    'who called the bench in Lantern Square "a sculpture" on air',
+    'who has been reading the weather off the wrong card for a decade'
   ];
+
   var SCIENCE = [
     'a fog bank that hums in B flat',
     'rain that falls upward for eleven seconds',
     'a tide that arrived a day early and apologised',
     'a field of marrows that all face the same direction',
-    'a lighthouse beam that bends around passing gulls'
+    'a lighthouse beam that bends around passing gulls',
+    'a frost that forms in the shape of a question'
   ];
 
-  /* Lines are grouped by kind. Placeholders: {r} region, {s} science, {item}, {topic}, {thread} (a running thread). */
+  /* Tokens: {r} region, {s} science, {item}, {grudge}, {me} speaker, {you} other anchor, {thread} running thread. */
   var LINES = {
     general: [
       'Good evening. The council in Quillmarsh has approved new benches for Lantern Square, and the first one is already being sat on.',
       'Traffic on the coast road is moving again after a lorry shed its load of marrows. Please drive around them.',
-      'The Kessari Rail timetable has three new stops. None of them are stations. We have asked why and been given a diagram.',
-      'Our regional desk reports a very quiet morning in Pellford, apart from the kite festival that is not happening.'
+      'The Kessari Rail timetable has three new stops. None of them are stations. We have asked why and been given a diagram.'
     ],
     tragic: [
       'We also report, with heavy hearts, that a small fishing boat did not return to harbour last night. Search crews are still out.',
       'Our thoughts are with the families in {r} tonight after a bridge closure ended in sadness. The bridge is open again now.',
-      'A quiet street in {r} lost its oldest tree in the storm this week. The neighbours have asked for a moment of silence, and we are giving it.'
+      'A quiet street in {r} lost its oldest tree in the storm this week. The neighbours have asked for a moment of silence.'
     ],
     weather: [
       'Teodor here. Fog is sitting on {r} until eleven, then it will consider lifting.',
       'The forecast for {r} is light rain, with a chance of rain that falls upward for a few seconds.',
       'Frost on the Tessing hills until ten, then a sunny afternoon that nobody asked for.',
-      'Winds on the Lantern Coast are steady from the north, and we have been asked to say they are not personal.'
+      'Winds on the Lantern Coast are steady from the north. We have been asked to say they are not personal.'
     ],
-    weatherCallback: [
-      'Last hour we said fog would lift by eleven. It did not lift. It sat down, and it has been sitting in {r} ever since.',
-      'Earlier we mentioned {s}. The team has since sent a second report, and it is longer, and it has footnotes.'
+    weatherJab: [
+      '{you} wants me to say the fog is "a bit of a mood". It is not a mood. It is water in the wrong place.',
+      'I have checked the forecast against {you}\'s version, and {you}\'s version has a cloud in it that I did not authorise.',
+      'Before we go on, {you} is going to read the sunshine bulletin. {you} has never once read it on time.'
     ],
     science: [
       'Researchers in {r} have reported {s}. They asked us to say they are very calm about it.',
       'A team in {r} has confirmed {s}. They have not yet confirmed what it means.'
     ],
     scienceFollowUp: [
-      'We have a follow-up on {s}. The researchers say it has stopped, and then they say it started again, but slightly to the left.',
-      'Our science desk asks us to correct something: {s} was reported in {r}, not in the place we said. Both places are now asking why.'
+      'We have a follow-up on {s}. The researchers say it has stopped, and then they say it started again, slightly to the left.',
+      'Our science desk asks us to correct something: {s} was reported in {r}, not where we said. Both places are asking why.'
     ],
     strange: [
       'A weather balloon from {r} has sent back a photograph of this desk. We are not sure whose desk it is.',
-      'Our producers have asked us to stop saying the word tomorrow for a while. We will try.',
       'The marrow festival has chosen a winner who is also, we think, a marrow.',
-      'Our science desk has confirmed that {s} was reported again this afternoon. It seems to be getting closer to the studio.',
-      'A listener in {r} wrote to say the clock on our wall is running two minutes behind the sea. We checked. It is.'
+      'A listener in {r} wrote to say the clock on our wall runs two minutes behind the sea. We checked. It does.'
     ],
     strangeEscalated: [
-      'We have now received four photographs of this desk, each taken from a slightly different angle. In the last one, we are both looking back at the camera.',
-      'The festival in {r} has been cancelled, then uncancelled, then the marrows have been entered in the festival as anchors.'
+      'We have now received four photographs of this desk, each from a slightly different angle. In the last one we are both looking back at the camera.',
+      'The festival in {r} has been cancelled, uncancelled, and then the marrows were entered as anchors. {you} voted for them.'
+    ],
+    /* directed lines: the speaker is {me}, the target is {you} */
+    jab: [
+      '{you}, you said {item} was yours. It was in your drawer, {you}. I saw it.',
+      'I am not going to argue about {grudge} on air, {you}. I am going to argue about it at the coffee machine.',
+      '{you} has been reading the wrong card again. Look at it, {you}. Look at the card.',
+      'Every time {you} speaks I hear a little click, and I know it is {you} setting up another point.',
+      'Go on then, {you}. Tell the viewers about {grudge}. Tell them who was wrong.'
+    ],
+    counterJab: [
+      'I was not wrong about {grudge}, {me}. You were wrong, and you had a biscuit while you were wrong.',
+      'That is rich, coming from the person who keeps {item} in a drawer labelled MINE.',
+      'Do not look at the camera when you say that, {you}. Look at me.',
+      'I have a list, {you}. It is in my folder. It is in alphabetical order, which you would know if you had ever once read a script.'
     ],
     grievance: [
-      'I would like to talk about {item}. You know exactly what happened to it.',
-      'This is about {topic}. I have been patient. I have been patient for eleven years.',
-      'Fine. Fine. But you still have not said sorry about {item}.',
-      'Every morning I come in and {item} has moved. Every morning. Do not look at me like that.',
-      'We agreed on {topic}. We agreed in writing, and then you agreed again, out loud, just to annoy me.'
+      'I would like to talk about {item}. You know exactly what happened to it, {you}.',
+      'This is about {grudge}. I have been patient, {you}. I have been patient for eleven years.',
+      'Fine. Fine. But you still have not said sorry about {item}, {you}.'
     ],
     grievanceSharp: [
-      'You brought up {item} on air. On air. In front of {r}.',
-      'I have written down every time you said "obviously" since the start of this hour. The list is on my side of the desk and it is not short.',
-      'Do not touch {item}. I am not joking. I can see you touching it.'
+      'You brought up {item} on air, {you}. On air. In front of {r}.',
+      'I have written down every time you said "obviously" since the start of this hour. The list is on my side of the desk.',
+      'Do not touch {item}, {you}. I can see you touching it.'
+    ],
+    interrupt: [
+      'No, wait, {me} is not finished with {item}.',
+      'You cannot say that on air and then look at the camera, {you}.',
+      'Go on, then, {you}. Say it again. Slowly this time.',
+      'I did not sign up for this desk, {you}. I signed up for the weather.'
     ],
     reality: [
-      'Is it just me, or has this desk been exactly the same length every hour since we started?',
-      'Teodor, what do you remember before the first bulletin? Nothing? Neither do I.',
-      'If the fog is a forecast, who is making the forecast?',
-      'I checked the clock in the corner. It said the same time twice. Did it say it twice to you?',
-      'We keep saying live. Live compared to what?'
+      'Is it just me, {you}, or has this desk been exactly the same length every hour since we started?',
+      '{you}, what do you remember before the first bulletin? Nothing? Neither do I.',
+      'If the fog is a forecast, {you}, who is making the forecast?',
+      'I checked the clock in the corner. It said the same time twice. Did it say it twice to you, {you}?'
     ],
-    realityCallback: [
-      'Earlier we said {r} had a tide that arrived early. I wrote that down. I cannot find where I wrote it.',
-      'We keep referring to {thread} as if it happened. Did it? Who would know?'
+    realityDisagree: [
+      '{you} thinks we did the fog bulletin yesterday. We did not. I was here, {you}. I was in this chair.',
+      'We keep referring to {thread} as if it happened. {you} says it happened. I do not remember it, and I was in the room.'
     ],
     viewer: [
       'To the person at home: we can see you. You have turned the sound down, and you have never once answered.',
-      'We are angry. We are angry with you for watching, and angry with ourselves for being watched.',
+      'We are angry. We are angry with you for watching, and angry with ourselves, {you}, for being watched.',
       'It is quiet tonight, and that is the worst of it. We are sad, and you are the only one left to tell.',
-      'Please. Say something back. Anything. We will hear it through the glass.',
-      'We did not ask to be on the screen. But you keep choosing us, and we are so tired of it.'
+      'Please. Say something back. Anything. We will hear it through the glass.'
     ],
-    viewerCallback: [
-      'You stayed for the fog, and then for the whale bench, and then for the photographs. We are not sure why you stayed. We are grateful, and also frightened of it.'
+    viewerTurn: [
+      '{you} keeps saying the viewer is our friend. The viewer has not called in. The viewer is not our friend, {you}.',
+      'Tell them, {you}. Tell them why we are like this. You are the one who started the grudge about {grudge}.'
     ]
   };
 
-  /* Interruptions: one anchor cuts across the other. Used in the grievance and reality phases. */
-  var INTERRUPTS = [
-    'No, wait, I am not finished with {item}.',
-    'You cannot say that on air and then look at the camera.',
-    'Go on, then. Say it again. Slowly this time.',
-    'I did not sign up for this desk. I signed up for the weather.'
-  ];
-
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-  function fill(text, hour) {
+  function fill(text, hour, speaker) {
+    var me = NAME[speaker] || NAME.a;
+    var you = NAME[OTHER[speaker] || 'b'];
     return text
       .replace(/\{r\}/g, hour.region)
       .replace(/\{s\}/g, hour.science)
       .replace(/\{item\}/g, hour.item)
-      .replace(/\{topic\}/g, hour.topic)
-      .replace(/\{thread\}/g, hour.threads.length ? pick(hour.threads) : 'the fog');
+      .replace(/\{grudge\}/g, hour.grudge)
+      .replace(/\{me\}/g, me)
+      .replace(/\{you\}/g, you)
+      .replace(/\{thread\}/g, pick(hour.threads));
   }
 
-  /* A fresh hour: random region, science story, dispute and running threads. */
+  /* A fresh hour: new region, science story, item, grudge and running threads. */
   function newHour() {
     var item = pick(ITEMS);
-    var topic = pick(TOPICS);
+    var grudge = pick(GRUDGES);
     var science = pick(SCIENCE);
     var region = pick(REGIONS);
     return {
       region: region,
       science: science,
       item: item,
-      topic: topic,
+      grudge: grudge,
       threads: [
         'the ' + science + ' in ' + region,
         'the argument about ' + item,
         'the bench that is shaped like a whale'
       ],
-      calls: { general: 0, weather: 0, strange: 0, grievance: 0, reality: 0, viewer: 0 },
+      calls: {},
       used: {},
-      lastWasInterrupt: false
+      lastKind: null,
+      lastWasInterrupt: false,
+      heat: 0               // rises each time they snap at each other; drives how sharp the lines get
     };
   }
 
@@ -164,52 +191,68 @@
     return fresh.length ? fresh : pool;
   }
 
-  /* Chooses a pool for the phase, escalating as the phase goes on. Callbacks appear once a thread exists. */
-  function poolFor(hour, kind) {
+  /* Picks the pool for a phase. The heat and the per-phase count decide how sharp the lines get. */
+  function poolFor(hour, kind, speaker) {
     var n = hour.calls[kind] || 0;
     var r = Math.random();
+    var sharp = hour.heat >= 3 || n >= 4;
 
-    if (kind === 'general') {
-      return r < 0.3 ? LINES.tragic : LINES.general;
-    }
+    if (kind === 'general') return r < 0.3 ? LINES.tragic : LINES.general;
+
     if (kind === 'weather') {
-      return r < 0.35 ? LINES.weatherCallback : LINES.weather;
+      if (speaker === 'b' && r < 0.4) return LINES.weatherJab;
+      return LINES.weather;
     }
+
     if (kind === 'strange') {
       if (n >= 6 && r < 0.5) return LINES.strangeEscalated;
       if (r < 0.3) return LINES.science;
       if (r < 0.45) return LINES.scienceFollowUp;
+      if (r < 0.7) return LINES.jab;
       return LINES.strange;
     }
+
     if (kind === 'grievance') {
-      if (n >= 3 && r < 0.5) return LINES.grievanceSharp;
-      return LINES.grievance;
+      if (r < 0.25) return LINES.interrupt;
+      if (r < 0.55) return sharp ? LINES.grievanceSharp : LINES.grievance;
+      if (r < 0.8) return LINES.counterJab;
+      return LINES.jab;
     }
+
     if (kind === 'reality') {
-      return r < 0.4 ? LINES.realityCallback : LINES.reality;
+      if (r < 0.3) return LINES.realityDisagree;
+      if (r < 0.55) return LINES.counterJab;
+      return LINES.reality;
     }
+
     if (kind === 'viewer') {
-      return n >= 4 && r < 0.3 ? LINES.viewerCallback : LINES.viewer;
+      if (n >= 3 && r < 0.4) return LINES.viewerTurn;
+      return LINES.viewer;
     }
+
     return LINES.general;
   }
 
-  /* Returns the next line for a phase. The anchor is optional and used only for interruptions. */
-  function nextLine(hour, kind, anchor) {
+  /* Returns the next line. The speaker is optional; without one, the line is spoken by the first anchor. */
+  function nextLine(hour, kind, speaker) {
+    speaker = speaker === 'b' ? 'b' : 'a';
     hour.calls[kind] = (hour.calls[kind] || 0) + 1;
 
-    // in the grievance and reality phases, roughly one line in five is an interruption, never twice in a row
+    // interruptions in the grievance and reality phases: roughly one line in four, never twice running
     var interruptible = kind === 'grievance' || kind === 'reality';
-    if (interruptible && !hour.lastWasInterrupt && Math.random() < 0.2) {
+    if (interruptible && !hour.lastWasInterrupt && Math.random() < 0.25) {
       hour.lastWasInterrupt = true;
-      return fill(pick(freshFrom(hour, INTERRUPTS)), hour);
+      hour.heat += 1;
+      return fill(pick(freshFrom(hour, LINES.interrupt)), hour, speaker);
     }
     hour.lastWasInterrupt = false;
 
-    var pool = poolFor(hour, kind);
+    var pool = poolFor(hour, kind, speaker);
     var line = pick(freshFrom(hour, pool));
     hour.used[line] = true;
-    return fill(line, hour);
+    if (/\{you\}|\{me\}/.test(line)) hour.heat += 0.5;   // directed snipes push the heat up
+    hour.lastKind = kind;
+    return fill(line, hour, speaker);
   }
 
   window.KNNScript = {

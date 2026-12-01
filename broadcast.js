@@ -8,13 +8,55 @@
   var PITCH = { a: 0.8, b: 1.3 };   // two distinct voices even on one system voice
   var RATE = 0.95;
 
-  var state = { started: false, hourKey: null, hour: null, turn: 0, nextAt: 0, bumperOn: false };
+  var state = { started: false, hourKey: null, hour: null, turn: 0, nextAt: 0, talking: false, current: null, bumperOn: false };
   window.KNNSpeaking = { a: false, b: false };
 
   var startBtn = document.getElementById('start');
   var bumper = document.getElementById('bumper');
   var track = document.getElementById('track');
   var hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  var AudioCtor = window.AudioContext || window.webkitAudioContext;
+  // the page's own synthesiser (voice.js) is used when it can be; the browser's voices are the fallback
+  var hasSynth = !!(window.KNNVoice && AudioCtor);
+  var canSpeak = hasSynth || hasSpeech;
+  var audio = null;
+  function getAudio() {
+    if (!audio && AudioCtor) audio = new AudioCtor();
+    if (audio && audio.state === 'suspended' && audio.resume) audio.resume();
+    return audio;
+  }
+
+  /* Speaks a line with the built-in synthesiser. Returns false if it could not, so the caller can fall back. */
+  function speakSynth(anchor, text, gap) {
+    try {
+      var ctx = getAudio();
+      var samples = window.KNNVoice.render(text, anchor);
+      var buffer = ctx.createBuffer(1, samples.length, window.KNNVoice.SR);
+      buffer.getChannelData(0).set(samples);
+      var src = ctx.createBufferSource();
+      var level = ctx.createGain();
+      level.gain.value = 0.9;
+      src.buffer = buffer;
+      src.connect(level);
+      level.connect(ctx.destination);
+      state.talking = true;
+      state.current = src;
+      window.KNNSpeaking[anchor] = true;
+      src.onended = function () {
+        window.KNNSpeaking[anchor] = false;
+        if (state.current === src) { state.current = null; state.talking = false; }
+        state.nextAt = Date.now() + gap;
+      };
+      src.start();
+      return true;
+    } catch (e) {
+      state.talking = false;
+      state.current = null;
+      window.KNNSpeaking[anchor] = false;
+      hasSynth = false;                 // do not keep trying a synthesiser that cannot run here
+      return false;
+    }
+  }
 
   function voiceFor(anchor) {
     if (!hasSpeech) return null;
@@ -24,9 +66,10 @@
   }
 
   function speak(anchor, text, pause) {
+    var gap = (pause || 0.6) * 1000;
+    if (hasSynth && speakSynth(anchor, text, gap)) return;
     if (!hasSpeech) return;
     var u = new SpeechSynthesisUtterance(text);
-    var gap = (pause || 0.6) * 1000;
     var v = voiceFor(anchor);
     if (v) u.voice = v;
     u.pitch = PITCH[anchor];
@@ -40,6 +83,12 @@
   }
 
   function stopSpeech() {
+    if (state.current) {
+      var src = state.current;
+      state.current = null;
+      state.talking = false;
+      try { src.stop(); } catch (e) { /* already stopped */ }
+    }
     if (!hasSpeech) return;
     speechSynthesis.cancel();
     window.KNNSpeaking.a = false;
@@ -122,9 +171,8 @@
   var hum = null;
 
   function initHum() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC || hum) return;
-    var ctx = new AC();
+    if (!AudioCtor || hum) return;
+    var ctx = getAudio();
     var master = ctx.createGain();
     master.gain.value = 0;
     var filter = ctx.createBiquadFilter();
@@ -192,8 +240,9 @@
     // safety: the track may only play inside the bumper window
     if (!inBumper && track && !track.paused) forceEndOfBumper();
     if (inBumper) { stopSpeech(); return; }
-    if (!state.started || !hasSpeech) return;
-    if (speechSynthesis.speaking || speechSynthesis.pending) return;
+    if (!state.started || !canSpeak) return;
+    if (state.talking) return;
+    if (hasSpeech && (speechSynthesis.speaking || speechSynthesis.pending)) return;
 
     var phase = window.KNNScript.phaseAt(sec);
     if (!phase) return;

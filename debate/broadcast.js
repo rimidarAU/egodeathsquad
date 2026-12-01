@@ -72,6 +72,25 @@
     if (set) set.classList.toggle('unstable', v >= 0.85);
   }
 
+  /* Hard stop at the top of the hour, on its own timer, so the track never runs past :59:59. */
+  function forceEndOfBumper() {
+    state.bumperOn = false;
+    if (bumper) bumper.classList.remove('show');
+    if (track) {
+      track.pause();
+      track.currentTime = 0;
+    }
+  }
+
+  function scheduleTopOfHour() {
+    var d = new Date();
+    var ms = (60 - d.getMinutes()) * 60000 - d.getSeconds() * 1000 - d.getMilliseconds();
+    setTimeout(function () {
+      forceEndOfBumper();
+      scheduleTopOfHour();
+    }, ms + 20);   // a moment past the hour, so the time has rolled over
+  }
+
   function hourKey(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() + '-' + d.getHours(); }
 
   function tick() {
@@ -89,6 +108,8 @@
 
     var inBumper = sec >= BUMPER_AT;
     setBumper(inBumper);
+    // safety: the track may only play inside the bumper window
+    if (!inBumper && track && !track.paused) forceEndOfBumper();
     if (inBumper) { stopSpeech(); return; }
     if (!state.started || !hasSpeech) return;
     if (speechSynthesis.speaking || speechSynthesis.pending) return;
@@ -107,7 +128,17 @@
   if (startBtn) {
     startBtn.addEventListener('click', function () {
       state.started = true;
-      if (track) {
+      var d = new Date();
+      var sec = d.getMinutes() * 60 + d.getSeconds();
+      if (track && sec >= BUMPER_AT) {
+        // pressed during the bumper: start the track at the matching point
+        state.bumperOn = true;
+        if (bumper) bumper.classList.add('show');
+        track.currentTime = sec - BUMPER_AT;
+        var p2 = track.play();
+        if (p2 && p2.catch) p2.catch(function () {});
+      } else if (track) {
+        // unlock audio for later: play and immediately pause
         var p = track.play();
         if (p && p.then) p.then(function () { track.pause(); track.currentTime = 0; }, function () {});
       }
@@ -118,4 +149,5 @@
 
   tick();
   setInterval(tick, 500);
+  scheduleTopOfHour();
 })();

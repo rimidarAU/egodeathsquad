@@ -228,15 +228,19 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   opacity: 0.55;
   filter: drop-shadow(0 0 14px rgba(25, 227, 255, 0.35));
 }
-.bg-k {
+.bg-k,
+.bg-n {
+  display: inline-block;
+  background: linear-gradient(180deg, #e6ff8a 0%, var(--lime) 45%, #7fbf00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(200, 255, 46, 0.85);
-  text-shadow: 6px 6px 0 rgba(10, 23, 52, 0.55);
+  filter: drop-shadow(4px 5px 0 rgba(10, 23, 52, 0.9));
 }
 .bg-n {
-  color: rgba(255, 45, 149, 0.22);
-  -webkit-text-stroke: 3px var(--pink);
-  text-shadow: -6px 6px 0 rgba(10, 23, 52, 0.55);
+  background: linear-gradient(180deg, #ffb3d6 0%, var(--pink) 50%, #b0106a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 #canvas-b { width: min(40%, 300px); }
 

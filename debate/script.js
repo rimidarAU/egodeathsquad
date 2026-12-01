@@ -115,7 +115,7 @@
     insult: [
       '{you}, you have the posture of a folding chair that has been told a secret.',
       'I have watched you read the weather for ten years, {you}, and you still hold the card like it owes you money.',
-      '{you} smells faintly of laminated paper. The whole studio has noticed. Nobody has said anything, because we are British about it.',
+      '{you} smells faintly of laminated paper. The whole studio has noticed. Nobody has said anything, because we are very polite about it.',
       'You talk like a kettle that has been left on the wrong setting, {you}.',
       'Your handwriting looks like a spider fell into the ink, {you}, and then the spider went to a meeting.',
       '{you} reads the autocue with the confidence of someone who has never once been right about a cloud.',

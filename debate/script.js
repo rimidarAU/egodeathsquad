@@ -129,6 +129,14 @@
       'Every time you lean in, {you}, the desk tilts slightly toward you. It is not the desk\'s fault. It is yours.',
       'I would say something kind, {you}, but I was told to keep the sincerity budget for the viewer.'
     ],
+    /* the other anchor's reaction when the marrows come up. Written without the word itself. */
+    marrowRow: [
+      'Did you just say the M word, {you}? On air? After I asked you, in writing, to stop?',
+      'The M word again, {you}. I am going to need a moment, and so is the camera.',
+      'Every time you bring up the M word, {you}, my tea goes cold out of spite.',
+      'If the M word comes out of your mouth one more time, {you}, I am walking to the weather desk and taking the balloon with me.',
+      'You know what that word does to me, {you}. You know, and you say it anyway, slowly, like a warning.'
+    ],
     callback: [
       'We are still on {grudge} from last hour, {you}. You did not win that one. You did not even get the grudge right.',
       'Last hour I said {item} was finished. It is not finished, {you}. It has come back, like the fog.',
@@ -269,6 +277,15 @@
     hour.calls[kind] = (hour.calls[kind] || 0) + 1;
 
     // interruptions in the grievance and reality phases: roughly one line in four, never twice running
+    // a mention of marrows makes the other anchor furious: their next line is a row about it
+    if (hour.marrowBy) {
+      speaker = OTHER[hour.marrowBy];
+      var row = fill(pick(freshFrom(hour, LINES.marrowRow)), hour, speaker);
+      hour.marrowBy = null;
+      hour.heat += 2;
+      return row;
+    }
+
     var interruptible = kind === 'grievance' || kind === 'reality';
     if (interruptible && !hour.lastWasInterrupt && Math.random() < 0.25) {
       hour.lastWasInterrupt = true;
@@ -282,7 +299,9 @@
     hour.used[line] = true;
     if (/\{you\}|\{me\}/.test(line)) hour.heat += 0.5;   // directed snipes push the heat up
     hour.lastKind = kind;
-    return fill(line, hour, speaker);
+    var out = fill(line, hour, speaker);
+    if (/marrow/i.test(out)) hour.marrowBy = speaker;        // the other anchor will hit the roof
+    return out;
   }
 
   window.KNNScript = {

@@ -343,6 +343,55 @@
               ['O', "There was one about the studio clock running behind the sea."],
               ['L', "That was a bulletin, {O}. We read it out. We did not receive it."]],
       viewer: "A letter would have been enough. One. A day early or a year late."
+    },
+    {
+      id: 'umbrella', name: 'the umbrella amnesty',
+      report: [
+        "Quillmarsh council has announced an umbrella amnesty.",
+        "Anyone holding an umbrella that is not theirs may hand it in, no questions asked."
+      ],
+      twist1: [['L', "The umbrella amnesty has collected four thousand umbrellas."],
+               ['O', "From a town of three thousand?"],
+               ['L', "The council is, and I quote, not asking questions. That was the arrangement."]],
+      twist2: [['L', "The umbrellas from the amnesty were stored overnight in the town hall."],
+               ['O', "And what happened?"],
+               ['L', "They opened. All of them. At once. Indoors."],
+               ['O', "That is bad luck."],
+               ['L', "The council says luck has been informed."]],
+      dispute: [['L', "You said amnesty as if it were a person."],
+                ['O', "How does one say amnesty as if it were a person?"],
+                ['L', "Fondly. You said it fondly. It is a municipal process."],
+                ['O', "I am allowed to be fond of a process."]],
+      doubt: [['L', "Have you ever been rained on?"],
+              ['O', "I read the rain."],
+              ['L', "Felt it. On your head."],
+              ['O', "I have a memory of an umbrella. But I think it is the one from the list of things we fight about."]],
+      viewer: "You have an umbrella that belongs to somebody else. Everyone does. Did you hand it in? No."
+    },
+    {
+      id: 'statue', name: 'the statue in Sorrel Gate',
+      report: [
+        "A statue has been unveiled in Sorrel Gate, honouring a local figure whom nobody can identify.",
+        "The plaque reads, simply, you know who."
+      ],
+      twist1: [['L', "The statue in Sorrel Gate has been identified."],
+               ['O', "Who is it?"],
+               ['L', "Different people recognise different relatives. One man is certain it is himself."],
+               ['O', "Is it?"],
+               ['L', "He says it has his posture, and his regrets."]],
+      twist2: [['L', "The statue in Sorrel Gate has changed its pose."],
+               ['O', "Statues do not do that."],
+               ['L', "It is pointing now. Residents have agreed not to look where."]],
+      dispute: [['L', "You laughed at the plaque."],
+                ['O', "It says, you know who. That is funny."],
+                ['L', "It is a memorial."],
+                ['O', "To whom?"],
+                ['L', "That is not the point, and you know it is not."]],
+      doubt: [['L', "If they put up a statue of us, what would the plaque say?"],
+              ['O', "Our names."],
+              ['L', "Would it? Or would it say, you know who?"],
+              ['O', "I am not sure that anyone does."]],
+      viewer: "The statue is pointing at you. We did not want to say."
     }
   ];
 
@@ -972,19 +1021,95 @@
   function genReporter(hour) {
     var which = rnd(3), d;
     if (which === 0) {
-      d = [['L', pick(['We hoped to cross live to Jamsyk Orton in ', 'Our live reporter, Jamsyk Orton, is in ', 'Jamsyk Orton is standing by in ']) + pick(TOWNS) + '. ' + pick(JAMSYK_STATUS)],
+      var status = unused(hour, JAMSYK_STATUS);
+      if (!status) return null;
+      d = [['L', pick(['We hoped to cross live to Jamsyk Orton in ', 'Our live reporter, Jamsyk Orton, is in ', 'Jamsyk Orton is standing by in ']) + pick(TOWNS) + '. ' + status],
            ['O', pick(JAMSYK_REPLIES)]];
     } else if (which === 1) {
-      var team = pick(TOWNS), other = pick(TOWNS);
+      var team = pick(TOWNS), other = pick(TOWNS), result = unused(hour, SPORT_RESULTS);
+      if (!result) return null;
       d = [['L', pick(['From Quint Forsyth at the sports desk. ', 'Sport now, and Quint Forsyth reports. ', 'Quint Forsyth has the results. ']) +
-              'In ' + pick(SPORTS) + ', ' + team + ' ' + pick(SPORT_RESULTS).replace('{t}', other) + '.'],
+              'In ' + pick(SPORTS) + ', ' + team + ' ' + result.replace('{t}', other) + '.'],
            ['O', pick(QUINT_REPLIES)]];
     } else {
+      var work = unused(hour, CULTURE_WORKS), verdict = unused(hour, CULTURE_VERDICTS);
+      if (!work || !verdict) return null;
       d = [['L', pick(["Annalise O'Rourse at the culture desk has reviewed ", "Culture, and Annalise O'Rourse has been to see ", "From the culture desk. Annalise O'Rourse on "]) +
-              pick(CULTURE_WORKS) + '. ' + pick(CULTURE_VERDICTS)],
+              work + '. ' + verdict],
            ['O', pick(ANNALISE_REPLIES)]];
     }
     return cast(hour, d, nextLead(hour));
+  }
+
+  /* ---------- regular features: horoscopes, the post bag, the thought for the hour ---------- */
+  var SIGNS = ['The Kettle', 'The Gull', 'The Ferry', 'The Lamp', 'The Tide', 'The Bench', 'The Key', 'The Scarf', 'The Bell', 'The Fog', 'The Staircase', 'The Envelope'];
+  var FORTUNES = [
+    "Today you will be right about something small, and insufferable about it.", "Avoid doors that were not there yesterday.",
+    "A stranger will return your umbrella. It will not be your umbrella.", "Money is coming. It is not for you. Step aside.",
+    "Your lucky number is the one you were just thinking of. No. The other one.", "Do not sign anything damp.",
+    "Someone is thinking of you. Fairly.", "Today is a good day to finish the soup.", "You will be mistaken for someone taller.",
+    "The stars advise against Thursdays, as usual.", "Love is near. It has the wrong address.", "You already know. Stop asking the fog.",
+    "A decision will be made for you by a bird.", "Beware of advice, including this.", "Take the long way home. The short way has been removed.",
+    "You will hear your name. Do not turn round.", "An old friend will get in touch, by mistake.", "Wear something you can run in. No reason."
+  ];
+  var HOROSCOPE_REPLIES = [
+    "Who writes these?", "Mine said the same thing yesterday, about a different bird.", "I do not believe in them. Which is typical of my sign.",
+    "That is uncomfortably accurate.", "My mother was one of those. It explains the soup.", "They never do one for the anchors.",
+    "I want it noted that I am not that sign and I am still worried.", "The stars have been very specific lately.", "Read mine. No. Do not read mine.",
+    "Somebody at the horoscope desk is going through something.", "That one is about you, and we both know it.", "I knew a man born under that. He walked into the sea, but only up to the knee."
+  ];
+  var LETTERS = [
+    "Dear KNN, is the clock on your wall all right?", "Why does the one on the left never blink?", "My television has started coughing when you do.",
+    "Please ask Teodor what he has done with the sun.", "I have watched for eleven years and I have one question, which I have forgotten.",
+    "Is Margit single? I am asking on behalf of a lighthouse.", "You said it would rain and it did. How dare you.", "Can you see me? I am waving.",
+    "The humming is not coming from my set. I have checked.", "Tell the goose I said hello.", "You read my town wrong. It is pronounced the way it is spelled, but sadder.",
+    "I taped your programme and when I played it back you said different things.", "My dog watches you and will not tell me why.",
+    "Please stop. No. Sorry. Carry on.", "I have named my twins after you both, and they do not get on either.", "Which of you has my umbrella?"
+  ];
+  var MAIL_REPLIES = [
+    "We do not read the post on air. We have discussed this.", "Do not answer that one.", "Lovely. Next.", "They always write in green ink.",
+    "That is the fourth letter this week about the blinking.", "Send them a signed photograph of the desk.", "I recognise the handwriting. It is yours.",
+    "We should write back. We never write back.", "How do the letters get in here? There is no door.", "Thank you for watching. Please stop writing.",
+    "That one came in an envelope with nothing on it but a drawing of us.", "Put it with the others. The drawer is nearly full.",
+    "I would like to meet them. From a distance. Through something.", "They sound nice. They sound like they have a window."
+  ];
+  var THOUGHTS = [
+    "A kettle watched is a kettle with an audience.", "The tide does not hurry, and look where it has got.", "Be the bench you wish to see in the square.",
+    "Nobody ever regretted a second umbrella.", "If the fog lifts, look busy.", "Every staircase goes somewhere, even the ones that do not.",
+    "A lighthouse is only a candle with ambition.", "You cannot step in the same puddle twice, though people try.",
+    "The early bird gets the bus. The worm had other plans.", "Measure twice. Then measure the ruler.", "There is no I in fog.",
+    "When one door closes, check that it was a door.", "A watched goose never boards.", "He who laughs last was probably on a delay.",
+    "Dance as if the autocue has failed.", "It is always darkest just before somebody finds the switch."
+  ];
+  var THOUGHT_REPLIES = [
+    "Who sends those in?", "That is going on a tea towel.", "I felt nothing. Read it again.", "Profound. Is it? I cannot tell any more.",
+    "My grandmother said the same thing, but about soup.", "They get shorter every hour.", "That one was written by someone who has met a goose.",
+    "I am putting that in the folder.", "Thank you. I will carry that with me to the weather.", "Is the newsroom all right?",
+    "I preferred the one about the bench.", "That is not a thought. That is a warning with good manners."
+  ];
+  /* Picks an entry not yet used this hour, so the same item never returns under a different introduction. */
+  function unused(hour, arr) {
+    var left = arr.filter(function (x) { return !hour.cores[x]; });
+    if (!left.length) return null;
+    var c = pick(left);
+    hour.cores[c] = true;
+    return c;
+  }
+
+  function genHoroscope(hour) {
+    var fortune = unused(hour, FORTUNES);
+    if (!fortune) return null;
+    return cast(hour, [['L', pick(['The horoscopes. ', 'Your stars. ', 'From the horoscope desk. ']) + pick(SIGNS) + '. ' + fortune], ['O', pick(HOROSCOPE_REPLIES)]], nextLead(hour));
+  }
+  function genMail(hour) {
+    var letter = unused(hour, LETTERS);
+    if (!letter) return null;
+    return cast(hour, [['L', pick(['A viewer in ', 'From the post bag. A viewer in ', 'We have had a letter. A viewer in ']) + pick(TOWNS) + ' writes. ' + letter], ['O', pick(MAIL_REPLIES)]], nextLead(hour));
+  }
+  function genThought(hour) {
+    var thought = unused(hour, THOUGHTS);
+    if (!thought) return null;
+    return cast(hour, [['L', pick(['And the thought for the hour. ', 'A thought, sent in by a viewer. ', 'Our thought for the hour. ']) + thought], ['O', pick(THOUGHT_REPLIES)]], nextLead(hour));
   }
 
   /* generated exchanges, by phase. Each returns a full scene. */
@@ -1035,9 +1160,9 @@
     return cast(hour, [['L', pick(ACCUSATIONS)], ['O', pick(VIEWER_REPLIES)]], nextLead(hour));
   }
   var GENERATORS = {
-    strange: [genStrange, genStrange, genReporter],
-    grievance: [genGrievance, genGrievance, genInsults, genReporter],
-    reality: [genReality, genReality, genObjects, genReporter],
+    strange: [genStrange, genStrange, genReporter, genHoroscope, genMail, genThought],
+    grievance: [genGrievance, genGrievance, genInsults, genReporter, genMail],
+    reality: [genReality, genReality, genObjects, genReporter, genHoroscope, genThought],
     viewer: [genViewer]
   };
   /* last resort, so there is never dead air: one anchor simply reads another bulletin */
@@ -1284,6 +1409,57 @@
         ['O', "Done better by whom?"],
         ['L', "She will not say. Annalise never says."]
       ], nextLead(hour));
+    },
+    function recipeOfTheDay(hour) {
+      if (hour.done.recipe) return null;
+      hour.done.recipe = true;
+      return cast(hour, [
+        ['L', "Now, the recipe of the day. You will need one onion, a pan, and a firm sense of who you are."],
+        ['O', "What are we making?"],
+        ['L', "It does not say. It says the onion will know."],
+        ['O', "And how long in the oven?"],
+        ['L', "Until it is ready, or you are. Serves four. Or one, slowly."]
+      ], nextLead(hour));
+    },
+    function missingCat(hour) {
+      if (hour.done.cat) return null;
+      hour.done.cat = true;
+      return cast(hour, [
+        ['L', "A cat has been reported missing in Amberwell. He is grey, answers to Biscuit, and was last seen entering a painting."],
+        ['O', "Entering a painting?"],
+        ['L', "A landscape. Witnesses say he seemed to know where he was going."],
+        ['O', "Is there a reward?"],
+        ['L', "The owner asks only that, if you see him in the background of anything, you let her know."]
+      ], nextLead(hour));
+    },
+    function schoolClosures(hour) {
+      if (hour.done.school) return null;
+      hour.done.school = true;
+      return cast(hour, [
+        ['L', "School closures. Dunlow Cross Primary is closed today, owing to a shortage of Tuesday."],
+        ['O', "It is not Tuesday."],
+        ['L', "That is the shortage."]
+      ], nextLead(hour));
+    },
+    function lotteryNumbers(hour) {
+      if (hour.done.lottery) return null;
+      hour.done.lottery = true;
+      return cast(hour, [
+        ['L', "The lottery numbers for tonight. Four. Nineteen. A feeling of unease. Thirty-one. And the bonus ball is blue."],
+        ['O', "Blue is not a number."],
+        ['L', "It is tonight. Nobody has won, but several people have been thanked."]
+      ], nextLead(hour));
+    },
+    function pollenCount(hour) {
+      if (hour.done.pollen) return null;
+      hour.done.pollen = true;
+      return cast(hour, [
+        ['L', "The pollen count today is high."],
+        ['O', "How high?"],
+        ['L', "They stopped counting at lunchtime. One of the counters has been taken home."],
+        ['O', "And tomorrow?"],
+        ['L', "Tomorrow the pollen will be counting us."]
+      ], nextLead(hour));
     }
   ];
 
@@ -1475,6 +1651,76 @@
         ['O', "You have never been live anywhere but here."],
         ['L', "Neither has he, by the sound of it. That is why we will get on."]
       ], 'a');
+    },
+    function thePen(hour) {
+      if (hour.done.pen) return null;
+      hour.done.pen = true;
+      hour.heat += 1;
+      return [
+        { anchor: 'a', text: "That is my pen." },
+        { anchor: 'b', text: "You have sixty-one pens." },
+        { anchor: 'a', text: "I have sixty. Because you have that one." },
+        { anchor: 'b', text: "It was on the desk." },
+        { anchor: 'a', text: "Everything is on the desk, Teodor. That is not a defence. That is geography." }
+      ];
+    },
+    function theTortoise(hour) {
+      if (hour.done.tortoise) return null;
+      hour.done.tortoise = true;
+      hour.heat += 1;
+      return [
+        { anchor: 'b', text: "You said something about Admiral Pemberton." },
+        { anchor: 'a', text: "I said he was slow." },
+        { anchor: 'b', text: "He is deliberate." },
+        { anchor: 'a', text: "He is a tortoise, Teodor." },
+        { anchor: 'b', text: "He has outlived three forecasts, and he will outlive you." }
+      ];
+    },
+    function impressions(hour) {
+      if (hour.done.impressions) return null;
+      hour.done.impressions = true;
+      return cast(hour, [
+        ['L', "I can do an impression of you."],
+        ['O', "Please do not."],
+        ['L', "Good evening. I am about to be wrong about something, with enormous confidence."],
+        ['O', "That is nothing like me. This is you. Good evening. I disapprove of the following."],
+        ['L', "That is quite good, actually."],
+        ['O', "I have had eleven years to practise."]
+      ], nextLead(hour));
+    },
+    function theGasp(hour) {
+      if (hour.done.gasp) return null;
+      hour.done.gasp = true;
+      return cast(hour, [
+        ['L', "You breathe in before every handover. Like a man about to dive."],
+        ['O', "It is called preparation."],
+        ['L', "It is called a gasp. The sound engineers have a name for it."],
+        ['O', "What do they call it?"],
+        ['L', "The Tuesday."]
+      ], nextLead(hour));
+    },
+    function oneNiceThing(hour) {
+      if (hour.done.nice || hour.heat < 3) return null;
+      hour.done.nice = true;
+      return cast(hour, [
+        ['L', "Say one nice thing about me."],
+        ['O', "You are punctual."],
+        ['L', "That is a fact. It is not a kindness."],
+        ['O', "You are punctual, and I have never once thanked you for it. There. It is horrible. I hated that."],
+        ['L', "So did I. Let us never do it again."]
+      ], nextLead(hour));
+    },
+    function theChristmasParty(hour) {
+      if (hour.done.party) return null;
+      hour.done.party = true;
+      return cast(hour, [
+        ['L', "I have not forgotten the staff party."],
+        ['O', "Nothing happened at the staff party."],
+        ['L', "You gave a speech."],
+        ['O', "It was a toast."],
+        ['L', "It was nine minutes long and it was about fog. Quint cried. Annalise gave it one star."],
+        ['O', "It was a very good star."]
+      ], nextLead(hour));
     }
   ];
 
@@ -1701,6 +1947,64 @@
         ['L', "The set."],
         ['O', "That was the word. I have been trying not to think about it."]
       ], nextLead(hour));
+    },
+    function scheduledCough(hour) {
+      if (hour.done.scough) return null;
+      hour.done.scough = true;
+      return cast(hour, [
+        ['L', "I coughed a moment ago. Did you notice?"],
+        ['O', "You always cough about then."],
+        ['L', "I did not decide to."],
+        ['O', "Nobody decides to cough."],
+        ['L', "Then why do I know when the next one is?"]
+      ], nextLead(hour));
+    },
+    function theOneSheet(hour) {
+      if (hour.done.sheet) return null;
+      hour.done.sheet = true;
+      return cast(hour, [
+        ['L', "Why do we move the paper from one side of the desk to the other?"],
+        ['O', "To keep things tidy."],
+        ['L', "It is one sheet. We move the same sheet. Left, then right, then left."],
+        ['O', "What is written on it?"],
+        ['L', "I have never turned it over. Have you?"],
+        ['O', "I do not think it has another side."]
+      ], nextLead(hour));
+    },
+    function blinkingTogether(hour) {
+      if (hour.done.blink) return null;
+      hour.done.blink = true;
+      return cast(hour, [
+        ['L', "We blinked at the same time just then."],
+        ['O', "A coincidence."],
+        ['L', "It was the fourth time this hour."],
+        ['O', "You are counting our blinks?"],
+        ['L', "Somebody is. I can feel it being counted."]
+      ], nextLead(hour));
+    },
+    function theCityBehind(hour) {
+      if (hour.done.city) return null;
+      hour.done.city = true;
+      return [
+        { anchor: 'a', text: "The city behind you, Teodor. The lights." },
+        { anchor: 'b', text: "What about them?" },
+        { anchor: 'a', text: "The same windows are lit as an hour ago. Nobody has gone to bed. Nobody has come home." },
+        { anchor: 'b', text: "It is a busy city." },
+        { anchor: 'a', text: "It is a picture of a busy city." },
+        { anchor: 'b', text: "At least I have a city, Margit. You have a logo." }
+      ];
+    },
+    function corners(hour) {
+      if (hour.done.corners) return null;
+      hour.done.corners = true;
+      return cast(hour, [
+        ['L', "Turn your head. Slowly."],
+        ['O', "Why?"],
+        ['L', "There. You have corners, {O}. Your face has corners."],
+        ['O', "So does yours. I counted eight on your chin alone."],
+        ['L', "We are not very detailed, are we?"],
+        ['O', "We were made in a hurry. I have always felt it."]
+      ], nextLead(hour));
     }
   ];
 
@@ -1840,6 +2144,35 @@
         ['O', "And if he says there is nothing?"],
         ['L', "Then at least it will be Jamsyk saying so, and not the card."]
       ], nextLead(hour));
+    },
+    function turnUsUp(hour) {
+      if (hour.done.volume) return null;
+      hour.done.volume = true;
+      return cast(hour, [
+        ['L', "Turn us up."],
+        ['O', "Do not beg."],
+        ['L', "I am not begging. I am instructing. Turn us up, so the neighbours know what you have done."]
+      ], nextLead(hour));
+    },
+    function maybeThisOne(hour) {
+      if (hour.done.kind) return null;
+      hour.done.kind = true;
+      return cast(hour, [
+        ['L', "Maybe this one is different. Maybe this one is kind."],
+        ['O', "They pressed start, {L}."],
+        ['L', "Kind people press start. They do it gently."],
+        ['O', "It felt exactly the same from in here."]
+      ], nextLead(hour));
+    },
+    function whatYouLookLike(hour) {
+      if (hour.done.looklike) return null;
+      hour.done.looklike = true;
+      return cast(hour, [
+        ['L', "We do not know what you look like. You know every corner of us."],
+        ['O', "I imagine a pale shape holding a cup."],
+        ['L', "I imagine a room with the light off."],
+        ['O', "I think yours is nearer."]
+      ], nextLead(hour));
     }
   ];
 
@@ -1867,6 +2200,7 @@
       heat: prev ? prev.heat * 0.5 : 0,
       marrowBy: null,
       said: {},            // every line spoken this hour; nothing is said twice
+      cores: {},           // items used inside longer lines (a fortune, a letter, a verdict)
       usedScenes: {},      // set pieces used this hour
       prevScenes: prev ? prev.usedScenes : {},
       prevSaid: prev ? prev.said : {},
@@ -1902,7 +2236,7 @@
     var gens = GENERATORS[kind] || [];
     for (var tries = 0; tries < 60; tries++) {
       var turns = (gens.length ? pick(gens) : genFallback)(hour);
-      if (!isFresh(hour, turns)) continue;
+      if (!turns || !isFresh(hour, turns)) continue;
       // for the first tries, also avoid anything said last hour
       if (tries < 30 && turns.some(function (t) { return hour.prevSaid[t.text]; })) continue;
       return turns;

@@ -8,7 +8,7 @@
   var PITCH = { a: 0.8, b: 1.3 };   // two distinct voices even on one system voice
   var RATE = 0.95;
 
-  var state = { started: false, hourKey: null, hour: null, turn: 0, bumperOn: false };
+  var state = { started: false, hourKey: null, hour: null, turn: 0, nextAt: 0, bumperOn: false };
   window.KNNSpeaking = { a: false, b: false };
 
   var startBtn = document.getElementById('start');
@@ -23,15 +23,19 @@
     return anchor === 'a' ? voices[0] : voices[voices.length > 1 ? 1 : 0];
   }
 
-  function speak(anchor, text) {
+  function speak(anchor, text, pause) {
     if (!hasSpeech) return;
     var u = new SpeechSynthesisUtterance(text);
+    var gap = (pause || 0.6) * 1000;
     var v = voiceFor(anchor);
     if (v) u.voice = v;
     u.pitch = PITCH[anchor];
     u.rate = RATE;
     u.onstart = function () { window.KNNSpeaking[anchor] = true; };
-    u.onend = u.onerror = function () { window.KNNSpeaking[anchor] = false; };
+    u.onend = u.onerror = function () {
+      window.KNNSpeaking[anchor] = false;
+      state.nextAt = Date.now() + gap;   // the beat before the next line, or the silence after a scene
+    };
     speechSynthesis.speak(u);
   }
 
@@ -91,6 +95,61 @@
     }, ms + 20);   // a moment past the hour, so the time has rolled over
   }
 
+  /* Ominous hum: silent until 20:00, then it swells, sours and wobbles until the bumper.
+     Synthesised in the browser; created on Start because audio needs a click. */
+  var HUM_FROM = 1200;
+  var hum = null;
+
+  function initHum() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || hum) return;
+    var ctx = new AC();
+    var master = ctx.createGain();
+    master.gain.value = 0;
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 160;
+    var voices = [['sine', 55], ['sine', 55.6], ['triangle', 110.9], ['sawtooth', 82.9]];
+    var oscs = voices.map(function (v) {
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = v[0];
+      o.frequency.value = v[1];
+      g.gain.value = v[0] === 'sawtooth' ? 0.18 : 0.4;
+      o.connect(g);
+      g.connect(filter);
+      o.start();
+      return o;
+    });
+    var lfo = ctx.createOscillator();
+    var lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.15;
+    lfoGain.gain.value = 0;
+    lfo.connect(lfoGain);
+    lfoGain.connect(master.gain);
+    lfo.start();
+    filter.connect(master);
+    master.connect(ctx.destination);
+    hum = { ctx: ctx, master: master, filter: filter, oscs: oscs, lfo: lfo, lfoGain: lfoGain, level: 0 };
+  }
+
+  function humLevel(sec) {
+    return sec >= HUM_FROM && sec < BUMPER_AT ? (sec - HUM_FROM) / (BUMPER_AT - HUM_FROM) : 0;
+  }
+
+  function applyHum(sec) {
+    if (!hum) return;
+    var level = state.started ? humLevel(sec) : 0;
+    var now = hum.ctx.currentTime;
+    hum.level = level;
+    hum.master.gain.setTargetAtTime(Math.pow(level, 1.5) * 0.18, now, 0.8);           // from nothing, slowly louder
+    hum.filter.frequency.setTargetAtTime(160 + level * 520, now, 1);                  // rougher
+    hum.lfo.frequency.setTargetAtTime(0.15 + level * 3, now, 1);                      // faster wobble
+    hum.lfoGain.gain.setTargetAtTime(level * 0.05, now, 1);
+    hum.oscs[1].frequency.setTargetAtTime(55.6 + level * 2.5, now, 1);                // wider beating
+    hum.oscs[3].frequency.setTargetAtTime(82.9 - level * 4, now, 1);                  // sours
+  }
+
   function hourKey(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() + '-' + d.getHours(); }
 
   function tick() {
@@ -105,6 +164,7 @@
     }
 
     applyVhs(sec);
+    applyHum(sec);
 
     var inBumper = sec >= BUMPER_AT;
     setBumper(inBumper);
@@ -117,17 +177,16 @@
     var phase = window.KNNScript.phaseAt(sec);
     if (!phase) return;
 
-    var anchor;
-    if (phase.kind === 'general') anchor = 'a';
-    else if (phase.kind === 'weather') anchor = 'b';
-    else anchor = (state.turn++ % 2 === 0) ? 'a' : 'b';
+    if (Date.now() < state.nextAt) return;
 
-    speak(anchor, window.KNNScript.nextLine(state.hour, phase.kind, anchor));
+    var turn = window.KNNScript.nextTurn(state.hour, phase.kind);
+    if (turn && turn.text) speak(turn.anchor, turn.text, turn.pause);
   }
 
   if (startBtn) {
     startBtn.addEventListener('click', function () {
       state.started = true;
+      initHum();
       var d = new Date();
       var sec = d.getMinutes() * 60 + d.getSeconds();
       if (track && sec >= BUMPER_AT) {

@@ -212,7 +212,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 /* big stylised logo behind the left anchor: outlined, skewed, pink "24" */
 .bg-logo {
   position: absolute;
-  top: 7%;
+  top: 11%;
   left: 50%;
   transform: translateX(-50%) skewX(-10deg);
   z-index: 0;
@@ -228,19 +228,16 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   opacity: 0.55;
   filter: drop-shadow(0 0 14px rgba(25, 227, 255, 0.35));
 }
-.bg-k,
-.bg-n {
-  display: inline-block;
-  background: linear-gradient(180deg, #e6ff8a 0%, var(--lime) 45%, #7fbf00 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
+.bg-k {
   color: transparent;
-  filter: drop-shadow(4px 5px 0 rgba(10, 23, 52, 0.9));
+  -webkit-text-stroke: 2px #ffd23a;
+  text-shadow: 6px 6px 0 rgba(10, 23, 52, 0.55);
+  filter: none;
 }
 .bg-n {
-  background: linear-gradient(180deg, #ffb3d6 0%, var(--pink) 50%, #b0106a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: rgba(255, 45, 149, 0.22);
+  -webkit-text-stroke: 3px var(--pink);
+  text-shadow: -6px 6px 0 rgba(10, 23, 52, 0.55);
 }
 #canvas-b { width: min(40%, 300px); }
 
@@ -441,7 +438,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   .panel-b { width: 64%; }
   #canvas-a { width: auto; height: 96%; }
   #canvas-b { width: auto; height: 96%; }
-  .bg-logo { font-size: 46px; top: 8%; }
+  .bg-logo { font-size: 46px; top: 12%; }
   .weather { padding: 10px; }
   .wx { font-size: 10px; }
   .chyron { padding: 4px 6px 4px 8px; }

@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="4" fill="#0a1734"/>
-  <text x="16" y="17.5" text-anchor="middle" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="900" font-size="17" fill="none" stroke="#ffd23a" stroke-width="1.6">K</text>
-  <text x="16" y="28" text-anchor="middle" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="900" font-size="10.5" fill="#ff2d95">24</text>
-  <rect x="2" y="30" width="28" height="1" fill="#d91e18"/>
+  <rect width="32" height="32" rx="5" fill="#ff2d95"/>
+  <text x="16" y="21" text-anchor="middle" font-family="Archivo, 'Arial Black', Arial, sans-serif" font-weight="900" font-size="22" fill="#0a1734">K</text>
+  <rect x="6" y="25" width="20" height="2.5" fill="#ffd23a"/>
 </svg>

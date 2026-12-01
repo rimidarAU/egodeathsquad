@@ -100,7 +100,7 @@
     var key = hourKey(d);
     if (key !== state.hourKey) {
       state.hourKey = key;
-      state.hour = window.KNNScript.newHour();
+      state.hour = window.KNNScript.newHour(state.hour);
       state.turn = 0;
     }
 

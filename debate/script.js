@@ -129,6 +129,12 @@
       'Every time you lean in, {you}, the desk tilts slightly toward you. It is not the desk\'s fault. It is yours.',
       'I would say something kind, {you}, but I was told to keep the sincerity budget for the viewer.'
     ],
+    callback: [
+      'We are still on {grudge} from last hour, {you}. You did not win that one. You did not even get the grudge right.',
+      'Last hour I said {item} was finished. It is not finished, {you}. It has come back, like the fog.',
+      'Last hour you promised to let {grudge} go, {you}. Look at you now.',
+      'Some of the viewers wrote in after last hour to ask whether we are still arguing. We are, {you}. We are.'
+    ],
     interrupt: [
       'No, wait, {me} is not finished with {item}.',
       'You cannot say that on air and then look at the camera, {you}.',
@@ -172,10 +178,12 @@
       .replace(/\{thread\}/g, pick(hour.threads));
   }
 
-  /* A fresh hour: new region, science story, item, grudge and running threads. */
-  function newHour() {
-    var item = pick(ITEMS);
-    var grudge = pick(GRUDGES);
+  /* A fresh hour. If the previous hour is given, part of its quarrel carries over:
+     the grudge and item may return, and some of the heat remains. */
+  function newHour(prev) {
+    var carry = !!prev && Math.random() < 0.6;
+    var item = carry && Math.random() < 0.5 ? prev.item : pick(ITEMS);
+    var grudge = carry ? prev.grudge : pick(GRUDGES);
     var science = pick(SCIENCE);
     var region = pick(REGIONS);
     return {
@@ -192,7 +200,8 @@
       used: {},
       lastKind: null,
       lastWasInterrupt: false,
-      heat: 0               // rises each time they snap at each other; drives how sharp the lines get
+      heat: prev ? prev.heat * 0.5 : 0,   // rises each time they snap at each other; half of it carries over
+      feudAge: prev ? (prev.feudAge || 0) + 1 : 0
     };
   }
 
@@ -231,6 +240,7 @@
     }
 
     if (kind === 'grievance') {
+      if (hour.feudAge > 0 && r < 0.2) return LINES.callback;
       if (r < 0.2) return LINES.interrupt;
       if (r < 0.4) return sharp ? LINES.insultSharp : LINES.insult;
       if (r < 0.6) return sharp ? LINES.grievanceSharp : LINES.grievance;

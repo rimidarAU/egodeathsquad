@@ -35,90 +35,93 @@
 
     <section class="broadcast" aria-label="Simulated live news broadcast">
       <div class="set">
-        <div class="bug">
+        <div class="topbar">
           <span class="bug-logo">KNN 24</span>
-          <span class="tally">LIVE</span>
+          <span class="osd">▶ PLAY</span>
           <span class="clock" id="clock">--:--:--</span>
         </div>
 
-        <div class="stage">
-          <figure class="anchor" id="anchor-a">
-            <canvas id="canvas-a" width="180" height="220" role="img" aria-label="Studio portrait of Margit Halloway-Tesk, animated and silent"></canvas>
-            <figcaption class="chyron">
+        <div class="panels">
+          <div class="panel panel-a">
+            <canvas id="canvas-a" class="anchor-canvas" width="180" height="220" role="img" aria-label="Studio portrait of Margit Halloway-Tesk, animated and silent"></canvas>
+            <div class="chyron">
               <span class="chy-name">Margit Halloway-Tesk</span>
               <span class="chy-title">Senior Anchor · Evening Desk</span>
-            </figcaption>
-          </figure>
-          <figure class="anchor" id="anchor-b">
-            <canvas id="canvas-b" width="180" height="220" role="img" aria-label="Studio portrait of Teodor Brannick-Osei, animated and silent"></canvas>
-            <figcaption class="chyron chyron-b">
+            </div>
+          </div>
+          <div class="panel panel-b">
+            <canvas id="canvas-b" class="anchor-canvas" width="180" height="220" role="img" aria-label="Studio portrait of Teodor Brannick-Osei, animated and silent"></canvas>
+            <div class="chyron chyron-b">
               <span class="chy-name">Teodor Brannick-Osei</span>
               <span class="chy-title">Weather &amp; Science Desk</span>
-            </figcaption>
-          </figure>
+            </div>
+          </div>
         </div>
 
         <aside class="weather" aria-labelledby="wx-title">
           <h2 id="wx-title" class="mono-label">Weather · Kessarine Met</h2>
           <table class="wx">
             <thead>
-              <tr><th scope="col">Town</th><th scope="col">Today</th><th scope="col">Tue</th><th scope="col">Hi / Lo</th></tr>
+              <tr><th scope="col">Town</th><th scope="col">Today</th><th scope="col">Hi / Lo</th></tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Quillmarsh<small>coast</small></th>
+                <th scope="row">Quillmarsh</th>
                 <td><svg class="ico"><use href="#i-cloud"/></svg></td>
-                <td><svg class="ico"><use href="#i-rain"/></svg></td>
                 <td>14° / 9°</td>
               </tr>
               <tr>
-                <th scope="row">Pellford<small>inland</small></th>
+                <th scope="row">Pellford</th>
                 <td><svg class="ico"><use href="#i-sun"/></svg></td>
-                <td><svg class="ico"><use href="#i-cloud"/></svg></td>
                 <td>18° / 10°</td>
               </tr>
               <tr>
-                <th scope="row">Orrin Bay<small>harbour</small></th>
+                <th scope="row">Orrin Bay</th>
                 <td><svg class="ico"><use href="#i-fog"/></svg></td>
-                <td><svg class="ico"><use href="#i-sun"/></svg></td>
                 <td>12° / 7°</td>
               </tr>
               <tr>
-                <th scope="row">Tessing Hts<small>hills</small></th>
+                <th scope="row">Tessing Hts</th>
                 <td><svg class="ico"><use href="#i-frost"/></svg></td>
-                <td><svg class="ico"><use href="#i-cloud"/></svg></td>
                 <td>6° / −2°</td>
               </tr>
             </tbody>
           </table>
-          <p class="wx-foot">Fog banks at Orrin Bay clear by lunchtime. Frost on the hills until ten.</p>
         </aside>
 
-        <div class="breaking">
-          <span class="mono-label breaking-tag">Breaking</span>
-          <span id="breaking-text">Orrin Bay lighthouse adds a fifth stripe for the spring season</span>
+        <div class="lower">
+          <div class="tag-row"><span class="tag">Weather Watch</span></div>
+          <div class="headline">
+            <span id="breaking-text">Orrin Bay lighthouse adds a fifth stripe for the spring season</span>
+            <span class="news-badge">News</span>
+          </div>
+          <div class="ticker">
+            <span class="ticker-label">Daily Report</span>
+            <div class="ticker-window">
+              <div class="ticker-track">
+                <div class="ticker-group">
+                  <span>Ferry to Lower Quillmarsh delayed 40 minutes after a goose boards without a ticket</span>
+                  <span>Marrow Festival crowns a 61 kg winner in Pellford</span>
+                  <span>Kessarine Rail adds a request stop at the Lantern Square kite field</span>
+                  <span>Local bakery Crumb &amp; Co. wins the Golden Loaf for a seventh year</span>
+                  <span>Tessing Heights council approves a bench shaped like a whale</span>
+                  <span>Pellford kite festival postponed as the wind takes a holiday</span>
+                </div>
+                <div class="ticker-group" aria-hidden="true">
+                  <span>Ferry to Lower Quillmarsh delayed 40 minutes after a goose boards without a ticket</span>
+                  <span>Marrow Festival crowns a 61 kg winner in Pellford</span>
+                  <span>Kessarine Rail adds a request stop at the Lantern Square kite field</span>
+                  <span>Local bakery Crumb &amp; Co. wins the Golden Loaf for a seventh year</span>
+                  <span>Tessing Heights council approves a bench shaped like a whale</span>
+                  <span>Pellford kite festival postponed as the wind takes a holiday</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div class="ticker" aria-label="Scrolling headlines">
-        <div class="ticker-track">
-          <div class="ticker-group">
-            <span>Ferry to Lower Quillmarsh delayed 40 minutes after a goose boards without a ticket</span>
-            <span>Marrow Festival crowns a 61 kg winner in Pellford</span>
-            <span>Kessarine Rail adds a request stop at the Lantern Square kite field</span>
-            <span>Local bakery Crumb &amp; Co. wins the Golden Loaf for a seventh year</span>
-            <span>Tessing Heights council approves a bench shaped like a whale</span>
-            <span>Pellford kite festival postponed as the wind takes a holiday</span>
-          </div>
-          <div class="ticker-group" aria-hidden="true">
-            <span>Ferry to Lower Quillmarsh delayed 40 minutes after a goose boards without a ticket</span>
-            <span>Marrow Festival crowns a 61 kg winner in Pellford</span>
-            <span>Kessarine Rail adds a request stop at the Lantern Square kite field</span>
-            <span>Local bakery Crumb &amp; Co. wins the Golden Loaf for a seventh year</span>
-            <span>Tessing Heights council approves a bench shaped like a whale</span>
-            <span>Pellford kite festival postponed as the wind takes a holiday</span>
-          </div>
-        </div>
+        <!-- VHS layers: scanlines (::before), grain (::after), tracking bar -->
+        <div class="vhs-track" aria-hidden="true"></div>
       </div>
     </section>
 

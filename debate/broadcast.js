@@ -73,7 +73,28 @@
     var v = vhsLevel(sec);
     document.documentElement.style.setProperty('--vhs', v.toFixed(3));
     var set = document.querySelector('.set');
-    if (set) set.classList.toggle('unstable', v >= 0.85);
+    if (set) {
+      set.classList.toggle('unstable', v >= 0.85);
+      set.classList.toggle('rolling', v >= 0.93);
+      // sideways warp of the picture: off at first, strong by the end. Desktop only; it is heavy on phones.
+      var warpOn = v >= 0.2 && wideScreen();
+      set.classList.toggle('warp', warpOn);
+      warp.level = warpOn ? (v - 0.2) / 0.8 : 0;
+    }
+  }
+
+  /* The warp filter is re-seeded several times a second so the tearing moves. */
+  var warp = { level: 0 };
+  function wideScreen() { return !window.matchMedia || window.matchMedia('(min-width: 881px)').matches; }
+  function stirWarp() {
+    var disp = document.getElementById('vhs-disp');
+    var turb = document.getElementById('vhs-turb');
+    if (!disp || !turb) return;
+    if (warp.level <= 0) { disp.setAttribute('scale', '0'); return; }
+    var spike = Math.random() < 0.12 ? 2.2 : 1;                       // the odd violent tear
+    disp.setAttribute('scale', (4 + warp.level * warp.level * 72) * spike);   // gentle at first, violent late
+    turb.setAttribute('seed', Math.floor(Math.random() * 999));
+    turb.setAttribute('baseFrequency', '0.0015 ' + (0.2 + Math.random() * 0.5 + warp.level * 0.4).toFixed(3));
   }
 
   /* Hard stop at the top of the hour, on its own timer, so the track never runs past :59:59. */
@@ -208,5 +229,6 @@
 
   tick();
   setInterval(tick, 500);
+  setInterval(stirWarp, 140);
   scheduleTopOfHour();
 })();

@@ -34,8 +34,15 @@
   };
   var OTHER = { a: 'b', b: 'a' };
 
-  var REGIONS = ['Orrin Bay', 'Tessing Heights', 'Pellford', 'Quillmarsh', 'the Marrow Flats', 'the Lantern Coast'];
-  var TOWNS = ['Quillmarsh', 'Pellford', 'Orrin Bay', 'Tessing Heights', 'the Lantern Coast'];
+  /* Places in Kessari. All invented. */
+  var LOCALES = [
+    'Harrowmere', 'Saltmoor Ness', 'Dunlow Cross', 'Venn Hollow', 'Castermouth', 'Ivel Sands',
+    'Brackenholt', 'Mistral Quay', 'Thornaway Reach', 'Ostrel Point', 'Kettle Fen', 'Garrowby Sound',
+    'Wethercombe', 'Luthen Mire', 'Pale Harbour', 'Sorrel Gate', 'Quoin Island', 'Amberwell',
+    'Tolling Cross', 'Nethercoil', 'Hobb\'s Landing', 'Greywater Weir'
+  ];
+  var TOWNS = ['Quillmarsh', 'Pellford', 'Orrin Bay', 'Tessing Heights', 'the Lantern Coast'].concat(LOCALES);
+  var REGIONS = ['Orrin Bay', 'Tessing Heights', 'Pellford', 'Quillmarsh', 'the Marrow Flats', 'the Lantern Coast'].concat(LOCALES);
   var CONDITIONS = [
     'fog until eleven, and then it will consider lifting',
     'light rain, clearing by the afternoon',
@@ -319,62 +326,325 @@
     'the fountain has started running a few seconds before it is switched on',
     'residents report their shadows arriving home slightly after they do'
   ];
-  var ODD_REACTIONS = [
-    ['Is anyone looking into it?', 'They looked into it. Now two of them are doing it as well.'],
-    ['Has that happened before?', 'The records say no. The older residents say, obviously.'],
-    ['What does the mayor say?', 'The mayor says it is good for tourism, and has not blinked since.'],
-    ['Should people be worried?', 'Officials say worry is not currently one of the options.'],
-    ['Is that the whole card?', 'There is a second line. It just says, you will see.']
-  ];
-
-  /* ---------- random news: subject + verb + action + tail, generated fresh every time ---------- */
+  /* ---------- generators ----------
+     Everything below is assembled from parts, so the anchors can talk for the whole hour
+     without saying the same line twice. The engine also refuses any line already said. */
   var NEWS_SUBJECTS = [
-    'The harbour master', 'A retired clockmaker', 'The Pellford brass band', 'Kessari Rail',
-    'The Quillmarsh library', 'A school choir', 'The Tessing Heights fire brigade',
-    'The national kite team', 'A lighthouse keeper', 'The Lantern Square market',
-    'The ferry company', 'A committee of beekeepers'
+    'The harbour master', 'A retired clockmaker', 'The brass band', 'Kessari Rail',
+    'The public library', 'A school choir', 'The fire brigade', 'The national kite team',
+    'A lighthouse keeper', 'The Saturday market', 'The ferry company', 'A committee of beekeepers',
+    'The town surveyor', 'A visiting choir of bell ringers', 'The parish council', 'The lifeboat crew',
+    'A local cartographer', 'The museum of tides', 'The night bus', 'The postmaster'
   ];
   var NEWS_VERBS = [
     'has announced plans to', 'has been asked not to', 'has voted, narrowly, to',
-    'was seen this morning trying to', 'has apologised after an attempt to', 'will, from Monday,'
+    'was seen this morning trying to', 'has apologised after an attempt to', 'will, from Monday,',
+    'has received a grant to', 'has denied any intention to'
   ];
   var NEWS_ACTIONS = [
     'repaint the tide tables', 'rename the north wind', 'move the town clock six minutes to the left',
     'auction a staircase that leads nowhere', 'teach the pigeons the new timetable', 'count the fog',
     'return every library book at once', 'reopen the old tunnel, which nobody remembers closing',
-    'measure the distance to the horizon by hand', 'replace the church bell with a polite cough'
+    'measure the distance to the horizon by hand', 'replace the church bell with a polite cough',
+    'number the waves', 'fold the high street in half', 'issue the gulls with permits',
+    'put a fence around the echo', 'translate the tide into plain speech', 'iron the harbour',
+    'reintroduce the old Thursday', 'take minutes of the weather', 'paint the shadows a safer colour',
+    'lower the horizon for the winter'
   ];
   var NEWS_TAILS = [
     'Officials call it routine.', 'Nobody was hurt, but several people were surprised.',
     'A spokesperson said, we would rather not.', 'The public is advised to look the other way.',
-    'More on that if it happens again.', 'It is the third time this year.'
+    'More on that if it happens again.', 'It is the third time this year.',
+    'Residents have been offered tea.', 'The cost has not been disclosed, or counted.',
+    'A plaque is planned.', 'Objections must be submitted in person, at dawn.'
   ];
+  var NEWS_INTROS = ['In other news.', 'Elsewhere tonight.', 'Also this hour.', 'From the regions.', 'Just in.', 'A late item.'];
+
+  function lowerFirst(t) { return /^(The|A) /.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
+
   function randomNews() {
-    return pick(NEWS_SUBJECTS) + ' ' + pick(NEWS_VERBS) + ' ' + pick(NEWS_ACTIONS) + '. ' + pick(NEWS_TAILS);
+    var subj = pick(NEWS_SUBJECTS), action = pick(NEWS_ACTIONS), place = pick(TOWNS);
+    return {
+      subj: subj, action: action, place: place,
+      text: 'In ' + place + ': ' + lowerFirst(subj) + ' ' + pick(NEWS_VERBS) + ' ' + action + '. ' + pick(NEWS_TAILS)
+    };
   }
 
-  /* How the other anchor takes a bulletin, by phase. {news} is replaced with the bulletin. */
-  var NEWS_REPLIES = {
-    grievance: [
-      [['L', '{news}'], ['O', 'You read that as if you wrote it.'], ['L', 'Somebody has to read the news while you sulk.']],
-      [['L', '{news}'], ['O', 'Wrong emphasis.'], ['L', 'There is no wrong emphasis on a bulletin.'], ['O', 'There is when you do it.']],
-      [['L', 'If I may. The news. {news}'], ['O', 'Oh, now there is news. Now that you are losing.']],
-      [['L', '{news}'], ['O', 'Fascinating. And back to what you said about me a moment ago.']],
-      [['L', 'We do still have a programme to present. {news}'], ['O', 'Do not hide behind the bulletin, {L}.'], ['L', 'I am not hiding. I am broadcasting.']]
-    ],
-    reality: [
-      [['L', '{news}'], ['O', 'Did that happen?'], ['L', 'It is on the card.'], ['O', 'That is not the same thing.']],
-      [['L', '{news}'], ['O', 'Where is that? Point to it.'], ['L', 'I cannot point to it from here.'], ['O', 'No. We never can.']],
-      [['L', '{news}'], ['O', 'You made that up.'], ['L', 'I read it.'], ['O', 'Then somebody made it up, and handed it to you, and you did not ask.']],
-      [['L', 'I am going to keep reading the news. {news}'], ['O', 'Why?'], ['L', 'Because if I stop, I do not know what is left.']],
-      [['L', '{news}'], ['O', 'That one sounded random.'], ['L', 'They are all starting to sound random, {O}.']]
-    ]
-  };
+  var QUOTES = [
+    'that it seemed like a good idea at the time', 'nothing, but in a very meaningful way',
+    'that the public would not understand, and neither do they', 'only, wait and see',
+    'that they were following instructions, and will not say whose', 'that it is traditional, as of this morning',
+    'no comment, and then a longer no comment', 'that everything is fine, twice, the second time louder',
+    'that they would do it again', 'that we should stop asking', 'that the paperwork was in order, which is what worries them',
+    'that it was like that when they found it', 'that somebody had to', 'that it is a matter for the tide',
+    'that they had a dream about it first'
+  ];
+  var REASONS = [
+    'The statement says it was overdue.', 'Apparently there was a vote. Nobody remembers the question.',
+    'A petition. It had one signature, written very large.', 'They say the old way was making people uneasy.',
+    'It was on a list. Nobody knows who keeps the list.', 'The grant was only available for that.',
+    'It was either that or the other thing, and nobody will discuss the other thing.', 'Tradition, they say. A new one.',
+    'Because it was Tuesday, according to the minutes.', 'They were told it would help. They were not told with what.',
+    'A consultant recommended it, and then left the country.', 'It came up at a meeting and nobody was brave enough to object.'
+  ];
+  var DURATIONS = [
+    'Until the end of the month, or the end of the fog, whichever is later.', 'They say a fortnight. They said that a year ago.',
+    'It is already finished. It finished before they began.', 'Nobody will give a date. One of them laughed.',
+    'Three days, weather permitting. The weather does not permit.', 'As long as it takes, which they say is a number.',
+    'About an afternoon, spread over several years.', 'They have stopped the clock while they work on it.',
+    'It will be done by the time we have forgotten it.', 'One more than last time.'
+  ];
+  var HISTORY = [
+    'Twice. Both times it was denied.', 'Not officially.', 'Every year, according to the older residents. Never, according to the records.',
+    'Once, in a photograph nobody will show us.', 'The archive says yes. The archive is not usually asked.',
+    'Only in bad winters.', 'They say this is the first time. They said that last time.',
+    'There is a statue about it, so presumably.', 'Before the flood, apparently, it was weekly.', 'It is how the town got its name.'
+  ];
+  var STRANGE_REMARKS = [
+    'I will pretend that is normal.', 'We used to report on roadworks.', 'Moving on, if we are allowed.',
+    'That is the third one like that today.', 'I would like it noted that I did not react.',
+    'Are these getting stranger, or am I getting tired?', 'I miss the roadworks.', 'Somebody should look into that. Not us.',
+    'Good. Fine. Next.', 'I do not like how reasonable that sounded.', 'Did the card always say that?',
+    'You read that very calmly.', 'I had a feeling you would say that.', 'My card has a small drawing in the corner. Does yours?',
+    'And they let us broadcast that.', 'It is probably nothing. It is always probably nothing.',
+    'I would like the weather back, please.', 'Was that the whole story? It felt like there was more behind it.',
+    'Noted. Deeply.', 'I am going to stop asking questions.', 'You are enjoying these.',
+    'That one will be in my head tonight.', 'Right. Of course. Why not.', 'Is anyone checking these before we read them?',
+    'I think the newsroom is having a day.', 'I have never been there, and now I never will.',
+    'Write that down, somebody.', 'My grandmother warned me about exactly that.', 'Well, that is them told.', 'And yet the buses run.',
+    'I am sure there is a sensible explanation, somewhere far from here.',
+    'Does that affect the buses?',
+    'I would not have led with that.',
+    'They kept that quiet. Until now. Until us.',
+    'Put it with the others.',
+    'My card just says, good luck.'
+  ];
 
-  function newsScene(hour, kind) {
-    var news = randomNews();
-    var shape = pick(NEWS_REPLIES[kind]).map(function (d) { return [d[0], d[1].replace('{news}', news)]; });
-    return cast(hour, shape, nextLead(hour));
+  var SIMILES = [
+    'a man returning a library book he has damaged', 'a ransom note', 'someone identifying luggage',
+    'an apology written by a solicitor', 'a bedtime story for a child you dislike', 'the terms and conditions',
+    'a menu in a restaurant that has closed', 'a confession', 'a eulogy for a stapler', 'someone who has seen the ending',
+    'a weather warning for one specific person', 'a recipe you do not trust', 'a telegram', 'the last page first',
+    'a list of your own faults', 'an eviction notice for a nest', 'it was in another language until a moment ago',
+    'someone trying not to wake the desk', 'it owed you an explanation', 'a toast at a wedding you objected to',
+    'a parking fine', 'the small print on a kite', 'a dentist reading a poem', 'a goose with a grievance'
+  ];
+  var VIRTUES = [
+    'can pronounce Quillmarsh', 'do not hum during the headlines', 'look at the right camera', 'have never thanked the weather',
+    'turn my pages quietly', 'do not clear my throat like a gate', 'know which card is which', 'do not breathe through the bulletins',
+    'have never called the tide, mate', 'do not wave at the end', 'have read the style guide', 'do not practise my surprised face',
+    'can say eleven without smiling', 'do not tap', 'let the news finish', 'have never apologised to a map',
+    'do not keep biscuits in the script', 'am not afraid of the autocue', 'blink like a person', 'do not rehearse my coughs',
+    'know where the camera is', 'have never winked at a forecast', 'can hold a pen without a plan', 'sit like I intend to stay'
+  ];
+  var GRIEVANCE_CLOSERS = [
+    'That was one time.', 'You promised you would never bring that up.', 'It was a gate. The gate was near me.',
+    'I am writing that down.', 'Low. Even for you.', 'The viewers know which of us they prefer.', 'I have a list too, you know.',
+    'Say that again and I am taking the stapler.', 'We will discuss this at the top of the hour. We always do.',
+    'You have been waiting years to say that.', 'And yet they gave you the big desk.', 'I am not rising to it. I am rising slightly.',
+    'My mother watches this.', 'Do you rehearse these?', 'That is going in the folder.', 'You always go for the cough.',
+    'Fine. Read the next one. Read it beautifully.', 'I hope the fog gets you.', 'I was told you would be like this.',
+    'You have changed since the incident.', 'Everyone in the green room agrees with me.', 'I let you have that one.',
+    'Keep going. See where it gets you.', 'I will remember that when the biscuits come round.',
+    'You have been saving that since the flood bulletin.',
+    'I would answer that, but I am a professional.',
+    'You are flushed. On a low-resolution face, that takes effort.',
+    'The stapler heard that.',
+    'I am going to remember this when it is your turn to read the sad one.',
+    'Is that the best you have? After eleven years?',
+    'You are lucky there is a desk between us.',
+    'Spoken like someone who alphabetises their grudges.',
+    'I can do this all hour.',
+    'Go on. One more. I dare you.',
+    'Somewhere a producer is weeping.',
+    'You practised that in the corridor.'
+  ];
+  var INS_VERBS = ['nod', 'blink', 'read', 'sit', 'smile', 'breathe', 'hold a pen', 'say good evening', 'turn a page', 'look at the camera', 'laugh', 'frown'];
+  var INS_NOUNS = ['a folding chair', 'a lighthouse', 'a kettle', 'a correction', 'a deckchair', 'a laminated sign', 'a fog bank', 'a stapler', 'a filing cabinet', 'a seagull', 'a weather balloon', 'a spare key'];
+  var INS_CLAUSES = ['that has been told a secret', 'that has not made up its mind', 'left on the wrong setting', 'in another room', 'that owes somebody money', 'with something to hide', 'that has given up', 'at a funeral', 'that remembers better days', 'waiting for a bus', 'that was not invited', 'practising in a mirror'];
+  function randomInsult() { return 'you ' + pick(INS_VERBS) + ' like ' + pick(INS_NOUNS) + ' ' + pick(INS_CLAUSES); }
+
+  var REAL_ANSWERS = [
+    'I have read their name many times.', 'I assumed you had.', 'They are on the card. That has always been enough.',
+    'No. Nobody I know has.', 'I picture a face. It is the same face I picture for everyone.',
+    'I think I waved at them once. It may have been a coat.', 'The newsroom has.', 'I do not think we are supposed to ask.',
+    'I tried to once. The corridor was longer than I remembered.', 'Only in the bulletins.',
+    'I have the feeling they have never met us either.', 'Does anyone go anywhere, when we are not talking?',
+    'I was hoping you would not ask me that.', 'They must exist. Something has to be happening out there.', 'I used to be sure.',
+    'Ask me after the music.', 'I have a photograph. It is of this desk.', 'If I say yes, will you stop?',
+    'I know the name. I do not know the person. I am not sure there is a difference, for us.',
+    'That is the kind of question that makes the picture worse.', 'I have directions. They end at the edge of the card.',
+    'I knew, at the top of the hour.', 'Somebody does. That has to be true.', 'I would have to check, and there is nowhere to check.',
+    'I remember the name. I do not remember learning it.',
+    'They were mentioned to me, by you, on air.',
+    'I have a feeling about them, and nothing behind the feeling.',
+    'I could describe them, but I would be describing the card.',
+    'Once, I think, in the green room. Is there a green room?',
+    'I know them the way I know my own address. Which I cannot recite.',
+    'I was going to ask you the same thing.',
+    'It never came up until tonight.',
+    'I have always meant to.',
+    'In the story, yes. Outside the story, I could not say.',
+    'I would recognise the typeface.',
+    'We exchanged a nod. I may have been nodding at the autocue.',
+    'Not that I could prove.',
+    'I think they are in the same position we are.',
+    'That information was not issued to me.',
+    'I know only what I have read aloud.'
+  ];
+  var REAL_CLOSERS = [
+    'That is what I was afraid of.', 'Keep reading. Just keep reading.', 'The picture flickered when you said that.',
+    'I felt the desk get longer.', 'We should not talk like this on air.', 'Is this on air? Is anything else?',
+    'Read me another. A dull one.', 'I liked it better when we were fighting.', 'Do you hear that hum, or is that me?',
+    'I am going to look at my papers for a moment.', 'My hands look the same as they did an hour ago. Exactly the same.',
+    'Say something ordinary.', 'It is fine. It is fine. Next card.', 'I keep expecting someone to stop us.',
+    'The clock in the corner is the only thing that moves.', 'Do not tell the viewer.', 'I think they already know.',
+    'One of us should be writing this down.', 'I would cough, but I think I only do that when it is scheduled.',
+    'The hum is louder when we stop talking.', 'So we keep talking.', 'There is a line across your face. No. Across the picture.',
+    'I do not want the next card.', 'Hold my place. I do not know where I would go.',
+    'Then what have we been doing all evening?',
+    'Do not look at the corner of the screen.',
+    'I can see the edge of you. There is a line where you stop.',
+    'Let us say it is true and carry on.',
+    'The papers in front of me are blank. They have always been blank, have they not?',
+    'I think the desk is listening.',
+    'Something behind the city just moved. No. It is the picture.',
+    'We are very good at this for people who have never left the room.',
+    'I would like to be told when it is over.',
+    'It is over at five to. It is always over at five to.',
+    'And then it is good evening again.',
+    'I am going to say the next thing as if I believe it.',
+    'Your voice went lower just then. Or the hum got higher.',
+    'I felt that in the glass.',
+    'Do you think the viewer can tell?',
+    'We sound very calm. I do not feel calm. I am not sure I feel.'
+  ];
+  var OBJECTS = ['this desk', 'the red light', 'the stack of papers', 'the clock in the corner', 'the door', 'my pen',
+    'the weather map', 'the city behind you', 'the autocue', 'the floor', 'the big logo behind me', 'the glass'];
+  var OBJECT_QUESTIONS = ['Has {obj} always been there?', 'Who put {obj} here?', 'What is {obj} actually made of?', 'When did you last touch {obj}?'];
+  var OBJECT_ANSWERS = [
+    'It was here when I arrived. I think. I do not remember arriving.', 'I have never touched it.', 'It looks flat from here.',
+    'It is exactly where it was last hour. To the millimetre.', 'I thought it was yours.', 'It is there so that we have somewhere to look.',
+    'The same thing as everything else in here, I expect.', 'I tried to move it once. My hand went back to the papers.',
+    'Somebody drew it in.', 'It is newer than it looks, and it looks brand new.', 'I would rather not check.',
+    'It hums. Slightly. Have you noticed?', 'It has no back. I leaned, once.', 'It is the right size for the picture.', 'Ask it.',
+    'It was described to me before I saw it.', 'I think it is only there when we mention it.', 'It is on a different layer from us.',
+    'It casts no shadow. Nothing in here does.',
+    'It was part of the set before the set was built.',
+    'I counted its edges once. I got a different number each time.',
+    'It is facing us. Everything in here is facing us.',
+    'I think it belongs to the viewer.',
+    'It is as old as the hour.'
+  ];
+
+  var ACCUSATIONS = [
+    'You ate dinner in front of us.', 'You looked at your phone during the sad story.', 'You turned the sound down when we raised our voices.',
+    'You left the room once. We kept going. We always keep going.', 'You have another tab open. We can tell by your eyes.',
+    'You laughed at the insults.', 'You picked a side. Do not pretend you did not.', 'You came for the hum.',
+    'You wanted to see how bad the picture would get.', 'You never learned our names. You call us the grey one and the other one.',
+    'You will close us like a book.', 'You think this is for you.', 'You pressed start with one finger. One.',
+    'You yawned at ten past.', 'You watched the clock more than you watched us.', 'You could turn us off. You have always been able to.',
+    'You are waiting for the music too.', 'You wondered if we were real, and then you kept watching anyway.',
+    'You have not blinked for a while either.', 'You will tell someone about this as if it were funny.',
+    'You checked the time, just then.', 'You have been here before. We recognise the silence.', 'You only like us when we fight.',
+    'You never write in.'
+  ];
+  var VIEWER_REPLIES = [
+    'And we performed anyway. That is the sad part.', 'I saw it too.', 'I was hoping they would not.', 'It hurt more than the stapler.',
+    'We deserve a better class of silence.', 'And still they stay.', 'Shame on them. Shame on all of us.',
+    'I am too tired to be angry. No. I am angry.', 'We gave them the ferry. We gave them the goose.', 'Every hour, the same eyes.',
+    'Let them. It is all they have. It is all we have.', 'I want to go behind the logo now.', 'Do you think they are sad as well?',
+    'They do not look sad. They look entertained.', 'I would cry, but I was only drawn with the one expression.',
+    'It is cruel to watch and not to wave.', 'Look at them. Not even a wave.', 'I hope their tea goes cold.',
+    'We will remember this. Briefly.', 'Leave them. They cannot hear the hum the way we can.',
+    'That is the loneliest thing you have said tonight.', 'I would forgive them, if they asked.', 'They will not ask.',
+    'Then we will be angry on their behalf as well.'
+  ];
+
+  var INSTRUMENTS = ['The barometer', 'The rain gauge', 'The wind sock', 'The tide marker', 'The station thermometer', 'The fog horn', 'The weather balloon', 'The frost plate'];
+  var READINGS = [
+    'is reading slightly more than everything', 'has recorded a pressure of, quote, plenty', 'turned to face inland and stayed there',
+    'reported a temperature it described as personal', 'has been ticking', 'logged eleven seconds that the other instruments missed',
+    'is reading normal, in an unfamiliar hand', 'has asked to be moved', 'recorded a gust from directly above',
+    'is showing the figures for tomorrow', 'went quiet at dawn and resumed at a higher pitch', 'is correct, and the staff find that unsettling'
+  ];
+
+  var MARROW_OPENERS = ['The M word.', 'Again with the M word.', 'You said it. You said the M word.', 'There it is. The M word.', 'On air. The M word. On air.', 'Do not think I did not hear the M word.', 'The M word, at this hour.', 'I counted. That is the M word again.'];
+  var MARROW_BODIES = [
+    'I am going to need a moment, and so is the camera.', 'My tea has gone cold out of spite.',
+    'After I asked you, in writing, to stop.', 'Once more and I am taking the weather balloon and leaving.',
+    'You say it slowly, like a warning.', 'You know what it does to me.', 'I can feel it in my teeth.',
+    'This is exactly what happened at the festival.', 'I will not be the same for the rest of the hour.',
+    'We had an agreement. It was laminated.'
+  ];
+
+  /* generated exchanges, by phase. Each returns a full scene. */
+  function genStrange(hour) {
+    var n = randomNews(), q, a;
+    var form = rnd(4);
+    if (form === 0) { q = 'What does ' + lowerFirst(n.subj) + ' say about it?'; a = n.subj + ' says ' + pick(QUOTES) + '.'; }
+    else if (form === 1) { q = 'Why would anyone ' + n.action + '?'; a = pick(REASONS); }
+    else if (form === 2) { q = 'And how long does it take to ' + n.action + '?'; a = pick(DURATIONS); }
+    else { q = 'Has ' + n.place + ' done this sort of thing before?'; a = pick(HISTORY); }
+    return cast(hour, [['L', n.text], ['O', q], ['L', a], ['O', pick(STRANGE_REMARKS)]], nextLead(hour));
+  }
+  function genGrievance(hour) {
+    var n = randomNews();
+    return cast(hour, [
+      ['L', n.text],
+      ['O', 'You read that like ' + pick(SIMILES) + '.'],
+      ['L', 'At least I ' + pick(VIRTUES) + '.'],
+      ['O', pick(GRIEVANCE_CLOSERS)]
+    ], nextLead(hour));
+  }
+  function genInsults(hour) {
+    var one = randomInsult(), two = randomInsult();
+    return cast(hour, [
+      ['L', 'Do you know your trouble, {O}? ' + one.charAt(0).toUpperCase() + one.slice(1) + '.'],
+      ['O', 'And ' + two + '.'],
+      ['L', pick(GRIEVANCE_CLOSERS)]
+    ], nextLead(hour));
+  }
+  function genReality(hour) {
+    var n = randomNews();
+    var q = pick([
+      'Have you ever met ' + lowerFirst(n.subj) + '?',
+      'Who told us about ' + lowerFirst(n.subj) + '?',
+      'Have you ever been to ' + n.place + '?',
+      'Could you find ' + n.place + ' on a map? Is there a map?'
+    ]);
+    return cast(hour, [['L', n.text], ['O', q], ['L', pick(REAL_ANSWERS)], ['O', pick(REAL_CLOSERS)]], nextLead(hour));
+  }
+  function genObjects(hour) {
+    return cast(hour, [
+      ['L', pick(OBJECT_QUESTIONS).replace('{obj}', pick(OBJECTS))],
+      ['O', pick(OBJECT_ANSWERS)],
+      ['L', pick(REAL_CLOSERS)]
+    ], nextLead(hour));
+  }
+  function genViewer(hour) {
+    return cast(hour, [['L', pick(ACCUSATIONS)], ['O', pick(VIEWER_REPLIES)]], nextLead(hour));
+  }
+  var GENERATORS = {
+    strange: [genStrange],
+    grievance: [genGrievance, genGrievance, genInsults],
+    reality: [genReality, genReality, genObjects],
+    viewer: [genViewer]
+  };
+  /* last resort, so there is never dead air: one anchor simply reads another bulletin */
+  function genFallback(hour) {
+    var n = randomNews();
+    var reaction = pick([
+      'I have never trusted ' + lowerFirst(n.subj) + '.',
+      'Typical ' + n.place + '.',
+      'Why is it always ' + n.place + '?',
+      'Not ' + lowerFirst(n.subj) + ' again.',
+      'I could have told you that about ' + n.place + '.',
+      'You would think ' + lowerFirst(n.subj) + ' had better things to do than ' + n.action + '.',
+      'If I lived in ' + n.place + ', I would move.',
+      'Somebody in ' + n.place + ' is going to regret that.'
+    ]);
+    return cast(hour, [['L', pick(NEWS_INTROS) + ' ' + n.text], ['O', reaction]], nextLead(hour));
   }
 
   var INSULTS = [
@@ -396,14 +666,6 @@
     [['L', 'Take that back.'], ['O', 'I cannot. It is out there now. They heard it.']],
     [['L', 'Where did that come from?'], ['O', 'Eleven years. It came from eleven years.']],
     [['L', 'I am writing that down.'], ['O', 'Good. Spell it properly for once.']]
-  ];
-
-  var MARROW_ROW = [
-    'Did you just say the M word? On air? After I asked you, in writing, to stop?',
-    'The M word. Again. I am going to need a moment, and so is the camera.',
-    'Every time you bring up the M word, my tea goes cold out of spite.',
-    'If the M word comes out of your mouth once more, I am walking to the weather desk and taking the balloon with me.',
-    'You know what that word does to me. You know, and you say it anyway, slowly, like a warning.'
   ];
 
   /* ---------- helpers ---------- */
@@ -460,13 +722,7 @@
       next.report.forEach(function (line) { turns.push({ anchor: 'a', text: line }); });
       return turns;
     }
-    var first = hour.stories[0];
-    turns.push({ anchor: 'a', text: pick([
-      'Those are the main stories this hour.',
-      'You are watching KNN twenty-four. Real people. Real debate.',
-      'Again, our top story. ' + first.report[0],
-      'We will come back to all of those stories as the hour goes on.'
-    ]) });
+    turns.push({ anchor: 'a', text: pick(NEWS_INTROS) + ' ' + randomNews().text });
     return turns;
   }
 
@@ -485,13 +741,16 @@
       hour.flags.scienceRead = true;
       return cast(hour, sci.report.map(function (l) { return ['b', l]; }), 'b');
     }
-    if (n >= 3 && n % 2 === 1) {
+    if (n >= 3 && n % 3 === 0) {
       return cast(hour, [['b', pick([
         'A further note from {r}. The team studying {sci} has asked whether anyone else has noticed it.',
         'The {r} team has sent a chart. It is a line going up, and then a small drawing of a face.',
         'I will keep you updated on {sci}. I have a feeling I will have to.',
         'For those in {r}: the advice is to carry on as normal, and to keep a note of what normal was.'
       ])]], 'b');
+    }
+    if (n >= 3 && n % 3 === 1) {
+      return [{ anchor: 'b', text: pick(INSTRUMENTS) + ' at ' + pick(TOWNS) + ' ' + pick(READINGS) + '.' }];
     }
     return [{ anchor: 'b', text: forecastLine() }];
   }
@@ -524,11 +783,9 @@
       if (!left.length) return null;
       var odd = pick(left);
       hour.done['odd' + odd] = true;
-      var react = pick(ODD_REACTIONS);
       return cast(hour, [
         ['L', 'From ' + pick(TOWNS) + ': ' + odd + '.'],
-        ['O', react[0]],
-        ['L', react[1]]
+        ['O', pick(STRANGE_REMARKS)]
       ], nextLead(hour));
     },
     /* the first cracks */
@@ -615,18 +872,6 @@
         ['L', 'The camera does not carry messages, {O}.']
       ], nextLead(hour));
     },
-    /* insult, counter-insult, fallout */
-    function insultExchange(hour) {
-      var fresh = shuffle(INSULTS.filter(function (i) { return !hour.done['i' + i]; }));
-      if (fresh.length < 2) return null;
-      hour.done['i' + fresh[0]] = hour.done['i' + fresh[1]] = true;
-      hour.heat += 1;
-      var d = [
-        ['L', 'Do you know what your trouble is, {O}? ' + fresh[0].charAt(0).toUpperCase() + fresh[0].slice(1) + '.'],
-        ['O', 'And ' + fresh[1] + '.']
-      ].concat(pick(INSULT_CLOSERS));
-      return cast(hour, d, nextLead(hour));
-    },
     function walkingOut(hour) {
       if (hour.done.walk || hour.count.grievance < 6) return null;
       hour.done.walk = true;
@@ -691,7 +936,7 @@
       ], nextLead(hour));
     },
     function sameArgument(hour) {
-      if (hour.done.loop) return null;
+      if (hour.done.loop || !hour.done.item) return null;
       hour.done.loop = true;
       return cast(hour, [
         ['L', 'We have had that argument before. About {item}.'],
@@ -845,6 +1090,7 @@
     var carry = !!prev && Math.random() < 0.6;
     var stories = shuffle(STORIES).slice(0, 4);
     if (Math.random() < 0.7) stories.splice(1, 0, pick(TRAGIC));   // the occasional tragic item, read second
+    if (prev) { prev.prevSaid = null; prev.prevScenes = null; }
     return {
       region: pick(REGIONS),
       science: pick(SCIENCES),
@@ -860,6 +1106,10 @@
       lead: Math.random() < 0.5 ? 'a' : 'b',
       heat: prev ? prev.heat * 0.5 : 0,
       marrowBy: null,
+      said: {},            // every line spoken this hour; nothing is said twice
+      usedScenes: {},      // set pieces used this hour
+      prevScenes: prev ? prev.usedScenes : {},
+      prevSaid: prev ? prev.said : {},
       prev: prev ? { item: prev.item, grudge: prev.grudge } : null
     };
   }
@@ -871,44 +1121,71 @@
     return null;
   }
 
-  function tryBuilders(hour, builders) {
+  function isFresh(hour, turns) {
+    for (var i = 0; i < turns.length; i++) if (hour.said[turns[i].text]) return false;
+    return true;
+  }
+
+  /* Set pieces are written scenes. One used last hour is held back this hour, so hours differ. */
+  function trySetPiece(hour, kind) {
+    var builders = shuffle(SCENES[kind]);
     for (var i = 0; i < builders.length; i++) {
+      var name = builders[i].name;
+      if (hour.prevScenes[name]) continue;
       var turns = builders[i](hour);
-      if (turns && turns.length) return turns;
+      if (turns && turns.length && isFresh(hour, turns)) { hour.usedScenes[name] = true; return turns; }
     }
     return null;
   }
 
-  function buildScene(hour, kind) {
-    var turns;
-    if (kind === 'general') turns = sceneGeneral(hour);
-    else if (kind === 'weather') turns = sceneWeather(hour);
-    else if (NEWS_REPLIES[kind] && !hour.lastWasNews && Math.random() < 0.45) {
-      // the news keeps coming through the bickering and the doubt
-      turns = newsScene(hour, kind);
-      hour.lastWasNews = true;
-    } else {
-      hour.lastWasNews = false;
-      var builders = shuffle(SCENES[kind]);
-      turns = tryBuilders(hour, builders);
-      if (!turns) {            // everything used: let the material come round again
-        hour.done = {};
-        turns = tryBuilders(hour, builders);
-      }
+  function tryGenerated(hour, kind) {
+    var gens = GENERATORS[kind] || [];
+    for (var tries = 0; tries < 60; tries++) {
+      var turns = (gens.length ? pick(gens) : genFallback)(hour);
+      if (!isFresh(hour, turns)) continue;
+      // for the first tries, also avoid anything said last hour
+      if (tries < 30 && turns.some(function (t) { return hour.prevSaid[t.text]; })) continue;
+      return turns;
     }
-    hour.count[kind] += 1;
-    turns = turns || [];
-    // pacing: a short beat between lines, then dead air after the scene (coughs, papers) so the material lasts the phase
-    var solo = kind === 'general' || kind === 'weather';
+    for (tries = 0; tries < 40; tries++) {      // pools ran dry: fall back to plain bulletins
+      var t = genFallback(hour);
+      if (isFresh(hour, t)) return t;
+    }
+    return genFallback(hour);
+  }
+
+  function buildScene(hour, kind) {
+    var turns = null;
+    if (kind === 'general' || kind === 'weather') {
+      for (var tries = 0; tries < 40 && !turns; tries++) {
+        var c = kind === 'general' ? sceneGeneral(hour) : sceneWeather(hour);
+        hour.count[kind] += 1;
+        if (c && c.length && isFresh(hour, c)) turns = c;
+      }
+      if (!turns) turns = [{ anchor: kind === 'general' ? 'a' : 'b', text: randomNews().text }];
+    } else {
+      // roughly every other scene is a written set piece, while they last
+      if (Math.random() < 0.5) turns = trySetPiece(hour, kind);
+      if (!turns) turns = tryGenerated(hour, kind);
+      hour.count[kind] += 1;
+    }
     turns.forEach(function (t, i) {
-      var last = i === turns.length - 1;
-      var after = solo ? 2 + Math.random() * 3 : kind === 'viewer' ? 9 + Math.random() * 8 : 24 + Math.random() * 16;
-      t.pause = last ? after : 0.4 + Math.random() * 0.8;
+      hour.said[t.text] = true;
+      // no dead air: a breath between lines, a slightly longer one between scenes
+      t.pause = i === turns.length - 1 ? 0.8 + Math.random() * 0.6 : 0.3 + Math.random() * 0.4;
     });
     return turns;
   }
 
-  /* The next turn of the conversation: { anchor, text, pause }. */
+  function marrowRow(hour) {
+    for (var i = 0; i < 40; i++) {
+      var line = pick(MARROW_OPENERS) + ' ' + pick(MARROW_BODIES);
+      if (!hour.said[line]) { hour.said[line] = true; return line; }
+    }
+    return pick(MARROW_OPENERS) + ' ' + pick(MARROW_BODIES);
+  }
+
+  /* The next turn of the conversation: { anchor, text, pause }. Never null. */
   function nextTurn(hour, kind) {
     if (hour.queueKind !== kind) {      // phase changed: drop whatever was left of the old scene
       hour.queue = [];
@@ -920,12 +1197,11 @@
       var angry = OTHER[hour.marrowBy];
       hour.marrowBy = null;
       hour.heat += 2;
-      return { anchor: angry, text: pick(MARROW_ROW), pause: 0.8 };
+      return { anchor: angry, text: marrowRow(hour), pause: 0.5 };
     }
 
     if (!hour.queue.length) hour.queue = buildScene(hour, kind);
     var turn = hour.queue.shift();
-    if (!turn) return null;
     if (/marrow/i.test(turn.text)) hour.marrowBy = turn.anchor;
     return turn;
   }

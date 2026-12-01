@@ -906,6 +906,87 @@
     'Say squash. Say courgette. Say anything else.'
   ];
 
+  /* ---------- off-screen colleagues ----------
+     Referred to by the anchors, never seen or heard. They have no lines of their own.
+       Jamsyk Orton       live reporter. Always on location, never quite reachable; the line has been bad for years.
+       Quint Forsyth      sports desk. Enormously enthusiastic about sports nobody can identify; his scores do not add up.
+       Annalise O'Rourse  culture desk. Has never liked anything, and reviews things that are not culture. */
+  var JAMSYK_STATUS = [
+    "The line is static, with what may be a seagull.", "He has sent a postcard instead. It says, still here.",
+    "He is on the wrong side of the tide, and will file when it turns.", "We have his voice but not his words. It sounds concerned.",
+    "He was last seen walking toward the story.", "His microphone has been found. It was still warm.",
+    "He says he can see the studio from where he is, which worries everyone.", "He is waiting for a bus that the timetable denies.",
+    "The camera crew have come back without him, and will not say why.", "He is filing by lighthouse. It will take a while to spell.",
+    "He asks that we stop sending him to places that are not on the map.", "He reports that it is exactly as described, and that this is the alarming part.",
+    "He got as far as the word, good, and then the wind took the rest.", "He is there. We are told he is waving."
+  ];
+  var JAMSYK_REPLIES = [
+    "Poor Jamsyk. Eleven years out there, and never once a clear line.", "Does he know we cannot hear him?", "He was meant to be back by spring.",
+    "Somebody should send that man a coat.", "I have never been sure what Jamsyk looks like. I picture a scarf.", "He is the bravest of us, or the least informed.",
+    "Tell him the desk misses him. Whichever desk he remembers.", "Jamsyk always did walk toward things.", "I envy him the weather. Any weather at all.",
+    "We keep sending him further out. Has anyone else noticed that?", "One day he will get through, and it will be the end of a sentence he started years ago.",
+    "At least Jamsyk is somewhere.", "Has he eaten? Does anyone check?", "Live reporter. I do admire the optimism of the title."
+  ];
+  var SPORTS = ['coastal quoits', 'tide racing', 'competitive fog spotting', 'the kite league', 'long-distance bell ringing', 'indoor harbour',
+    'synchronised ferrying', 'hedge sprinting', 'the Thursday relay', 'stone stacking', 'formation gull watching', 'the marrow toss',
+    'downhill chess', 'the under-elevens tug of tide'];
+  var SPORT_RESULTS = [
+    "won by a margin Quint describes as emotional", "beat {t} nine to a number Quint could not read", "drew with themselves",
+    "have been relegated to a division that does not exist yet", "won, lost, and then won again on appeal", "were disqualified for arriving",
+    "lead {t} after the first of an unknown number of rounds", "retained the trophy by refusing to hand it back",
+    "scored once, by accident, and are being celebrated", "forfeited to {t} when the pitch could not be found",
+    "finished second in a field of one", "are through to the final, which was yesterday", "beat {t} on aggregate, mood and height",
+    "have declared, though nobody is sure what"
+  ];
+  var QUINT_REPLIES = [
+    "Quint sounds thrilled. Quint always sounds thrilled.", "Has Quint ever explained the rules of that?", "He put four exclamation marks on the card. I counted.",
+    "I do not think that is a real sport.", "Keep your voice down. The sports desk is very close. I think.", "Quint will be unbearable at the handover.",
+    "He bet on that. You can tell by the adjectives.", "Good for them. Whoever they are. Whatever it is.", "I have never seen Quint sitting down. Is it a desk at all?",
+    "He calls every result historic. Some of them must just be results.", "Somebody tell Quint that numbers go in order.",
+    "I like Quint. I do not understand a word he sends us, but I like him.", "That is the third final this week.", "Quint says the lads did well. He says it about the fog, too."
+  ];
+  var CULTURE_WORKS = [
+    'the new play at the Castermouth Playhouse', 'an exhibition of unfinished weather paintings in Amberwell', 'the Harrowmere choir, heard from nine miles away',
+    'a novel that is being published one page a year', 'the brass band in Pellford', 'a sculpture in Sorrel Gate that may be a bench',
+    'a silent film with the sound restored', 'an opera performed entirely by its understudies', 'the puppet theatre in Wethercombe',
+    'a poem carved into the harbour wall at Pale Harbour', 'a dance about the tide tables', 'the museum of tides, as a whole',
+    'a concert for foghorn and audience', 'the municipal fireworks, which were held indoors'
+  ];
+  var CULTURE_VERDICTS = [
+    "She gives it two stars out of a possible seven.", "She calls it brave, and she does not mean it kindly.",
+    "She left at the interval and reviewed the car park instead.", "She says it will stay with her, like a cough.", "She describes it as long.",
+    "She awards it one star, and has asked for the star back.", "Her review is a single word, and the word is, why.",
+    "She liked it, and is said to be furious about that.", "She says the best performance was by the exit sign.",
+    "She has reviewed the audience instead, and they did not do well.", "She calls it a triumph of ambition over seating.",
+    "She says she has seen worse, and names them.", "She gives it four stars, all of them borrowed.", "She says it knew what it was doing, and did it anyway."
+  ];
+  var ANNALISE_REPLIES = [
+    "Annalise has never liked anything. It is why we trust her.", "She gave my wedding three stars.", "Is she in the building? I have only ever seen her handwriting.",
+    "She reviewed this programme once. We do not discuss it.", "Stars out of seven. Nobody has ever asked her why seven.", "I would hate to be a play.",
+    "Somebody at the culture desk needs a holiday. Or a window.", "She will be reviewing the weather next.", "Remind me never to perform anything near Annalise.",
+    "She once walked out of a sunset.", "I think that was a good one, by her standards.", "Annalise would call that sentence overwritten.",
+    "And yet she goes. Every night. To everything.", "She told me once that applause is just weather indoors."
+  ];
+
+  /* The anchors relay what a colleague has sent in. Two or three turns; the colleague never speaks. */
+  function genReporter(hour) {
+    var which = rnd(3), d;
+    if (which === 0) {
+      d = [['L', pick(['We hoped to cross live to Jamsyk Orton in ', 'Our live reporter, Jamsyk Orton, is in ', 'Jamsyk Orton is standing by in ']) + pick(TOWNS) + '. ' + pick(JAMSYK_STATUS)],
+           ['O', pick(JAMSYK_REPLIES)]];
+    } else if (which === 1) {
+      var team = pick(TOWNS), other = pick(TOWNS);
+      d = [['L', pick(['From Quint Forsyth at the sports desk. ', 'Sport now, and Quint Forsyth reports. ', 'Quint Forsyth has the results. ']) +
+              'In ' + pick(SPORTS) + ', ' + team + ' ' + pick(SPORT_RESULTS).replace('{t}', other) + '.'],
+           ['O', pick(QUINT_REPLIES)]];
+    } else {
+      d = [['L', pick(["Annalise O'Rourse at the culture desk has reviewed ", "Culture, and Annalise O'Rourse has been to see ", "From the culture desk. Annalise O'Rourse on "]) +
+              pick(CULTURE_WORKS) + '. ' + pick(CULTURE_VERDICTS)],
+           ['O', pick(ANNALISE_REPLIES)]];
+    }
+    return cast(hour, d, nextLead(hour));
+  }
+
   /* generated exchanges, by phase. Each returns a full scene. */
   function genStrange(hour) {
     var n = randomNews(), q, a;
@@ -954,9 +1035,9 @@
     return cast(hour, [['L', pick(ACCUSATIONS)], ['O', pick(VIEWER_REPLIES)]], nextLead(hour));
   }
   var GENERATORS = {
-    strange: [genStrange],
-    grievance: [genGrievance, genGrievance, genInsults],
-    reality: [genReality, genReality, genObjects],
+    strange: [genStrange, genStrange, genReporter],
+    grievance: [genGrievance, genGrievance, genInsults, genReporter],
+    reality: [genReality, genReality, genObjects, genReporter],
     viewer: [genViewer]
   };
   /* last resort, so there is never dead air: one anchor simply reads another bulletin */
@@ -1170,6 +1251,39 @@
         ['O', "How does somebody lose an afternoon?"],
         ['L', "The office says it happens more than you would think, and almost always to the same people."]
       ], nextLead(hour));
+    },
+    function crossToJamsyk(hour) {
+      if (hour.done.cross) return null;
+      hour.done.cross = true;
+      return cast(hour, [
+        ['L', "We can cross now to our live reporter, Jamsyk Orton, who is in {r}. Jamsyk?"],
+        ['O', "He is not there."],
+        ['L', "He is there. It is the line that is not. It has gone to static again."],
+        ['O', "What was he going to tell us?"],
+        ['L', "His notes just say, it is worse than they told me, send a coat."]
+      ], nextLead(hour));
+    },
+    function quintOvernight(hour) {
+      if (hour.done.overnight) return null;
+      hour.done.overnight = true;
+      return cast(hour, [
+        ['L', "Quint Forsyth has sent up the overnight sport."],
+        ['O', "What sport is played overnight?"],
+        ['L', "He does not specify. He says both sides were very brave, and the moon was excellent."],
+        ['O', "Who won?"],
+        ['L', "Quint says, in a very real sense, the night."]
+      ], nextLead(hour));
+    },
+    function annaliseReviewsScience(hour) {
+      if (hour.done.annasci || !hour.flags.scienceRead) return null;
+      hour.done.annasci = true;
+      return cast(hour, [
+        ['L', "Annalise O'Rourse has filed a review of {sci} in {r}."],
+        ['O', "That is science. That is not culture."],
+        ['L', "She disagrees. She calls it derivative, and says she has seen it done better in Castermouth."],
+        ['O', "Done better by whom?"],
+        ['L', "She will not say. Annalise never says."]
+      ], nextLead(hour));
     }
   ];
 
@@ -1312,6 +1426,54 @@
         ['L', "Because you want them to think it is your programme."],
         ['O', "It is alphabetical. Brannick comes before Halloway."],
         ['L', "Not if you are Margit it does not."]
+      ], 'a');
+    },
+    function favourites(hour) {
+      if (hour.done.favourites) return null;
+      hour.done.favourites = true;
+      hour.heat += 1;
+      return cast(hour, [
+        ['L', "Quint likes me better than you."],
+        ['O', "Quint likes everybody. Quint likes relegation."],
+        ['L', "Annalise does not like you."],
+        ['O', "Annalise does not like the sea. I am in good company."],
+        ['L', "And Jamsyk has never once asked after you."],
+        ['O', "Jamsyk has never once got through."]
+      ], nextLead(hour));
+    },
+    function annaliseReviewedUs(hour) {
+      if (hour.done.reviewed) return null;
+      hour.done.reviewed = true;
+      hour.heat += 1;
+      return cast(hour, [
+        ['L', "Do you know what Annalise wrote about your delivery?"],
+        ['O', "I do not read the culture desk."],
+        ['L', "She called it, a train timetable being read to a train."],
+        ['O', "And what did she call yours?"],
+        ['L', "She has not reviewed mine."],
+        ['O', "She has. It is pinned up in the green room. It is one word long."]
+      ], nextLead(hour));
+    },
+    function quintsBet(hour) {
+      if (hour.done.bet) return null;
+      hour.done.bet = true;
+      return [
+        { anchor: 'a', text: "You owe Quint money, Teodor." },
+        { anchor: 'b', text: "I do not gamble." },
+        { anchor: 'a', text: "He says you bet him the fog would lift by eleven." },
+        { anchor: 'b', text: "That was a forecast." },
+        { anchor: 'a', text: "Quint says it was a wager, and that the fog is his witness." }
+      ];
+    },
+    function whoGetsJamsyk(hour) {
+      if (hour.done.whogets || hour.heat < 2) return null;
+      hour.done.whogets = true;
+      return cast(hour, [
+        ['L', "When Jamsyk does get through, I am the one who speaks to him."],
+        ['O', "On whose authority?"],
+        ['L', "He is a live reporter. I am the senior live person."],
+        ['O', "You have never been live anywhere but here."],
+        ['L', "Neither has he, by the sound of it. That is why we will get on."]
       ], 'a');
     }
   ];
@@ -1492,6 +1654,53 @@
         ['O', "No. So either there were others, or somebody drew a mark."],
         ['L', "I do not know which I would prefer."]
       ], nextLead(hour));
+    },
+    function whereIsJamsyk(hour) {
+      if (hour.done.wherej) return null;
+      hour.done.wherej = true;
+      return cast(hour, [
+        ['L', "Has either of us ever actually seen Jamsyk Orton?"],
+        ['O', "He is our live reporter."],
+        ['L', "Live where? We cross to him and there is static. Every single time."],
+        ['O', "There is a photograph of him in the corridor."],
+        ['L', "It is a photograph of a microphone on a hill."],
+        ['O', "I always thought that was him."]
+      ], nextLead(hour));
+    },
+    function whereAreTheDesks(hour) {
+      if (hour.done.desks) return null;
+      hour.done.desks = true;
+      return cast(hour, [
+        ['L', "Where is the sports desk?"],
+        ['O', "Next to the culture desk."],
+        ['L', "And where is the culture desk?"],
+        ['O', "I have always pictured it to the left."],
+        ['L', "There is nothing to the left. I have looked. The picture just stops."],
+        ['O', "Then where do Quint and Annalise sit?"],
+        ['L', "Perhaps they are asking the same thing about us."]
+      ], nextLead(hour));
+    },
+    function quintsArithmetic(hour) {
+      if (hour.done.arith) return null;
+      hour.done.arith = true;
+      return cast(hour, [
+        ['L', "The scores Quint sends never add up."],
+        ['O', "He is enthusiastic. He is not numerate."],
+        ['L', "No, listen. What if the numbers are fine, and it is the adding that has gone wrong?"],
+        ['O', "Do not start on arithmetic. It is nearly all I have left."]
+      ], nextLead(hour));
+    },
+    function annaliseKnows(hour) {
+      if (hour.done.annaknows || hour.count.reality < 3) return null;
+      hour.done.annaknows = true;
+      return cast(hour, [
+        ['L', "Annalise reviews everything. She must have reviewed this. Us. The desk."],
+        ['O', "She gave the programme two stars, I heard."],
+        ['L', "Out of seven. But what did she say about whether it was real?"],
+        ['O', "She said the set was convincing."],
+        ['L', "The set."],
+        ['O', "That was the word. I have been trying not to think about it."]
+      ], nextLead(hour));
     }
   ];
 
@@ -1611,6 +1820,25 @@
         ['L', "To read one piece of good news, and have someone at home say, oh, good."],
         ['O', "Did it ever happen?"],
         ['L', "I would not know. They never tell us what they say."]
+      ], nextLead(hour));
+    },
+    function youPreferThem(hour) {
+      if (hour.done.prefer) return null;
+      hour.done.prefer = true;
+      return cast(hour, [
+        ['L', "You would rather have Jamsyk, I suppose. Out in the weather, doing something."],
+        ['O', "Or Quint. Everybody likes Quint."],
+        ['L', "Or Annalise, who would at least tell you what she thinks of you."],
+        ['O', "Two stars. Out of seven. That is what she would give you."]
+      ], nextLead(hour));
+    },
+    function ifJamsykGetsThrough(hour) {
+      if (hour.done.through) return null;
+      hour.done.through = true;
+      return cast(hour, [
+        ['L', "If Jamsyk ever does get through, he will tell us what it is like out there."],
+        ['O', "And if he says there is nothing?"],
+        ['L', "Then at least it will be Jamsyk saying so, and not the card."]
       ], nextLead(hour));
     }
   ];

@@ -86,7 +86,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   overflow: hidden;
   isolation: isolate;
   background: #0a1734;
-  filter: saturate(1.15) contrast(1.04);
+  filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg));
 }
 
 /* VHS: scanlines, grain and a rolling tracking bar */
@@ -104,7 +104,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   inset: -6px;
   z-index: 21;
   pointer-events: none;
-  opacity: 0.16;
+  opacity: calc(0.16 + var(--vhs, 0) * 0.4);
   mix-blend-mode: screen;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   animation: grain 0.4s steps(4) infinite;
@@ -118,7 +118,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   z-index: 22;
   pointer-events: none;
   background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0));
-  animation: roll 7s linear infinite;
+  animation: roll calc(7s - var(--vhs, 0) * 3.5s) linear infinite;
 }
 @keyframes grain {
   0% { transform: translate(0, 0); }
@@ -157,7 +157,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.08em;
-  text-shadow: 1px 0 rgba(255, 0, 60, 0.8), -1px 0 rgba(0, 240, 255, 0.8);
+  text-shadow: calc(1px + var(--vhs, 0) * 2px) 0 rgba(255, 0, 60, 0.8), calc(-1px - var(--vhs, 0) * 2px) 0 rgba(0, 240, 255, 0.8);
 }
 .clock {
   color: #fff;
@@ -492,3 +492,11 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 }
 .start.done { display: none; }
 .start:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+/* heavy wear: the picture jitters and tears, only near the end of the hour */
+.set.unstable .panels { animation: jitter 0.3s steps(2, end) infinite; }
+@keyframes jitter {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-3px); }
+  100% { transform: translateX(2px); }
+}

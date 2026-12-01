@@ -57,6 +57,21 @@
     }
   }
 
+  /* VHS wear for the hour: 0 at the top, about 0.6 by 50:00, climbing to 1 by 55:00.
+     The bumper keeps the standard look (0), so wear does not apply to it. */
+  function vhsLevel(sec) {
+    if (sec >= 3300) return 0;
+    if (sec < 3000) return (sec / 3000) * 0.6;
+    return 0.6 + ((sec - 3000) / 300) * 0.4;
+  }
+
+  function applyVhs(sec) {
+    var v = vhsLevel(sec);
+    document.documentElement.style.setProperty('--vhs', v.toFixed(3));
+    var set = document.querySelector('.set');
+    if (set) set.classList.toggle('unstable', v >= 0.85);
+  }
+
   function hourKey(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() + '-' + d.getHours(); }
 
   function tick() {
@@ -69,6 +84,8 @@
       state.hour = window.KNNScript.newHour();
       state.turn = 0;
     }
+
+    applyVhs(sec);
 
     var inBumper = sec >= BUMPER_AT;
     setBumper(inBumper);

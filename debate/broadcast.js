@@ -1,0 +1,104 @@
+/* KNN 24 broadcast clock. Speaks the scripted hour with the browser's voices,
+   shows the bumper and plays the track for the last five minutes of each hour.
+   Nothing plays until the viewer presses Start (browsers block audio before a click). */
+(function () {
+  'use strict';
+
+  var BUMPER_AT = 3300;             // 55:00 past the hour
+  var PITCH = { a: 0.8, b: 1.3 };   // two distinct voices even on one system voice
+  var RATE = 0.95;
+
+  var state = { started: false, hourKey: null, hour: null, turn: 0, bumperOn: false };
+  window.KNNSpeaking = { a: false, b: false };
+
+  var startBtn = document.getElementById('start');
+  var bumper = document.getElementById('bumper');
+  var track = document.getElementById('track');
+  var hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+
+  function voiceFor(anchor) {
+    if (!hasSpeech) return null;
+    var voices = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    if (!voices.length) return null;
+    return anchor === 'a' ? voices[0] : voices[voices.length > 1 ? 1 : 0];
+  }
+
+  function speak(anchor, text) {
+    if (!hasSpeech) return;
+    var u = new SpeechSynthesisUtterance(text);
+    var v = voiceFor(anchor);
+    if (v) u.voice = v;
+    u.pitch = PITCH[anchor];
+    u.rate = RATE;
+    u.onstart = function () { window.KNNSpeaking[anchor] = true; };
+    u.onend = u.onerror = function () { window.KNNSpeaking[anchor] = false; };
+    speechSynthesis.speak(u);
+  }
+
+  function stopSpeech() {
+    if (!hasSpeech) return;
+    speechSynthesis.cancel();
+    window.KNNSpeaking.a = false;
+    window.KNNSpeaking.b = false;
+  }
+
+  function setBumper(on) {
+    if (on === state.bumperOn) return;
+    state.bumperOn = on;
+    if (bumper) bumper.classList.toggle('show', on);
+    if (track) {
+      if (on && state.started) {
+        track.currentTime = 0;
+        var p = track.play();
+        if (p && p.catch) p.catch(function () {});
+      } else {
+        track.pause();
+      }
+    }
+  }
+
+  function hourKey(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() + '-' + d.getHours(); }
+
+  function tick() {
+    var d = new Date();
+    var sec = d.getMinutes() * 60 + d.getSeconds();
+
+    var key = hourKey(d);
+    if (key !== state.hourKey) {
+      state.hourKey = key;
+      state.hour = window.KNNScript.newHour();
+      state.turn = 0;
+    }
+
+    var inBumper = sec >= BUMPER_AT;
+    setBumper(inBumper);
+    if (inBumper) { stopSpeech(); return; }
+    if (!state.started || !hasSpeech) return;
+    if (speechSynthesis.speaking || speechSynthesis.pending) return;
+
+    var phase = window.KNNScript.phaseAt(sec);
+    if (!phase) return;
+
+    var anchor;
+    if (phase.kind === 'general') anchor = 'a';
+    else if (phase.kind === 'weather') anchor = 'b';
+    else anchor = (state.turn++ % 2 === 0) ? 'a' : 'b';
+
+    speak(anchor, window.KNNScript.nextLine(state.hour, phase.kind));
+  }
+
+  if (startBtn) {
+    startBtn.addEventListener('click', function () {
+      state.started = true;
+      if (track) {
+        var p = track.play();
+        if (p && p.then) p.then(function () { track.pause(); track.currentTime = 0; }, function () {});
+      }
+      if (hasSpeech) speechSynthesis.getVoices();
+      startBtn.classList.add('done');
+    });
+  }
+
+  tick();
+  setInterval(tick, 500);
+})();

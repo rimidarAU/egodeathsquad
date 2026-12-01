@@ -252,6 +252,7 @@
     var ctx = canvas.getContext('2d');
     return {
       ctx: ctx, cfg: cfg, phase: phase,
+      key: id === 'canvas-a' ? 'a' : 'b',
       nextBlink: 2 + Math.random() * 3,
       blinkStart: -10,
       nextCough: 6 + Math.random() * 6,
@@ -305,6 +306,11 @@
       pose.mouth = 0.012 + env * 0.06 * (0.5 + 0.5 * jolt);
       pose.sway += jolt * 0.03 * env;
       pose.handL = [0.42 * env, 1.0 * env, 0.25 * env];
+    }
+
+    /* talking: mouth moves while the broadcast voice is speaking for this anchor */
+    if (window.KNNSpeaking && window.KNNSpeaking[a.key] && !coughing(a, t)) {
+      pose.mouth = 0.018 + 0.045 * Math.abs(Math.sin(t * 16 + ph));
     }
 
     /* paper rustle: one sheet is lifted and moved to the other side of the desk */

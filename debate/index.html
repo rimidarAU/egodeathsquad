@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>KNN 24 Live · Debate</title>
 <meta name="description" content="A fictional cable news studio for the fictional Republic of Kessarine. Silent, live, and entirely made up.">
 <meta name="theme-color" content="#0A0A0B">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FF2D95'/%3E%3Cpath d='M8 8h16M8 16h12M8 24h16' fill='none' stroke='%230A0A0B' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
@@ -120,6 +120,11 @@
           </div>
         </div>
 
+        <!-- last five minutes of each hour: bumper image with the track; VHS layers sit above it -->
+        <div class="bumper" id="bumper" aria-hidden="true"></div>
+
+        <button type="button" class="start" id="start">Start broadcast · sound on</button>
+
         <!-- VHS layers: scanlines (::before), grain (::after), tracking bar -->
         <div class="vhs-track" aria-hidden="true"></div>
       </div>
@@ -146,6 +151,10 @@
   <footer class="mono-label"><span>End of file</span><span>Kessarine is fictional</span></footer>
 </div>
 
+<audio id="track" src="waiting-theme.mp3" preload="metadata"></audio>
+
 <script src="studio.js"></script>
+<script src="script.js"></script>
+<script src="broadcast.js"></script>
 </body>
 </html>

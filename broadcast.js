@@ -219,9 +219,10 @@
     }, ms + 20);   // a moment past the hour, so the time has rolled over
   }
 
-  /* Ominous hum: silent until 20:00, then it swells, sours and wobbles until the bumper.
+  /* Ominous hum: silent until 30:00, then it swells, sours and wobbles until the bumper.
      Synthesised in the browser; created on Start because audio needs a click. */
-  var HUM_FROM = 1200;
+  var HUM_FROM = 1800;
+  var HUM_WEIGHT = 2;               // twice the weight it first had
   var hum = null;
 
   function initHum() {
@@ -266,10 +267,10 @@
     var level = state.started ? humLevel(sec) : 0;
     var now = hum.ctx.currentTime;
     hum.level = level;
-    hum.master.gain.setTargetAtTime(Math.pow(level, 1.5) * 0.18, now, 0.8);           // from nothing, slowly louder
+    hum.master.gain.setTargetAtTime(Math.pow(level, 1.5) * 0.18 * HUM_WEIGHT, now, 0.8);           // from nothing, slowly louder
     hum.filter.frequency.setTargetAtTime(160 + level * 520, now, 1);                  // rougher
     hum.lfo.frequency.setTargetAtTime(0.15 + level * 3, now, 1);                      // faster wobble
-    hum.lfoGain.gain.setTargetAtTime(level * 0.05, now, 1);
+    hum.lfoGain.gain.setTargetAtTime(level * 0.05 * HUM_WEIGHT, now, 1);
     hum.oscs[1].frequency.setTargetAtTime(55.6 + level * 2.5, now, 1);                // wider beating
     hum.oscs[3].frequency.setTargetAtTime(82.9 - level * 4, now, 1);                  // sours
   }

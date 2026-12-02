@@ -91,7 +91,7 @@
     'May your kettle boil only when a stranger is watching it.',
     'May you lose an argument to a weather forecast.',
     'May your one good pen be borrowed by a man who calls it his.',
-    'May you hum. Slowly. Louder from twenty past.',
+    'May you hum. Slowly. Louder from half past.',
     'May your picture wear out while you are still in it.',
     'May the last thing you say every hour be cut off by a logo.',
     'May you be reduced to preview text.',

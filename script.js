@@ -17,18 +17,31 @@
 (function () {
   'use strict';
 
-  /* Every choice in the conversation draws on the browser's cryptographic random source
-     (unpredictable, and not seeded by the clock or by anything else on the page). */
-  var rand = (function () {
-    var c = window.crypto || window.msCrypto;
-    if (!c || !c.getRandomValues) return Math.random;     // very old browsers only
-    var buf = new Uint32Array(128), at = buf.length;
-    return function () {
-      if (at > buf.length - 2) { c.getRandomValues(buf); at = 0; }
-      var hi = buf[at++] >>> 5, lo = buf[at++] >>> 6;      // 27 + 26 bits: a uniform 53-bit fraction
-      return (hi * 67108864 + lo) / 9007199254740992;
-    };
-  })();
+  /* Every choice in the conversation comes from one number generator, seeded with the clock hour.
+     The same hour therefore produces the same script, line for line, on every device. */
+  var rngState = [1, 2, 3, 4];
+  function seedRand(seed) {
+    var h = (seed ^ 0x9E3779B9) >>> 0;
+    function mix() {                       // splitmix32: spreads the seed over the generator's state
+      h = (h + 0x9E3779B9) >>> 0;
+      var z = h;
+      z = Math.imul(z ^ (z >>> 16), 0x85EBCA6B);
+      z = Math.imul(z ^ (z >>> 13), 0xC2B2AE35);
+      return (z ^ (z >>> 16)) >>> 0;
+    }
+    rngState = [mix(), mix(), mix(), mix()];
+    for (var i = 0; i < 16; i++) rand();
+  }
+  function rand() {                        // sfc32
+    var s = rngState;
+    var t = (((s[0] + s[1]) >>> 0) + s[3]) >>> 0;
+    s[3] = (s[3] + 1) >>> 0;
+    s[0] = s[1] ^ (s[1] >>> 9);
+    s[1] = (s[2] + (s[2] << 3)) >>> 0;
+    s[2] = ((s[2] << 21) | (s[2] >>> 11)) >>> 0;
+    s[2] = (s[2] + t) >>> 0;
+    return t / 4294967296;
+  }
 
   var PHASES = [
     { kind: 'general',   end: 120 },
@@ -4305,7 +4318,7 @@
 
   /* A fresh hour. Part of the previous hour's quarrel carries over.
      Rule: the anchors always take a grudge entirely seriously. No line may admit it is petty, baseless or absurd. */
-  /* Marrows come up in about one hour in ten, chosen at random: who says the word first,
+  /* Marrows come up in about one hour in ten, decided by the hour's seed: who says the word first,
      which script follows, and when. */
   function marrowPlan() {
     if (rand() >= 0.1) return null;
@@ -4553,6 +4566,41 @@
     return hour.queue.shift();
   }
 
+  /* ---------- one script per clock hour, the same everywhere ---------- */
+
+  /* Writes out a whole hour in advance: every line with the second it is due. Lines are timed at an
+     average reading speed, so every device follows the same timetable whatever its voice. */
+  function writeHour(prev, key) {
+    seedRand(key);
+    var hour = newHour(prev);
+    var out = [], sec = 0;
+    while (sec < 3300) {
+      var t = nextTurn(hour, phaseAt(sec).kind, Math.floor(sec));
+      out.push({ at: sec, anchor: t.anchor, text: t.text, pause: t.pause });
+      sec += 0.5 + t.text.length * 0.068 + (t.pause || 0.5);
+    }
+    hour.queue = [];
+    hour.timeline = out;
+    return hour;
+  }
+
+  /* The script for an hour, by its number (hours counted from a fixed date, in UTC).
+     Hours build on the ones before them, so the chain is replayed from the start of the day (00:00 UTC),
+     where grudges and everything else begin afresh. Any device arrives at the same result. */
+  var written = null;
+  function timeline(key) {
+    if (written && written.key === key) return written.hour.timeline;
+    var first = key - (((key % 24) + 24) % 24);
+    var prev = null;
+    if (written && written.key === key - 1 && key !== first) {
+      prev = written.hour;
+    } else {
+      for (var i = first; i < key; i++) prev = writeHour(prev, i);
+    }
+    written = { key: key, hour: writeHour(prev, key) };
+    return written.hour.timeline;
+  }
+
   /* Kept for compatibility: text only. */
   function nextLine(hour, kind) {
     var t = nextTurn(hour, kind);
@@ -4560,6 +4608,7 @@
   }
 
   window.KNNScript = {
+    timeline: timeline,
     newHour: newHour,
     marrowPlan: marrowPlan,
     phaseAt: phaseAt,

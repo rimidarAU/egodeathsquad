@@ -301,7 +301,7 @@
       } else if (track) {
         // unlock audio for later: play and immediately pause
         var p = track.play();
-        if (p && p.then) p.then(function () { track.pause(); track.currentTime = 0; }, function () {});
+        if (p && p.then) p.then(function () { if (!state.bumperOn) { track.pause(); track.currentTime = 0; } }, function () {});   // unless the bumper has begun meanwhile
       }
       if (hasSpeech) {
         speechSynthesis.getVoices();

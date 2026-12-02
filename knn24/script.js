@@ -69,7 +69,7 @@
   ];
   var TOWNS = ['Quillmarsh', 'Pellford', 'Orrin Bay', 'Tessing Heights', 'the Lantern Coast'
   ].concat(LOCALES);
-  var REGIONS = ['Orrin Bay', 'Tessing Heights', 'Pellford', 'Quillmarsh', 'the Marrow Flats', 'the Lantern Coast'
+  var REGIONS = ['Orrin Bay', 'Tessing Heights', 'Pellford', 'Quillmarsh', 'the Lantern Coast'
   ].concat(LOCALES);
   var CONDITIONS = [
     'fog until eleven, and then it will consider lifting',
@@ -167,32 +167,6 @@
               ['O', 'I always assumed the council was in the same building as the newsroom.'],
               ['L', 'And where is the newsroom?']],
       viewer: 'You smiled at the whale bench. We saw it. That was the last time you smiled at us.'
-    },
-    {
-      id: 'marrow', name: 'the Pellford marrow',
-      report: [
-        'In Pellford, the marrow festival has crowned a winner weighing sixty-one kilograms.',
-        'The grower says the secret is patience, and not looking at it directly.'
-      ],
-      twist1: [['L', 'The winning marrow in Pellford has been disqualified.'],
-               ['O', 'On what grounds?'],
-               ['L', 'It is still growing. The judges say that is against the spirit of the thing.'],
-               ['O', 'How big is it now?'],
-               ['L', 'They have stopped saying.']],
-      twist2: [['L', 'An update from Pellford. The marrow has left the showground.'],
-               ['O', 'Somebody took it?'],
-               ['L', 'Nobody took it. There is a trail. It leads toward the coast road.'],
-               ['O', 'I am not reading the next card.']],
-      dispute: [['L', 'You read the Pellford story in your sarcastic voice.'],
-                ['O', 'I do not have a sarcastic voice.'],
-                ['L', 'You said sixty-one kilograms like it had insulted your mother.'],
-                ['O', 'It is a vegetable the size of a child. I am allowed a tone.']],
-      doubt: [['L', 'Sixty-one kilograms. Who weighed it?'],
-              ['O', 'The judges.'],
-              ['L', 'We have never shown the judges. We have never shown Pellford. We just say Pellford and people nod.'],
-              ['O', 'I have a memory of Pellford. A shoot. An umbrella.'],
-              ['L', 'Do you? Or is there an umbrella on the list of things we argue about?']],
-      viewer: 'You laughed at Pellford. We heard it through the glass. It did not sound kind.'
     },
     {
       id: 'rail', name: 'the new rail stop',
@@ -1492,7 +1466,7 @@
     "Eleven years of the outside. Imagine what he has seen. Imagine telling nobody."
   ];
   var SPORTS = ['coastal quoits', 'tide racing', 'competitive fog spotting', 'the kite league', 'long-distance bell ringing', 'indoor harbour',
-    'synchronised ferrying', 'hedge sprinting', 'the Thursday relay', 'stone stacking', 'formation gull watching', 'the marrow toss',
+    'synchronised ferrying', 'hedge sprinting', 'the Thursday relay', 'stone stacking', 'formation gull watching',
     'downhill chess', 'the under-elevens tug of tide', "underwater bowls", "the hundred-yard hesitation", "ferry jumping", "professional queueing", "three-legged chess", "the fog cup", "lighthouse climbing", "the midnight egg and spoon", "competitive waiting", "indoor snowball", "the fountain relay", "twin wrestling"
   ];
   var SPORT_RESULTS = [
@@ -1850,7 +1824,7 @@
 
   /* ---------- further features: the markets, corrections, the quiz ---------- */
   var COMMODITIES = ['Fog futures', 'Umbrellas', 'The Kessari florin', 'Second-hand Thursdays', 'Lighthouse stripes', 'Goose feathers', 'Tide tables',
-    'Bench timber', 'Bell metal', 'Kite string', 'Sea, by the bucket', 'Silence', 'Marrow futures', 'Postcards'
+    'Bench timber', 'Bell metal', 'Kite string', 'Sea, by the bucket', 'Silence', 'Postcards'
   ];
   var MARKET_MOVES = [
     'closed up four points, for reasons nobody will give', 'fell sharply after a rumour about the weather', 'are unchanged, which analysts call suspicious',
@@ -4324,8 +4298,8 @@
     if (rand() >= 0.1) return null;
     var who = rand() < 0.5 ? 'a' : 'b';
     var script = rnd(5);
-    // Teodor first speaks in the weather, so his mention cannot come before it
-    var at = who === 'b' ? 130 + rnd(1670) : 40 + rnd(1760);
+    // Teodor's mention never comes before 17:23; either way it comes by 30:00
+    var at = who === 'b' ? 1043 + rnd(757) : 40 + rnd(1760);
     return { who: who, script: script, at: at };
   }
 
@@ -4353,13 +4327,13 @@
     var lastIds = prev && prev.storyIds ? prev.storyIds : {};
     function notLast(list) { var f = list.filter(function (x) { return !lastIds[x.id]; }); return f.length ? f : list; }
     function otherThan(list, old) { var f = list.filter(function (x) { return x !== old; }); return f.length ? pick(f) : pick(list); }
-    var stories = shuffle(notLast(STORIES).filter(function (st) { return st.id !== 'marrow'; })).slice(0, 4);
+    var stories = shuffle(notLast(STORIES)).slice(0, 4);
     if (rand() < 0.7) stories.splice(1, 0, pick(notLast(TRAGIC)));   // the occasional tragic item, read second
     var storyIds = {};
     stories.forEach(function (st) { storyIds[st.id] = true; });
     if (prev) { prev.prevSaid = null; prev.prevScenes = null; }
     return {
-      region: pick(REGIONS.filter(function (x) { return !/marrow/i.test(x); })),
+      region: pick(REGIONS),
       science: prev ? otherThan(SCIENCES, prev.science) : pick(SCIENCES),
       item: carry && rand() < 0.7 ? prev.item : (prev ? otherThan(ITEMS, prev.item) : pick(ITEMS)),
       grudge: carry ? prev.grudge : (prev ? otherThan(GRUDGES, prev.grudge) : pick(GRUDGES)),
@@ -4601,19 +4575,11 @@
     return written.hour.timeline;
   }
 
-  /* Kept for compatibility: text only. */
-  function nextLine(hour, kind) {
-    var t = nextTurn(hour, kind);
-    return t ? t.text : '';
-  }
-
   window.KNNScript = {
     timeline: timeline,
     newHour: newHour,
-    marrowPlan: marrowPlan,
     phaseAt: phaseAt,
     nextTurn: nextTurn,
-    nextLine: nextLine,
     PHASES: PHASES
   };
 })();

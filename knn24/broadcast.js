@@ -19,7 +19,7 @@
   var NOVELTY_NAMES = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred\b|grandma|grandpa|eddy|flo\b|reed\b|rocko|sandy|shelley/i;   // includes Apple's retro robot voices
   var chosen = null;   // { a: {voice, pitch}, b: {voice, pitch} }, worked out once the voices have loaded
 
-  var state = { started: false, hourKey: null, hour: null, turn: 0, nextAt: 0, bumperOn: false, utter: null, spokeAt: 0, spokeFor: 0 };
+  var state = { started: false, hourKey: null, lines: null, idx: -1, nextAt: 0, bumperOn: false, utter: null, spokeAt: 0, spokeFor: 0 };
   window.KNNSpeaking = { a: false, b: false };
 
   var startBtn = document.getElementById('start');
@@ -93,7 +93,7 @@
 
   /* Speaks the next line if it is time. Called from the clock, and directly from the Start tap:
      phones only allow speech that begins from a tap, and that first tap unlocks the rest. */
-  function trySpeak(sec) {
+  function trySpeak(sec, fromTap) {
     if (!state.started || !hasSpeech) return;
     if (speechSynthesis.speaking || speechSynthesis.pending) {
       // watchdog: phones sometimes leave the engine "speaking" for ever, which would silence the hour
@@ -107,11 +107,22 @@
       }
       return;
     }
-    var phase = window.KNNScript.phaseAt(sec);
-    if (!phase) return;
+    if (!window.KNNScript.phaseAt(sec)) return;
     if (Date.now() < state.nextAt) return;
-    var turn = window.KNNScript.nextTurn(state.hour, phase.kind, sec);
-    if (turn && turn.text) speak(turn.anchor, turn.text, turn.pause);
+    // The hour's script is fixed in advance, each line with its second. Follow that timetable, so that
+    // every device is on the same line at the same moment, however fast its voice reads.
+    var lines = state.lines, now = (Date.now() % 3600000) / 1000, i = state.idx;
+    if (!lines) return;
+    if (i < 0 || (lines[i] && lines[i].at < now - 8)) {
+      // just joined, or this voice has fallen behind: pick up at the line that is due now
+      for (i = Math.max(i, 0); i < lines.length && lines[i].at < now - 1; i++) { /* skip */ }
+    }
+    state.idx = i;
+    var turn = lines[i];
+    // ahead of the timetable: wait for the line's moment (but a tap must start speech at once, or phones stay silent)
+    if (!turn || (turn.at > now + 1.5 && !fromTap)) return;
+    state.idx = i + 1;
+    speak(turn.anchor, turn.text, turn.pause);
   }
 
   function stopSpeech() {
@@ -184,7 +195,7 @@
 
   function scheduleTopOfHour() {
     var d = new Date();
-    var ms = (60 - d.getMinutes()) * 60000 - d.getSeconds() * 1000 - d.getMilliseconds();
+    var ms = 3600000 - (d.getTime() % 3600000);
     setTimeout(function () {
       forceEndOfBumper();
       scheduleTopOfHour();
@@ -246,17 +257,21 @@
     hum.oscs[3].frequency.setTargetAtTime(82.9 - level * 4, now, 1);                  // sours
   }
 
-  function hourKey(d) { return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate() + '-' + d.getHours(); }
+  /* The broadcast runs on one clock for everybody: minutes and seconds of the hour in UTC, and the
+     number of the hour counted from a fixed date. Every device, in any time zone, is therefore in the
+     same hour, at the same second of it, and gets the same script. */
+  function hourKey(d) { return Math.floor(d.getTime() / 3600000); }
+  function secOfHour(d) { return Math.floor((d.getTime() % 3600000) / 1000); }
 
   function tick() {
     var d = new Date();
-    var sec = d.getMinutes() * 60 + d.getSeconds();
+    var sec = secOfHour(d);
 
     var key = hourKey(d);
     if (key !== state.hourKey) {
       state.hourKey = key;
-      state.hour = window.KNNScript.newHour(state.hour);
-      state.turn = 0;
+      state.lines = window.KNNScript.timeline ? window.KNNScript.timeline(key) : null;
+      state.idx = -1;
     }
 
     applyVhs(sec);
@@ -275,7 +290,7 @@
       state.started = true;
       initHum();
       var d = new Date();
-      var sec = d.getMinutes() * 60 + d.getSeconds();
+      var sec = secOfHour(d);
       if (track && sec >= BUMPER_AT) {
         // pressed during the bumper: start the track at the matching point
         state.bumperOn = true;
@@ -295,7 +310,7 @@
           // nothing to say during the bumper, but speech must still be unlocked by this tap for later
           try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* ignore */ }
         } else {
-          trySpeak(sec);               // the first line starts inside the tap itself
+          trySpeak(sec, true);         // the first line starts inside the tap itself
         }
       }
       startBtn.classList.add('done');

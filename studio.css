@@ -478,6 +478,15 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   background: #0a1734 url("bumper.png") center / cover no-repeat;
 }
 .bumper.show { display: block; }
+/* On phones the frame is taller than the picture. Show the whole bumper instead of cropping it, and carry
+   its top and bottom colours into the space above and below so no edge shows. */
+@media (max-width: 880px) {
+  .bumper {
+    background:
+      url("bumper.png") center / contain no-repeat,
+      linear-gradient(to bottom, rgb(10, 19, 49) 0 50%, #fff 50% 100%);
+  }
+}
 
 /* ---------- start button (audio needs a click) ---------- */
 .start {

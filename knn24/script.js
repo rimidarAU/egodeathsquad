@@ -1651,26 +1651,6 @@
     return cast(hour, [['L', pick(NEWS_INTROS) + ' ' + n.text], ['O', reaction]], nextLead(hour));
   }
 
-  var INSULTS = [
-    'you have the posture of a folding chair that has been told a secret',
-    'you hold the card like it owes you money',
-    'you smell faintly of laminated paper, and everyone has noticed',
-    'you talk like a kettle that has been left on the wrong setting',
-    'your handwriting looks like a spider fell in the ink and then went to a meeting',
-    'you read the autocue with the confidence of someone who has never once been right about a cloud',
-    'if you were a fog bank, you would be the one that sits in the car park and will not leave',
-    'you have the sense of humour of a stapler',
-    'you nod at the camera like a lighthouse that has not made up its mind about a ship',
-    'you blink in alphabetical order',
-    'you have a face like a correction',
-    'your laugh sounds like someone folding a deckchair in another room'
-  ];
-  var INSULT_CLOSERS = [
-    [['L', 'That was personal.'], ['O', 'So was yours. Mine was just better.']],
-    [['L', 'Take that back.'], ['O', 'I cannot. It is out there now. They heard it.']],
-    [['L', 'Where did that come from?'], ['O', 'Eleven years. It came from eleven years.']],
-    [['L', 'I am writing that down.'], ['O', 'Good. Spell it properly for once.']]
-  ];
 
   /* ---------- helpers ---------- */
   function rnd(n) { return Math.floor(Math.random() * n); }
@@ -2084,7 +2064,8 @@
       var s = pick(pool);
       hour.done['d' + s.id] = true;
       hour.heat += 1;
-      return cast(hour, s.dispute, nextLead(hour));
+      hour.lead = OTHER[hour.read[s.id] || 'a'];      // "you said..." is spoken to the anchor who read it
+      return cast(hour, s.dispute, hour.lead);
     },
     function itemRow(hour) {
       if (hour.done.item) return null;
@@ -3221,16 +3202,23 @@
 
   /* A fresh hour. Part of the previous hour's quarrel carries over. */
   function newHour(prev) {
-    var carry = !!prev && Math.random() < 0.6;
-    var stories = shuffle(STORIES).slice(0, 4);
-    if (Math.random() < 0.7) stories.splice(1, 0, pick(TRAGIC));   // the occasional tragic item, read second
+    var carry = !!prev && (prev.feudAge || 0) < 2 && Math.random() < 0.6;   // a quarrel lasts three hours at most
+    // a fresh set of stories: nothing that was read out last hour
+    var lastIds = prev && prev.storyIds ? prev.storyIds : {};
+    function notLast(list) { var f = list.filter(function (x) { return !lastIds[x.id]; }); return f.length ? f : list; }
+    function otherThan(list, old) { var f = list.filter(function (x) { return x !== old; }); return f.length ? pick(f) : pick(list); }
+    var stories = shuffle(notLast(STORIES)).slice(0, 4);
+    if (Math.random() < 0.7) stories.splice(1, 0, pick(notLast(TRAGIC)));   // the occasional tragic item, read second
+    var storyIds = {};
+    stories.forEach(function (st) { storyIds[st.id] = true; });
     if (prev) { prev.prevSaid = null; prev.prevScenes = null; }
     return {
       region: pick(REGIONS),
-      science: pick(SCIENCES),
-      item: carry && Math.random() < 0.5 ? prev.item : pick(ITEMS),
-      grudge: carry ? prev.grudge : pick(GRUDGES),
+      science: prev ? otherThan(SCIENCES, prev.science) : pick(SCIENCES),
+      item: carry && Math.random() < 0.5 ? prev.item : (prev ? otherThan(ITEMS, prev.item) : pick(ITEMS)),
+      grudge: carry ? prev.grudge : (prev ? otherThan(GRUDGES, prev.grudge) : pick(GRUDGES)),
       stories: stories,
+      storyIds: storyIds,
       read: {},            // story id -> anchor who read it
       done: {},            // scenes and material already used this hour
       flags: {},
@@ -3240,10 +3228,12 @@
       lead: Math.random() < 0.5 ? 'a' : 'b',
       heat: prev ? prev.heat * 0.5 : 0,
       marrowBy: null,
+      feudAge: carry ? (prev.feudAge || 0) + 1 : 0,
       said: {},            // every line spoken this hour; nothing is said twice
       cores: {},           // items used inside longer lines (a fortune, a letter, a verdict)
       usedScenes: {},      // set pieces used this hour
       prevScenes: prev ? prev.usedScenes : {},
+      rest: {},            // one-off scenes rested this hour
       prevSaid: prev ? prev.said : {},
       prev: prev ? { item: prev.item, grudge: prev.grudge } : null
     };
@@ -3261,12 +3251,19 @@
     return true;
   }
 
-  /* Set pieces are written scenes. One used last hour is held back this hour, so hours differ. */
+  /* Scenes that draw on the hour's own stories, or on a pool; they differ every time, so they are never rested. */
+  var REUSABLE = { storyTwist: 1, scienceTwist: 1, oddBulletin: 1, storyDispute: 1, storyDoubt: 1, tragicDoubt: 1, storyGuilt: 1, smallQuestions: 1, lastWords: 1 };
+
+  /* Set pieces are written scenes. A changing share of the one-off scenes is rested each hour, so hours differ. */
   function trySetPiece(hour, kind) {
     var builders = shuffle(SCENES[kind]);
     for (var i = 0; i < builders.length; i++) {
       var name = builders[i].name;
-      if (hour.prevScenes[name]) continue;
+      if (!REUSABLE[name]) {
+        // each hour a different share of the one-off scenes is rested: most of last hour's, some of the others
+        if (hour.rest[name] === undefined) hour.rest[name] = Math.random() < (hour.prevScenes[name] ? 0.8 : 0.3);
+        if (hour.rest[name]) continue;
+      }
       var turns = builders[i](hour);
       if (turns && turns.length && isFresh(hour, turns)) { hour.usedScenes[name] = true; return turns; }
     }
@@ -3326,6 +3323,14 @@
       hour.queue = [];
       hour.queueKind = kind;
     }
+    // If the page joins after the opening bulletin (Start pressed mid-hour), the stories still count as read,
+    // so the rest of the hour can return to them.
+    if (kind !== 'general' && !hour.flags.storiesSettled) {
+      hour.flags.storiesSettled = true;
+      hour.flags.opened = true;
+      hour.stories.forEach(function (st) { if (!hour.read[st.id]) hour.read[st.id] = 'a'; });
+    }
+    if (kind !== 'general' && kind !== 'weather') hour.flags.scienceRead = true;
 
     // a mention of marrows makes the other anchor furious before anything else is said
     if (hour.marrowBy) {

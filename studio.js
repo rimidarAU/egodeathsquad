@@ -9,7 +9,8 @@
   var LIGHT = norm([-0.5, 0.7, -0.5]);
   var FILL = norm([0.7, 0.1, -0.6]);
   var SCALE = 2;                   // the picture is drawn at twice the raster size, for finer detail
-  var PIVOT_NECK = [0, -0.4, 0];
+  var HEAD_DROP = 0.1;             // the head sits this much lower on the shoulders: a shorter neck
+  var PIVOT_NECK = [0, -0.4 - HEAD_DROP, 0];
   var SIDE_X = { L: -0.6, R: 0.62 };
   var REST_Y = -1.238;
   var REST_HAND_Y = -1.22;
@@ -281,6 +282,7 @@
   function xform(p, grp, pose) {
     var q = p;
     if (grp === 'head') {
+      q = [q[0], q[1] - HEAD_DROP, q[2]];
       q = rotX(q, PIVOT_NECK, pose.pitch);
       q = rotY(q, PIVOT_NECK, pose.yaw);
     } else if (grp === 'handR' || grp === 'handL') {
@@ -470,7 +472,7 @@
       pose.pitch -= 0.2 * env;
       pose.mouth = 0.012 + env * 0.06 * (0.5 + 0.5 * jolt);
       pose.sway += jolt * 0.03 * env;
-      pose.handL = [0.42 * env, 1.0 * env, 0.25 * env];
+      pose.handL = [0.42 * env, 0.91 * env, 0.25 * env];
     }
 
     /* talking: the mouth follows the rhythm, and the right hand comes off the desk to make the point */

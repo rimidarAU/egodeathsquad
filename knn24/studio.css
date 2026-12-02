@@ -297,7 +297,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   vertical-align: middle;
 }
 .wx thead th { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
-.wx tbody th { font-weight: 700; color: var(--text); }
+.wx tbody th { font-weight: 700; color: var(--text); white-space: nowrap; }
 .ico { width: 20px; height: 20px; color: var(--cyan); display: block; }
 
 /* ---------- lower third: tag, headline bar, ticker ---------- */

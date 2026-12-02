@@ -164,12 +164,12 @@
     }
   }
 
-  /* VHS wear for the hour: 0 at the top, about 0.6 by 50:00, climbing to 1 by 55:00.
-     The bumper keeps the standard look (0), so wear does not apply to it. */
+  /* VHS wear for the hour: light until 30:00 (about a third), then it climbs steeply, well past what the
+     tape could once take, all the way to 55:00. The bumper clears it: standard look (0). */
   function vhsLevel(sec) {
     if (sec >= 3300) return 0;
-    if (sec < 3000) return (sec / 3000) * 0.6;
-    return 0.6 + ((sec - 3000) / 300) * 0.4;
+    if (sec < 1800) return (sec / 1800) * 0.36;
+    return 0.36 + Math.pow((sec - 1800) / 1500, 0.85) * 1.44;      // 1.0 by about 40:00, 1.8 at the end
   }
 
   function applyVhs(sec) {
@@ -178,11 +178,12 @@
     var set = document.querySelector('.set');
     if (set) {
       set.classList.toggle('unstable', v >= 0.85);
-      set.classList.toggle('rolling', v >= 0.93);
+      set.classList.toggle('rolling', v >= 1.1);
+      set.classList.toggle('wrecked', v >= 1.4);     // the last minutes: the whole picture tears
       // sideways warp of the picture: off at first, strong by the end. Desktop only; it is heavy on phones.
       var warpOn = v >= 0.2 && wideScreen();
       set.classList.toggle('warp', warpOn);
-      warp.level = warpOn ? (v - 0.2) / 0.8 : 0;
+      warp.level = warpOn ? Math.min(1.4, (v - 0.2) / 0.8) : 0;
     }
   }
 

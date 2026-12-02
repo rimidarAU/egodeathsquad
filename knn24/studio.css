@@ -591,6 +591,37 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   86% { transform: translateY(0); }
 }
 
+/* the last minutes before the bumper: the lower third shakes too, and the picture tears sideways and flares */
+.set.wrecked .lower { animation: jitter 0.24s steps(2, end) infinite; }
+.set.wrecked .panels { animation: tear 1.3s steps(1, end) infinite; }
+.set.wrecked .vhs-static { animation-duration: 1.6s; }
+@keyframes tear {
+  0%   { transform: none; }
+  9%   { transform: translateX(-22px) skewX(-5deg); }
+  13%  { transform: translateX(14px); }
+  17%  { transform: none; }
+  44%  { transform: translate(30px, -8px) skewX(7deg); }
+  49%  { transform: translateX(-9px); }
+  53%  { transform: none; }
+  71%  { transform: translateX(-36px) skewX(-9deg) scaleY(1.04); }
+  76%  { transform: translateX(18px) skewX(3deg); }
+  80%  { transform: none; }
+  100% { transform: none; }
+}
+/* colour flares over the whole picture, in step with the tears */
+.set.wrecked { animation: flare 1.3s steps(1, end) infinite; }
+@keyframes flare {
+  0%   { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
+  13%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) brightness(1.7); }
+  17%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
+  44%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) hue-rotate(70deg); }
+  49%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
+  71%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) brightness(0.5) contrast(1.7); }
+  76%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) invert(0.85); }
+  80%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
+  100% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .vhs-static, .vhs-drop, .vhs-head, .set.rolling .panel, .set.unstable .panels { animation: none; }
+  .vhs-static, .vhs-drop, .vhs-head, .set.rolling .panel, .set.unstable .panels, .set.wrecked, .set.wrecked .panels, .set.wrecked .lower { animation: none; }
 }

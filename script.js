@@ -26,7 +26,6 @@
     { kind: 'viewer',    end: 3300 }
   ];
 
-  var HOUR_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four'.split(' ');
   var NAME = { a: 'Margit', b: 'Teodor' };
   var FULL = { a: 'Margit Halloway-Tesk', b: 'Teodor Brannick-Osei' };
   var BIO = {
@@ -2094,21 +2093,16 @@
         ['O', 'You do not have a tape. Where would you keep a tape? You have never left this desk.']
       ], nextLead(hour));
     },
-    /* the longer a grudge has run, the more they have to say about how long it has run */
-    function howLongNow(hour) {
-      if (hour.done.howlong || hour.feudAge < 1) return null;
-      hour.done.howlong = true;
+    /* a grudge that has carried over from an earlier hour: both dig in. They never question it. */
+    function stillNotOver(hour) {
+      if (hour.done.notover || hour.feudAge < 1) return null;
+      hour.done.notover = true;
       hour.heat += 1;
-      var n = hour.feudAge + 1;
-      var hours = n < HOUR_WORDS.length ? HOUR_WORDS[n] : String(n);
-      var closer = n < 4 ? ['O', 'Then you have had ' + hours + ' hours to apologise, and used none of them.']
-        : n < 9 ? ['O', hours.charAt(0).toUpperCase() + hours.slice(1) + ' hours. The music has come and gone ' + hours + ' times, and still you will not let it go.']
-        : ['O', hours.charAt(0).toUpperCase() + hours.slice(1) + ' hours. People have been born and learned to walk in less. I am not letting it go either.'];
       return cast(hour, [
-        ['L', 'Do you know how long we have been arguing about {grudge}?'],
-        ['O', 'Since the top of the hour.'],
-        ['L', 'This is hour ' + hours + '. I have been keeping count on the back of a card.'],
-        closer
+        ['L', 'I have not forgotten {grudge}.'],
+        ['O', 'Nor have I. I think about it more than I think about the weather.'],
+        ['L', 'Good. Then you know how serious it is.'],
+        ['O', 'I have always known how serious it is. It is you who smiled.']
       ], nextLead(hour));
     },
     function carriedOver(hour) {
@@ -2176,10 +2170,10 @@
       hour.done.coffee = true;
       return cast(hour, [
         ['L', "You took the last of the coffee."],
-        ['O', "There has never been coffee."],
-        ['L', "Then what have I been angry about every morning?"],
-        ['O', "I assumed it was me."],
-        ['L', "It was the coffee. You were a bonus."]
+        ['O', "I did not touch the coffee."],
+        ['L', "Every morning for eleven years there has been one cup left, and every morning it has been gone."],
+        ['O', "Then look to the sports desk."],
+        ['L', "Quint drinks squash. It was you. It has always been you."]
       ], nextLead(hour));
     },
     function seatHeight(hour) {
@@ -2586,16 +2580,6 @@
         { anchor: 'a', text: 'And if the card said the fog was humming?' },
         { anchor: 'b', text: 'Then I would read it out, Margit. I always read it out.' }
       ];
-    },
-    function grudgeDissolves(hour) {
-      if (hour.done.dissolve || hour.count.reality < 4) return null;
-      hour.done.dissolve = true;
-      return cast(hour, [
-        ['L', 'Did I really take {item}? Or was I always going to have taken it?'],
-        ['O', 'Does it matter? I have been angry about it for eleven years.'],
-        ['L', 'We have been on air for less than an hour.'],
-        ['O', 'Then I have been angry for eleven years in less than an hour.']
-      ], nextLead(hour));
     },
     function noLastHour(hour) {
       if (!hour.prev || hour.done.lasthour) return null;
@@ -3218,7 +3202,8 @@
 
   /* ---------- the hour ---------- */
 
-  /* A fresh hour. Part of the previous hour's quarrel carries over. */
+  /* A fresh hour. Part of the previous hour's quarrel carries over.
+     Rule: the anchors always take a grudge entirely seriously. No line may admit it is petty, baseless or absurd. */
   function newHour(prev) {
     // A grudge is hard to shift: it usually carries into the next hour, for up to a full day.
     var carry = !!prev && (prev.feudAge || 0) < 23 && Math.random() < 0.88;
@@ -3271,7 +3256,7 @@
   }
 
   /* Scenes that draw on the hour's own stories, or on a pool; they differ every time, so they are never rested. */
-  var REUSABLE = { howLongNow: 1, storyTwist: 1, scienceTwist: 1, oddBulletin: 1, storyDispute: 1, storyDoubt: 1, tragicDoubt: 1, storyGuilt: 1, smallQuestions: 1, lastWords: 1 };
+  var REUSABLE = { stillNotOver: 1, storyTwist: 1, scienceTwist: 1, oddBulletin: 1, storyDispute: 1, storyDoubt: 1, tragicDoubt: 1, storyGuilt: 1, smallQuestions: 1, lastWords: 1 };
 
   /* Set pieces are written scenes. A changing share of the one-off scenes is rested each hour, so hours differ. */
   function trySetPiece(hour, kind) {

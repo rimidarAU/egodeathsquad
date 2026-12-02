@@ -566,7 +566,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   left: -4%;
   right: -4%;
   bottom: 0;
-  height: calc(var(--vhs, 0) * 34px);
+  height: min(34px, calc(var(--vhs, 0) * 34px));   /* never taller than this, so the ticker and headline stay readable */
   z-index: 24;
   pointer-events: none;
   background:
@@ -609,16 +609,16 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   100% { transform: none; }
 }
 /* colour flares over the whole picture, in step with the tears */
-.set.wrecked { animation: flare 1.3s steps(1, end) infinite; }
+/* kept slow and mild: no inversion, about one change of light a second at most */
+.set.wrecked { animation: flare 3.1s steps(1, end) infinite; }
 @keyframes flare {
   0%   { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
-  13%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) brightness(1.7); }
-  17%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
-  44%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) hue-rotate(70deg); }
-  49%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
-  71%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) brightness(0.5) contrast(1.7); }
-  76%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) invert(0.85); }
-  80%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
+  13%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) brightness(1.4); }
+  19%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
+  46%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) hue-rotate(70deg); }
+  54%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
+  76%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) brightness(0.65) contrast(1.4); }
+  84%  { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
   100% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); }
 }
 

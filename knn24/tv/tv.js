@@ -64,12 +64,59 @@
   document.addEventListener('visibilitychange', stayAwake);
   if (startBtn) startBtn.addEventListener('click', stayAwake);
 
-  /* Hide the controls and the pointer after a few seconds without movement. */
+  /* "Watch on a TV" panel */
+  var help = document.getElementById('tv-help');
+  var helpOpen = document.getElementById('tv-help-open');
+  var helpClose = document.getElementById('tv-help-close');
+  function helpShown() { return !!help && !help.hidden; }
+  function setHelp(on) {
+    if (!help) return;
+    help.hidden = !on;
+    if (helpOpen) helpOpen.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { if (helpClose) helpClose.focus(); }
+    else if (helpOpen) helpOpen.focus();
+    wake();
+  }
+  if (helpOpen) helpOpen.addEventListener('click', function () { setHelp(!helpShown()); });
+  if (helpClose) helpClose.addEventListener('click', function () { setHelp(false); });
+
+  /* Remote controls. A TV browser has no mouse: OK must start the broadcast, the arrows must reach the
+     controls, and Back must close the panel. */
+  function started() { return !startBtn || startBtn.classList.contains('done'); }
+  function barItems() {
+    var all = document.querySelectorAll('#tv-bar button, #tv-bar a'), out = [];
+    for (var i = 0; i < all.length; i++) if (!all[i].hidden) out.push(all[i]);
+    return out;
+  }
+  if (startBtn && !started()) { try { startBtn.focus(); } catch (e) { /* not focusable yet */ } }
+  document.addEventListener('keydown', function (e) {
+    var k = e.key, code = e.keyCode;
+    var back = k === 'Escape' || k === 'GoBack' || k === 'BrowserBack' || code === 461 || code === 10009;
+    if (back && helpShown()) { setHelp(false); e.preventDefault(); return; }
+    if (helpShown()) return;
+    var left = k === 'ArrowLeft' || code === 37, right = k === 'ArrowRight' || code === 39;
+    var up = k === 'ArrowUp' || code === 38, down = k === 'ArrowDown' || code === 40;
+    if (!(left || right || up || down)) return;
+    var items = barItems(), at = items.indexOf(document.activeElement);
+    if (down && !started()) { startBtn.focus(); }
+    else if (at < 0) { if (items[0]) items[0].focus(); }
+    else if (left) { items[(at + items.length - 1) % items.length].focus(); }
+    else if (right) { items[(at + 1) % items.length].focus(); }
+    e.preventDefault();
+  });
+
+  /* Hide the controls and the pointer after a few seconds without movement. A hidden control must not keep
+     the focus, or OK on a remote would press a button nobody can see. */
   var idleTimer = null;
   function wake() {
     body.classList.remove('idle');
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(function () { body.classList.add('idle'); }, 3500);
+    idleTimer = setTimeout(function () {
+      if (helpShown()) return;
+      var a = document.activeElement;
+      if (a && a.closest && a.closest('#tv-bar')) a.blur();
+      body.classList.add('idle');
+    }, 3500);
   }
   ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, wake, { passive: true }); });
   wake();

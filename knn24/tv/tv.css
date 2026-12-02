@@ -40,3 +40,42 @@ body.tv.idle .tv-bar { opacity: 0; pointer-events: none; }
 .tv-bar button:hover, .tv-bar a:hover { background: #fff; color: #000; }
 .tv-bar button:focus-visible, .tv-bar a:focus-visible { outline: 3px solid #35e0ff; outline-offset: 3px; }
 .tv-bar [hidden] { display: none; }
+
+/* "Watch on a TV" panel: sits inside the stage, so it scales with the picture and stays readable from a sofa */
+.tv-help {
+  position: absolute;
+  left: 140px;
+  right: 140px;
+  top: 112px;
+  z-index: 40;
+  box-sizing: border-box;
+  padding: 28px 36px 30px;
+  background: rgba(10, 10, 11, 0.95);
+  border: 3px solid #fff;
+  color: #fff;
+  font: 500 21px/1.4 'Archivo', system-ui, sans-serif;
+}
+.tv-help[hidden] { display: none; }
+.tv-help h2 {
+  margin: 0 0 14px;
+  font: 700 26px/1 'Space Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c8ff00;
+}
+.tv-help ol { margin: 0; padding-left: 30px; }
+.tv-help li { margin: 0 0 12px; }
+.tv-help b { font-weight: 800; }
+.tv-url { font: 700 21px/1 'Space Mono', monospace; color: #35e0ff; white-space: nowrap; }
+.tv-note { margin: 14px 0 20px; font-size: 18px; color: #cfd3da; }
+.tv-help button {
+  font: 700 17px/1 'Space Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+  background: #fff;
+  border: 2px solid #fff;
+  padding: 12px 22px;
+  cursor: pointer;
+}
+.tv-help button:focus-visible, .stage .start:focus-visible { outline: 4px solid #35e0ff; outline-offset: 4px; }

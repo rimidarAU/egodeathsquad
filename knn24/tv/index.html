@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="../studio.css?v=20261203b">
-<link rel="stylesheet" href="tv.css?v=20261203b">
+<link rel="stylesheet" href="tv.css?v=20261203c">
 </head>
 <body class="tv">
 <svg class="defs" aria-hidden="true" focusable="false">
@@ -131,11 +131,24 @@
         <div class="vhs-drop vhs-drop-b" aria-hidden="true"></div>
         <div class="vhs-head" aria-hidden="true"></div>
       </div>
+      <!-- How to get this page onto a television. Inside the stage so it scales with the picture. -->
+      <section class="tv-help" id="tv-help" hidden aria-labelledby="tv-help-title">
+        <h2 id="tv-help-title">Watch on a TV</h2>
+        <ol>
+          <li><b>TV or box with a web browser</b> (Fire TV, Google TV, most smart TVs): open its browser and go to <span class="tv-url">egodeathsquad.au/knn24/tv</span> then press OK on the remote to start.</li>
+          <li><b>Chromecast or Google TV</b>: in Chrome or Edge on a computer or Android phone, press Cast to TV here, or choose Cast in the browser menu.</li>
+          <li><b>Apple TV or AirPlay TV</b>: on the iPhone, iPad or Mac open Control Centre, choose Screen Mirroring and pick the TV. Turn a phone sideways.</li>
+          <li><b>Cable</b>: connect a computer by HDMI and press Fullscreen.</li>
+        </ol>
+        <p class="tv-note">When casting or mirroring, the voices may stay on this device. A browser on the TV itself is the surest way.</p>
+        <button type="button" id="tv-help-close">Close</button>
+      </section>
 </main>
 
 <div class="tv-bar" id="tv-bar">
   <button type="button" id="tv-full">Fullscreen</button>
   <button type="button" id="tv-cast" hidden>Cast to TV</button>
+  <button type="button" id="tv-help-open" aria-controls="tv-help" aria-expanded="false">Watch on a TV</button>
   <a href="../">Back to KNN 24</a>
 </div>
 
@@ -145,6 +158,6 @@
 <script src="../finale.js?v=20261203b"></script>
 <script src="../script.js?v=20261203b"></script>
 <script src="../broadcast.js?v=20261203b"></script>
-<script src="tv.js?v=20261203b"></script>
+<script src="tv.js?v=20261203c"></script>
 </body>
 </html>

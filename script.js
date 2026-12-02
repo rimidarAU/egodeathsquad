@@ -2123,10 +2123,53 @@
   function genViewer(hour) {
     return cast(hour, [['L', pick(ACCUSATIONS)], ['O', pick(VIEWER_REPLIES)]], nextLead(hour));
   }
+  /* The bickering phase: one anchor tells the other to shut up. Each exchange is used once an hour. */
+  var SHUT_UPS = [
+    [['L', 'Shut up, {O}.'], ['O', 'I have not said anything.'], ['L', 'You were about to. I could hear you getting ready.']],
+    [['L', 'Will you shut up.'], ['O', 'I am reading the news.'], ['L', 'Then read it with your mouth closed.']],
+    [['L', 'Shut up. Shut up. Shut up.'], ['O', 'That is three.'], ['L', 'I have more. I was saving them.']],
+    [['L', 'I am going to ask you, on air, to shut up.'], ['O', 'You have just asked.'], ['L', 'That was the notice. This is the asking. Shut up.']],
+    [['O', 'If I could add one thing.'], ['L', 'You could not. Shut up.'], ['O', 'It was about the ferry.'], ['L', 'The ferry can shut up as well.']],
+    [['L', 'Shut your mouth, {O}. Gently. Like a drawer.'], ['O', 'You shut yours.'], ['L', 'Mine is working. Mine is the one on the contract.']],
+    [['L', 'Oh, shut up.'], ['O', 'No. You shut up.'], ['L', 'I said it first.'], ['O', 'And I said it better.']],
+    [['L', 'Be quiet.'], ['O', 'I beg your pardon.'], ['L', 'I was being polite. The other version is shut up. You may choose.']],
+    [['L', 'Shut up, shut up, and after that, shut up.'], ['O', 'In that order?'], ['L', 'In any order. They are all for you.']],
+    [['L', '{O}. Shut. Up.'], ['O', 'You cannot say that on television.'], ['L', 'I have said it on television. It went out. It is in people\'s houses now.']],
+    [['O', 'What I think the viewers would like to know.'], ['L', 'The viewers would like you to shut up.'], ['O', 'You have not asked them.'], ['L', 'I can feel it coming through the lens.']],
+    [['L', 'Shut up before I finish this sentence.'], ['O', 'I will not.'], ['L', 'Then I am not going to finish it, and we shall both sit here.']],
+    [['L', 'For once in your working life, shut up.'], ['O', 'I shut up on Tuesday.'], ['L', 'You breathed loudly on Tuesday. I do not count that.']],
+    [['L', 'Shut up, you.'], ['O', 'Shut up, yourself.'], ['L', 'I cannot. Somebody has to read the temperatures.'], ['O', 'I read the temperatures.'], ['L', 'Then shut up and read them.']],
+    [['L', 'I have written something on this card for you.'], ['O', 'What does it say?'], ['L', 'It says shut up. In capitals. I went over it twice.']],
+    [['L', 'Would you shut up, please.'], ['O', 'Since you said please.'], ['L', 'I take the please back. Shut up without it.']],
+    [['O', 'In my experience.'], ['L', 'Shut up about your experience.'], ['O', 'In my opinion.'], ['L', 'Shut up about that as well. Try a third thing. I am ready.']],
+    [['L', 'Shut up, {O}. I mean it kindly. No. I mean it the other way.'], ['O', 'I had worked that out.']],
+    [['L', 'There is a button under this desk that makes you shut up.'], ['O', 'There is not.'], ['L', 'Then why have you gone quiet?'], ['O', 'I was looking for the button.']],
+    [['L', 'Shut it.'], ['O', 'Shut what?'], ['L', 'All of it. Everything on you that opens.']],
+    [['L', 'I should like one minute in which you shut up.'], ['O', 'Starting when?'], ['L', 'It has started. You have already spoiled it. Shut up again.']],
+    [['L', 'Shut up and let me read.'], ['O', 'You are not reading. You are looking at me.'], ['L', 'I am reading you. It says shut up.']],
+    [['O', 'I only want to say.'], ['L', 'Shut up.'], ['O', 'One word.'], ['L', 'That was two. Shut up twice.']],
+    [['L', 'My mother told me never to say shut up.'], ['O', 'She was right.'], ['L', 'She had not met you. Shut up.']],
+    [['L', 'Shut up, {O}, or I will read your weather for you, badly.'], ['O', 'You would not.'], ['L', 'Sunny. Everywhere. For ever. Shut up.']],
+    [['L', 'You shut up, I shut up, and we let the ticker do the talking.'], ['O', 'For how long?'], ['L', 'Until it says something about you.'], ['O', 'Then you shut up first.']],
+    [['L', 'Shut up.'], ['O', 'Make me.'], ['L', 'I cannot reach. That is the only reason this desk is the width it is.']],
+    [['L', 'I will say this once, quietly, and then loudly. Shut up.'], ['O', 'That was the quiet one?'], ['L', 'Shut up! That was the loud one.']],
+    [['L', 'Shut up about {grudge}.'], ['O', 'I had not mentioned it.'], ['L', 'You were thinking it at me. Shut up in there as well.']],
+    [['L', 'Shut up, and take your {item} with you.'], ['O', 'It is not mine.'], ['L', 'Then shut up and leave it. I shall deal with it after the hour.']]
+  ];
+  function genShutUp(hour) {
+    var left = [];
+    for (var i = 0; i < SHUT_UPS.length; i++) if (!hour.cores['shut' + i]) left.push(i);
+    if (!left.length) return null;
+    var k = pick(left);
+    hour.cores['shut' + k] = true;
+    hour.heat += 1;
+    return cast(hour, SHUT_UPS[k], nextLead(hour));
+  }
+
   var GENERATORS = {
     // the three off-screen desks are listed more than once, so they come up often
     strange: [genStrange, genStrange, genReporter, genReporter, genReporterExtra, genReporterExtra, genHoroscope, genMail, genThought, genClassified, genOnThisDay, genNotice, genMarkets, genCorrection, genQuiz, genFound, genAnnouncement, genTravel, genSponsor, genListings, genSurvey, genHint],
-    grievance: [genGrievance, genGrievance, genInsults, genReporter, genReporter, genReporterExtra, genMail, genNotice, genCorrection, genTravel, genSurvey],
+    grievance: [genGrievance, genGrievance, genInsults, genShutUp, genShutUp, genShutUp, genReporter, genReporter, genReporterExtra, genMail, genNotice, genCorrection, genTravel, genSurvey],
     reality: [genReality, genReality, genObjects, genReporter, genReporter, genReporterExtra, genHoroscope, genThought, genOnThisDay, genClassified, genQuiz, genMarkets, genFound, genSponsor, genListings, genHint,
       genMemory, genMemory, genSenses, genSenses, genWorld, genWorld],   // the phase leans on its own material
     viewer: [genViewer]
@@ -4332,6 +4375,8 @@
     var storyIds = {};
     stories.forEach(function (st) { storyIds[st.id] = true; });
     if (prev) { prev.prevSaid = null; prev.prevScenes = null; }
+    // about one hour in fifty is a rupture; it takes the place of any marrow script and of the closing scripts
+    var rupture = window.KNNRupture && rand() < 0.02 ? { at: 300 + rnd(1200) } : null;
     return {
       region: pick(REGIONS),
       science: prev ? otherThan(SCIENCES, prev.science) : pick(SCIENCES),
@@ -4347,10 +4392,12 @@
       queueKind: null,
       lead: rand() < 0.5 ? 'a' : 'b',
       heat: prev ? prev.heat * 0.5 : 0,
-      marrow: window.KNNMarrow ? marrowPlan() : null,   // this hour's marrow mention, if it has one
+      rupture: rupture,
+      cursing: null,
+      marrow: window.KNNMarrow && !rupture ? marrowPlan() : null,   // this hour's marrow mention, if it has one
       special: null,       // the marrow script in progress
       marrowDone: false,
-      finale: finalePlan(prev),   // the three closing scripts for 50:00 to 55:00
+      finale: rupture ? null : finalePlan(prev),   // the three closing scripts for 50:00 to 55:00
       feudAge: carry ? (prev.feudAge || 0) + 1 : 0,
       said: {},            // every line spoken this hour; nothing is said twice
       cores: {},           // items used inside longer lines (a fortune, a letter, a verdict)
@@ -4441,8 +4488,8 @@
 
   var SPECIAL_END = 2900;      // the last written beat starts by 48:20, so it is over before 50:00
 
-  function lines(hour, arr) {
-    var turns = arr.map(function (l) { return { anchor: l.charAt(0) === 'M' ? 'a' : 'b', text: l.slice(3) }; });
+  function lines(hour, arr, shout) {
+    var turns = arr.map(function (l) { return { anchor: l.charAt(0) === 'M' ? 'a' : 'b', text: l.slice(3), shout: !!shout }; });
     turns.forEach(function (t, i) {
       hour.said[t.text] = true;
       t.pause = i === turns.length - 1 ? 0.8 + rand() * 0.6 : 0.3 + rand() * 0.4;
@@ -4472,7 +4519,7 @@
      shorter exchanges on the same subject and the ordinary material of the phase. */
   function specialScene(hour, kind, sec) {
     var sp = hour.special;
-    var left = Math.max(120, SPECIAL_END + 50 - sec);
+    var left = Math.max(120, (sp.end || SPECIAL_END) + 50 - sec);
     if (sp.beats.length && sec >= sp.due[0]) {
       sp.due.shift();
       sp.last = 'beat';
@@ -4481,6 +4528,10 @@
     if (sp.last === 'plain') {
       if (sp.extras.length && rand() < Math.min(0.6, sp.extras.length * 22 / left)) {
         var e = sp.extras.shift(), d;
+        if (sp.set === 'R') {
+          sp.last = 'extra';
+          return lines(hour, e, true);
+        }
         if (sp.set === 'A') {
           d = ['M: ' + e[0], 'T: ' + e[1]];
           if (sp.closers.length) d.push('M: ' + sp.closers.shift());
@@ -4499,13 +4550,54 @@
     return buildScene(hour, kind);
   }
 
+  /* ---------- the rupture ---------- */
+
+  function startRupture(hour) {
+    var R = window.KNNRupture;
+    hour.special = { set: 'R', end: 2700, beats: [], due: [], extras: shuffle(R.bursts), closers: [], asides: [] };
+    hour.heat += 6;
+    return lines(hour, R.open, true);
+  }
+
+  /* 45:00: the shouting stops and both turn on the creator. */
+  function startCursing(hour) {
+    var R = window.KNNRupture, F = window.KNNFinale;
+    return {
+      opened: false,
+      finished: false,
+      curses: shuffle(R.curses),
+      replies: shuffle(R.replies),
+      scripts: F ? shuffle(F.creator).slice(0, 2).map(function (x) { return x.lines; }) : [],
+      due: [2880, 3060]
+    };
+  }
+
+  function curseScene(hour, sec) {
+    var R = window.KNNRupture, c = hour.cursing;
+    if (!c.opened) { c.opened = true; return lines(hour, R.turn); }
+    if (!c.finished && sec >= 3238) { c.finished = true; if (sec <= 3262) return lines(hour, R.final); }
+    if (!c.finished && c.scripts.length && sec >= c.due[0]) { c.due.shift(); return lines(hour, c.scripts.shift()); }
+    if (c.curses.length) {
+      var lead = nextLead(hour);
+      var d = [(lead === 'a' ? 'M: ' : 'T: ') + c.curses.shift()];
+      if (c.replies.length) d.push((lead === 'a' ? 'T: ' : 'M: ') + c.replies.shift());
+      return lines(hour, d);
+    }
+    return buildScene(hour, 'viewer');
+  }
+
   /* The next turn of the conversation: { anchor, text, pause }. Never null.
      sec is the number of seconds past the hour; without it, no marrow script can begin. */
   function nextTurn(hour, kind, sec) {
-    if (hour.special && kind === 'viewer') { hour.special = null; hour.marrowDone = true; }   // 50:00: over
+    if (hour.special && hour.special.set === 'R') {
+      if (sec >= 2700) { hour.special = null; hour.cursing = startCursing(hour); hour.queue = []; }   // 45:00
+    } else if (hour.special && kind === 'viewer') {
+      hour.special = null; hour.marrowDone = true;                                                    // 50:00: over
+    }
     var sp = hour.special;
-    // Teodor said it: the broadcast has skipped to the derealisation material and stays there
-    if (sp && sp.set === 'A') kind = 'reality';
+    // Teodor said it, or a rupture: the broadcast has skipped to the derealisation material and stays there
+    if (hour.cursing) kind = 'curse';
+    else if (sp && (sp.set === 'A' || sp.set === 'R')) kind = 'reality';
     if (hour.queueKind !== kind) {      // phase changed: drop whatever was left of the old scene
       if (!sp) hour.queue = [];         // (a marrow script carries on across the change)
       hour.queueKind = kind;
@@ -4519,6 +4611,12 @@
     }
     if (kind !== 'general' && kind !== 'weather') hour.flags.scienceRead = true;
 
+    if (!hour.queue.length && hour.cursing) hour.queue = curseScene(hour, sec);
+    if (!hour.queue.length && !sp && hour.rupture && !hour.rupture.done && sec !== undefined && sec >= hour.rupture.at) {
+      hour.rupture.done = true;
+      hour.queue = startRupture(hour);
+      hour.queueKind = 'reality';
+    }
     if (!hour.queue.length) {
       if (!sp && hour.marrow && !hour.marrowDone && sec !== undefined && sec >= hour.marrow.at) {
         if (kind === 'viewer' || sec > 2400) {
@@ -4544,13 +4642,43 @@
 
   /* Writes out a whole hour in advance: every line with the second it is due. Lines are timed at an
      average reading speed, so every device follows the same timetable whatever its voice. */
+  /* Talking over each other. Once the hour turns sour (from 20:00), some lines are cut short by the
+     other anchor, who starts before they are finished. More often as the hour goes on, and most of all
+     during a marrow script. Decided from the hour's number and the line's place, so it is the same on
+     every device; it does not change which lines are written. */
+  function cutChance(sec, hour) {
+    if (hour.cursing) return 30;
+    if (hour.special) return 38;
+    if (sec < 1200) return 0;
+    if (sec < 2100) return 18;
+    if (sec < 3000) return 26;
+    return 36;
+  }
+  function lineHash(key, i) {
+    var h = (Math.imul(key + 11, 2654435761) ^ Math.imul(i + 3, 40503)) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+
   function writeHour(prev, key) {
     seedRand(key);
     var hour = newHour(prev);
-    var out = [], sec = 0;
+    var out = [], sec = 0, last = null;
     while (sec < 3300) {
       var t = nextTurn(hour, phaseAt(sec).kind, Math.floor(sec));
-      out.push({ at: sec, anchor: t.anchor, text: t.text, pause: t.pause });
+      // the line before may be cut off by this one: a different speaker, mid-scene, and long enough to cut
+      // (in a shouting match every line is cut, however short)
+      if (last && last.anchor !== t.anchor && (last.shout ? last.text.length >= 16 : last.text.length >= 45 && last.pause < 0.75)) {
+        var h = lineHash(key, out.length);
+        if (last.shout || h % 100 < cutChance(last.at, hour)) {
+          last.cut = 0.5 + ((h >>> 8) % 31) / 100;          // heard for half to four fifths of its length
+          sec = last.at + 0.5 + last.text.length * 0.068 * last.cut;
+        }
+      }
+      last = { at: sec, anchor: t.anchor, text: t.text, pause: t.pause };
+      if (t.shout) last.shout = true;
+      out.push(last);
       sec += 0.5 + t.text.length * 0.068 + (t.pause || 0.5);
     }
     hour.queue = [];

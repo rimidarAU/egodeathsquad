@@ -19,7 +19,7 @@
   var NOVELTY_NAMES = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred\b|grandma|grandpa|eddy|flo\b|reed\b|rocko|sandy|shelley/i;   // includes Apple's retro robot voices
   var chosen = null;   // { a: {voice, pitch}, b: {voice, pitch} }, worked out once the voices have loaded
 
-  var state = { started: false, hourKey: null, lines: null, idx: -1, nextAt: 0, bumperOn: false, utter: null, spokeAt: 0, spokeFor: 0 };
+  var state = { started: false, hourKey: null, lines: null, idx: -1, cur: null, nextAt: 0, bumperOn: false, utter: null, spokeAt: 0, spokeFor: 0 };
   window.KNNSpeaking = { a: false, b: false };
 
   var startBtn = document.getElementById('start');
@@ -80,6 +80,7 @@
     u.volume = 1;
     u.onstart = function () { window.KNNSpeaking[anchor] = true; };
     u.onend = u.onerror = function () {
+      if (u.cutOff) return;              // talked over: the other anchor already has the floor
       window.KNNSpeaking[anchor] = false;
       if (state.utter === u) { state.utter = null; state.spokeAt = 0; }
       state.nextAt = Date.now() + gap;   // the beat before the next line, or the silence after a scene
@@ -95,7 +96,22 @@
      phones only allow speech that begins from a tap, and that first tap unlocks the rest. */
   function trySpeak(sec, fromTap) {
     if (!state.started || !hasSpeech) return;
-    if (speechSynthesis.speaking || speechSynthesis.pending) {
+    var busy = speechSynthesis.speaking || speechSynthesis.pending;
+    // Talking over: when the line being spoken is marked to be cut off and the next line's moment has come,
+    // the other anchor starts at once. The first keeps mouthing for a moment, so both are seen talking.
+    var over = state.cur && state.cur.cut && state.lines && state.lines[state.idx];
+    if (busy && over && (Date.now() % 3600000) / 1000 >= over.at - 0.1) {
+      var cutAnchor = state.cur.anchor;
+      if (state.utter) state.utter.cutOff = true;
+      state.utter = null;
+      state.spokeAt = 0;
+      state.nextAt = 0;
+      state.cur = null;
+      speechSynthesis.cancel();
+      setTimeout(function () { if (!state.cur || state.cur.anchor !== cutAnchor) window.KNNSpeaking[cutAnchor] = false; }, 900);
+      busy = false;
+    }
+    if (busy) {
       // watchdog: phones sometimes leave the engine "speaking" for ever, which would silence the hour
       if (state.spokeAt && Date.now() - state.spokeAt > state.spokeFor) {
         speechSynthesis.cancel();
@@ -122,6 +138,7 @@
     // ahead of the timetable: wait for the line's moment (but a tap must start speech at once, or phones stay silent)
     if (!turn || (turn.at > now + 1.5 && !fromTap)) return;
     state.idx = i + 1;
+    state.cur = turn;
     speak(turn.anchor, turn.text, turn.pause);
   }
 

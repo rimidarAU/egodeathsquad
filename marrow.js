@@ -530,7 +530,7 @@
           'M: How tall would he be now?',
           'T: I do not know.',
           'M: You are the science desk. Estimate.',
-          'T: I will not.',
+          'T: I will not estimate him.',
           'M: A marrow puts on two centimetres a day in a warm week. I find that a comfort. I thought you might.',
           'T: He was not a marrow.',
           'M: No. He stopped.'

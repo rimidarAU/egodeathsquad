@@ -110,7 +110,7 @@
     var phase = window.KNNScript.phaseAt(sec);
     if (!phase) return;
     if (Date.now() < state.nextAt) return;
-    var turn = window.KNNScript.nextTurn(state.hour, phase.kind);
+    var turn = window.KNNScript.nextTurn(state.hour, phase.kind, sec);
     if (turn && turn.text) speak(turn.anchor, turn.text, turn.pause);
   }
 

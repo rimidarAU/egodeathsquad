@@ -1419,19 +1419,6 @@
     'is pointing at the staff'
   ];
 
-  var MARROW_OPENERS = ['The M word.', 'Again with the M word.', 'You said it. You said the M word.', 'There it is. The M word.', 'On air. The M word. On air.', 'Do not think I did not hear the M word.', 'The M word, at this hour.', 'I counted. That is the M word again.'
-  ];
-  var MARROW_BODIES = [
-    'I am going to need a moment, and so is the camera.', 'My tea has gone cold out of spite.',
-    'After I asked you, in writing, to stop.', 'Once more and I am taking the weather balloon and leaving.',
-    'You say it slowly, like a warning.', 'You know what it does to me.', 'I can feel it in my teeth.',
-    'This is exactly what happened at the festival.', 'I will not be the same for the rest of the hour.',
-    'We had an agreement. It was laminated.',
-    'I had that word removed from my cards.',
-    'There are children watching. And gourds.',
-    'Say squash. Say courgette. Say anything else.'
-  ];
-
   /* ---------- off-screen colleagues ----------
      Referred to by the anchors, never seen or heard. They have no lines of their own.
        Jamsyk Orton       live reporter. Always on location, never quite reachable; the line has been bad for years.
@@ -4305,20 +4292,58 @@
 
   /* A fresh hour. Part of the previous hour's quarrel carries over.
      Rule: the anchors always take a grudge entirely seriously. No line may admit it is petty, baseless or absurd. */
-  function newHour(prev) {
+  /* Marrows come up in about one hour in ten. The choice is fixed by the clock hour, so every viewer of
+     that hour gets the same one: who says the word first, which script follows, and when. */
+  function marrowPlan(stamp) {
+    var s = (stamp * 2654435761) >>> 0;
+    function r() {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    r();
+    if (r() >= 0.1) return null;
+    var who = r() < 0.5 ? 'a' : 'b';
+    var script = Math.floor(r() * 5);
+    // Teodor first speaks in the weather, so his mention cannot come before it
+    var at = who === 'b' ? 130 + Math.floor(r() * 1670) : 40 + Math.floor(r() * 1760);
+    return { who: who, script: script, at: at };
+  }
+
+  /* The last five minutes: one script from each set, in order. None is the one used last hour. */
+  var FINALE_SETS = ['viewer', 'rewriter', 'creator'];
+  var FINALE_DUE = [3000, 3090, 3180];
+  function finalePlan(prev) {
+    var F = window.KNNFinale;
+    if (!F) return null;
+    var last = prev && prev.finale ? prev.finale.picks : {};
+    var picks = {}, left = [];
+    FINALE_SETS.forEach(function (set, i) {
+      var options = [];
+      for (var k = 0; k < F[set].length; k++) if (k !== last[set]) options.push(k);
+      picks[set] = pick(options);
+      left.push({ due: FINALE_DUE[i], lines: F[set][picks[set]].lines });
+    });
+    return { picks: picks, left: left };
+  }
+
+  function newHour(prev, stamp) {
+    if (stamp === undefined) stamp = Math.floor(Date.now() / 3600000);
     // A grudge is hard to shift: it usually carries into the next hour, for up to a full day.
     var carry = !!prev && (prev.feudAge || 0) < 23 && Math.random() < 0.88;
     // a fresh set of stories: nothing that was read out last hour
     var lastIds = prev && prev.storyIds ? prev.storyIds : {};
     function notLast(list) { var f = list.filter(function (x) { return !lastIds[x.id]; }); return f.length ? f : list; }
     function otherThan(list, old) { var f = list.filter(function (x) { return x !== old; }); return f.length ? pick(f) : pick(list); }
-    var stories = shuffle(notLast(STORIES)).slice(0, 4);
+    var stories = shuffle(notLast(STORIES).filter(function (st) { return st.id !== 'marrow'; })).slice(0, 4);
     if (Math.random() < 0.7) stories.splice(1, 0, pick(notLast(TRAGIC)));   // the occasional tragic item, read second
     var storyIds = {};
     stories.forEach(function (st) { storyIds[st.id] = true; });
     if (prev) { prev.prevSaid = null; prev.prevScenes = null; }
     return {
-      region: pick(REGIONS),
+      region: pick(REGIONS.filter(function (x) { return !/marrow/i.test(x); })),
       science: prev ? otherThan(SCIENCES, prev.science) : pick(SCIENCES),
       item: carry && Math.random() < 0.7 ? prev.item : (prev ? otherThan(ITEMS, prev.item) : pick(ITEMS)),
       grudge: carry ? prev.grudge : (prev ? otherThan(GRUDGES, prev.grudge) : pick(GRUDGES)),
@@ -4332,7 +4357,10 @@
       queueKind: null,
       lead: Math.random() < 0.5 ? 'a' : 'b',
       heat: prev ? prev.heat * 0.5 : 0,
-      marrowBy: null,
+      marrow: window.KNNMarrow ? marrowPlan(stamp) : null,   // this hour's marrow mention, if it has one
+      special: null,       // the marrow script in progress
+      marrowDone: false,
+      finale: finalePlan(prev),   // the three closing scripts for 50:00 to 55:00
       feudAge: carry ? (prev.feudAge || 0) + 1 : 0,
       said: {},            // every line spoken this hour; nothing is said twice
       cores: {},           // items used inside longer lines (a fortune, a letter, a verdict)
@@ -4352,7 +4380,8 @@
   }
 
   function isFresh(hour, turns) {
-    for (var i = 0; i < turns.length; i++) if (hour.said[turns[i].text]) return false;
+    // ordinary material never mentions marrows; the word belongs to the marrow scripts
+    for (var i = 0; i < turns.length; i++) if (hour.said[turns[i].text] || /marrow/i.test(turns[i].text)) return false;
     return true;
   }
 
@@ -4388,7 +4417,11 @@
       var t = genFallback(hour);
       if (isFresh(hour, t)) return t;
     }
-    return genFallback(hour);
+    for (tries = 0; tries < 20; tries++) {
+      t = genFallback(hour);
+      if (!t.some(function (x) { return /marrow/i.test(x.text); })) return t;
+    }
+    return [{ anchor: hour.lead, text: 'More on that as we have it.' }];
   }
 
   function buildScene(hour, kind) {
@@ -4399,7 +4432,7 @@
         hour.count[kind] += 1;
         if (c && c.length && isFresh(hour, c)) turns = c;
       }
-      if (!turns) turns = [{ anchor: kind === 'general' ? 'a' : 'b', text: randomNews().text }];
+      if (!turns) turns = [{ anchor: kind === 'general' ? 'a' : 'b', text: 'More on that as we have it.' }];
     } else {
       // roughly every other scene is a written set piece, while they last
       if (Math.random() < 0.5) turns = trySetPiece(hour, kind);
@@ -4414,18 +4447,77 @@
     return turns;
   }
 
-  function marrowRow(hour) {
-    for (var i = 0; i < 40; i++) {
-      var line = pick(MARROW_OPENERS) + ' ' + pick(MARROW_BODIES);
-      if (!hour.said[line]) { hour.said[line] = true; return line; }
-    }
-    return pick(MARROW_OPENERS) + ' ' + pick(MARROW_BODIES);
+  /* ---------- the marrow scripts ---------- */
+
+  var SPECIAL_END = 2900;      // the last written beat starts by 48:20, so it is over before 50:00
+
+  function lines(hour, arr) {
+    var turns = arr.map(function (l) { return { anchor: l.charAt(0) === 'M' ? 'a' : 'b', text: l.slice(3) }; });
+    turns.forEach(function (t, i) {
+      hour.said[t.text] = true;
+      t.pause = i === turns.length - 1 ? 0.8 + Math.random() * 0.6 : 0.3 + Math.random() * 0.4;
+    });
+    return turns;
   }
 
-  /* The next turn of the conversation: { anchor, text, pause }. Never null. */
-  function nextTurn(hour, kind) {
+  function startSpecial(hour, sec) {
+    var M = window.KNNMarrow, plan = hour.marrow;
+    var set = plan.who === 'b' ? 'A' : 'B';          // A: Teodor said it. B: Margit said it.
+    var script = M[set][plan.script];
+    var start = sec + 60, n = script.beats.length, due = [];
+    for (var i = 0; i < n; i++) due.push(start + (i + 1) * (SPECIAL_END - start) / n);
+    hour.special = {
+      set: set,
+      beats: script.beats.slice(),
+      due: due,
+      extras: shuffle(set === 'A' ? M.A_PAIRS : M.B_TRIPLES),
+      closers: set === 'A' ? shuffle(M.A_CLOSERS) : [],
+      asides: shuffle(set === 'A' ? M.A_ASIDES : M.B_ASIDES)
+    };
+    hour.heat += 4;
+    return lines(hour, script.open);
+  }
+
+  /* The next piece while a marrow script is running: a written beat when one is due, otherwise a mix of
+     shorter exchanges on the same subject and the ordinary material of the phase. */
+  function specialScene(hour, kind, sec) {
+    var sp = hour.special;
+    var left = Math.max(120, SPECIAL_END + 50 - sec);
+    if (sp.beats.length && sec >= sp.due[0]) {
+      sp.due.shift();
+      sp.last = 'beat';
+      return lines(hour, sp.beats.shift());
+    }
+    if (sp.last === 'plain') {
+      if (sp.extras.length && Math.random() < Math.min(0.6, sp.extras.length * 22 / left)) {
+        var e = sp.extras.shift(), d;
+        if (sp.set === 'A') {
+          d = ['M: ' + e[0], 'T: ' + e[1]];
+          if (sp.closers.length) d.push('M: ' + sp.closers.shift());
+        } else {
+          d = ['M: ' + e[0], 'T: ' + e[1], 'M: ' + e[2]];
+        }
+        sp.last = 'extra';
+        return lines(hour, d);
+      }
+      if (sp.asides.length && Math.random() < Math.min(0.35, sp.asides.length * 12 / left)) {
+        sp.last = 'aside';
+        return lines(hour, sp.asides.shift());
+      }
+    }
+    sp.last = 'plain';
+    return buildScene(hour, kind);
+  }
+
+  /* The next turn of the conversation: { anchor, text, pause }. Never null.
+     sec is the number of seconds past the hour; without it, no marrow script can begin. */
+  function nextTurn(hour, kind, sec) {
+    if (hour.special && kind === 'viewer') { hour.special = null; hour.marrowDone = true; }   // 50:00: over
+    var sp = hour.special;
+    // Teodor said it: the broadcast has skipped to the derealisation material and stays there
+    if (sp && sp.set === 'A') kind = 'reality';
     if (hour.queueKind !== kind) {      // phase changed: drop whatever was left of the old scene
-      hour.queue = [];
+      if (!sp) hour.queue = [];         // (a marrow script carries on across the change)
       hour.queueKind = kind;
     }
     // If the page joins after the opening bulletin (Start pressed mid-hour), the stories still count as read,
@@ -4437,18 +4529,25 @@
     }
     if (kind !== 'general' && kind !== 'weather') hour.flags.scienceRead = true;
 
-    // a mention of marrows makes the other anchor furious before anything else is said
-    if (hour.marrowBy) {
-      var angry = OTHER[hour.marrowBy];
-      hour.marrowBy = null;
-      hour.heat += 2;
-      return { anchor: angry, text: marrowRow(hour), pause: 0.5 };
+    if (!hour.queue.length) {
+      if (!sp && hour.marrow && !hour.marrowDone && sec !== undefined && sec >= hour.marrow.at) {
+        if (kind === 'viewer' || sec > 2400) {
+          hour.marrowDone = true;       // joined too late in the hour for it
+        } else {
+          hour.queue = startSpecial(hour, sec);
+          if (hour.special.set === 'A') hour.queueKind = 'reality';
+        }
+      }
+      var fin = hour.finale;
+      if (!hour.queue.length && kind === 'viewer' && fin && fin.left.length && sec !== undefined && sec >= fin.left[0].due) {
+        // joined late: skip to the script that belongs to this moment, and start none that cannot finish
+        while (fin.left.length > 1 && sec >= fin.left[1].due) fin.left.shift();
+        var next = fin.left.shift();
+        if (sec <= 3225) hour.queue = lines(hour, next.lines);
+      }
+      if (!hour.queue.length) hour.queue = hour.special ? specialScene(hour, kind, sec) : buildScene(hour, kind);
     }
-
-    if (!hour.queue.length) hour.queue = buildScene(hour, kind);
-    var turn = hour.queue.shift();
-    if (/marrow/i.test(turn.text)) hour.marrowBy = turn.anchor;
-    return turn;
+    return hour.queue.shift();
   }
 
   /* Kept for compatibility: text only. */
@@ -4459,6 +4558,7 @@
 
   window.KNNScript = {
     newHour: newHour,
+    marrowPlan: marrowPlan,
     phaseAt: phaseAt,
     nextTurn: nextTurn,
     nextLine: nextLine,

@@ -397,6 +397,8 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 /* ---------- bios ---------- */
 .bios { margin-top: 32px; }
 .bios h2 { color: var(--lime); margin: 0 0 12px; }
+.bios .team-title { margin-top: 28px; }
+.bio-grid.bio-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
 .bio-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -460,7 +462,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
     border-color: var(--cyan);
     background: #071127;
   }
-  .bio-grid { grid-template-columns: 1fr; }
+  .bio-grid, .bio-grid.bio-grid-3 { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {

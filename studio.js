@@ -369,6 +369,52 @@
   tickClock();
   setInterval(tickClock, 1000);
 
+  /* ---------- weather panel: rotates through the towns of Kessari, four at a time ----------
+     The page shown follows the clock and the forecasts follow the date, so every device shows the same. */
+  var WX_TOWNS = [
+    'Quillmarsh', 'Pellford', 'Orrin Bay', 'Tessing Hts',
+    'Lantern Coast', 'Harrowmere', 'Saltmoor Ness', 'Dunlow Cross',
+    'Venn Hollow', 'Castermouth', 'Ivel Sands', 'Brackenholt',
+    'Mistral Quay', 'Thornaway Rch', 'Ostrel Point', 'Kettle Fen',
+    'Garrowby Snd', 'Wethercombe', 'Luthen Mire', 'Pale Harbour',
+    'Sorrel Gate', 'Quoin Island', 'Amberwell', 'Tolling Cross',
+    'Nethercoil', 'Hobb\u2019s Landing', 'Greywater Weir', 'Lower Quillmarsh'
+  ];
+  var WX_ICONS = ['i-sun', 'i-cloud', 'i-rain', 'i-fog', 'i-frost', 'i-cloud', 'i-rain'];
+  var WX_EVERY = 10000;   // ten seconds a page
+  function wxHash(a, b) {
+    var h = (Math.imul(a + 1, 2654435761) ^ Math.imul(b + 7, 40503)) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+  function wxFor(town, day) {
+    var h = wxHash(town, day);
+    var icon = WX_ICONS[h % WX_ICONS.length];
+    var hi = icon === 'i-frost' ? 1 + ((h >>> 4) % 7) : 8 + ((h >>> 4) % 13);
+    var lo = hi - 4 - ((h >>> 9) % 6);
+    return { icon: icon, text: hi + '\u00B0 / ' + (lo < 0 ? '\u2212' + (-lo) : lo) + '\u00B0' };
+  }
+  var wxRows = document.querySelectorAll('.wx tbody tr');
+  var wxPage = -1;
+  function tickWeather() {
+    if (wxRows.length < 4) return;
+    var now = Date.now();
+    var page = Math.floor(now / WX_EVERY) % (WX_TOWNS.length / 4);
+    if (page === wxPage) return;
+    wxPage = page;
+    var day = Math.floor(now / 86400000);
+    for (var i = 0; i < 4; i++) {
+      var town = page * 4 + i, f = wxFor(town, day), row = wxRows[i];
+      var use = row.querySelector('use');
+      row.querySelector('th').textContent = WX_TOWNS[town];
+      if (use) use.setAttribute('href', '#' + f.icon);
+      row.querySelector('td:last-child').textContent = f.text;
+    }
+  }
+  tickWeather();
+  setInterval(tickWeather, 500);
+
   var breaking = document.getElementById('breaking-text');
   var stories = [
     'Orrin Bay lighthouse adds a fifth stripe for the spring season',

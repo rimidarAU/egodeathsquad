@@ -17,6 +17,19 @@
 (function () {
   'use strict';
 
+  /* Every choice in the conversation draws on the browser's cryptographic random source
+     (unpredictable, and not seeded by the clock or by anything else on the page). */
+  var rand = (function () {
+    var c = window.crypto || window.msCrypto;
+    if (!c || !c.getRandomValues) return Math.random;     // very old browsers only
+    var buf = new Uint32Array(128), at = buf.length;
+    return function () {
+      if (at > buf.length - 2) { c.getRandomValues(buf); at = 0; }
+      var hi = buf[at++] >>> 5, lo = buf[at++] >>> 6;      // 27 + 26 bits: a uniform 53-bit fraction
+      return (hi * 67108864 + lo) / 9007199254740992;
+    };
+  })();
+
   var PHASES = [
     { kind: 'general',   end: 120 },
     { kind: 'weather',   end: 300 },
@@ -2149,7 +2162,7 @@
 
 
   /* ---------- helpers ---------- */
-  function rnd(n) { return Math.floor(Math.random() * n); }
+  function rnd(n) { return Math.floor(rand() * n); }
   function pick(arr) { return arr[rnd(arr.length)]; }
   function shuffle(arr) {
     var a = arr.slice();
@@ -4292,23 +4305,14 @@
 
   /* A fresh hour. Part of the previous hour's quarrel carries over.
      Rule: the anchors always take a grudge entirely seriously. No line may admit it is petty, baseless or absurd. */
-  /* Marrows come up in about one hour in ten. The choice is fixed by the clock hour, so every viewer of
-     that hour gets the same one: who says the word first, which script follows, and when. */
-  function marrowPlan(stamp) {
-    var s = (stamp * 2654435761) >>> 0;
-    function r() {
-      s = (s + 0x6D2B79F5) >>> 0;
-      var t = s;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    }
-    r();
-    if (r() >= 0.1) return null;
-    var who = r() < 0.5 ? 'a' : 'b';
-    var script = Math.floor(r() * 5);
+  /* Marrows come up in about one hour in ten, chosen at random: who says the word first,
+     which script follows, and when. */
+  function marrowPlan() {
+    if (rand() >= 0.1) return null;
+    var who = rand() < 0.5 ? 'a' : 'b';
+    var script = rnd(5);
     // Teodor first speaks in the weather, so his mention cannot come before it
-    var at = who === 'b' ? 130 + Math.floor(r() * 1670) : 40 + Math.floor(r() * 1760);
+    var at = who === 'b' ? 130 + rnd(1670) : 40 + rnd(1760);
     return { who: who, script: script, at: at };
   }
 
@@ -4329,23 +4333,22 @@
     return { picks: picks, left: left };
   }
 
-  function newHour(prev, stamp) {
-    if (stamp === undefined) stamp = Math.floor(Date.now() / 3600000);
+  function newHour(prev) {
     // A grudge is hard to shift: it usually carries into the next hour, for up to a full day.
-    var carry = !!prev && (prev.feudAge || 0) < 23 && Math.random() < 0.88;
+    var carry = !!prev && (prev.feudAge || 0) < 23 && rand() < 0.88;
     // a fresh set of stories: nothing that was read out last hour
     var lastIds = prev && prev.storyIds ? prev.storyIds : {};
     function notLast(list) { var f = list.filter(function (x) { return !lastIds[x.id]; }); return f.length ? f : list; }
     function otherThan(list, old) { var f = list.filter(function (x) { return x !== old; }); return f.length ? pick(f) : pick(list); }
     var stories = shuffle(notLast(STORIES).filter(function (st) { return st.id !== 'marrow'; })).slice(0, 4);
-    if (Math.random() < 0.7) stories.splice(1, 0, pick(notLast(TRAGIC)));   // the occasional tragic item, read second
+    if (rand() < 0.7) stories.splice(1, 0, pick(notLast(TRAGIC)));   // the occasional tragic item, read second
     var storyIds = {};
     stories.forEach(function (st) { storyIds[st.id] = true; });
     if (prev) { prev.prevSaid = null; prev.prevScenes = null; }
     return {
       region: pick(REGIONS.filter(function (x) { return !/marrow/i.test(x); })),
       science: prev ? otherThan(SCIENCES, prev.science) : pick(SCIENCES),
-      item: carry && Math.random() < 0.7 ? prev.item : (prev ? otherThan(ITEMS, prev.item) : pick(ITEMS)),
+      item: carry && rand() < 0.7 ? prev.item : (prev ? otherThan(ITEMS, prev.item) : pick(ITEMS)),
       grudge: carry ? prev.grudge : (prev ? otherThan(GRUDGES, prev.grudge) : pick(GRUDGES)),
       stories: stories,
       storyIds: storyIds,
@@ -4355,9 +4358,9 @@
       count: { general: 0, weather: 0, strange: 0, grievance: 0, reality: 0, viewer: 0 },
       queue: [],
       queueKind: null,
-      lead: Math.random() < 0.5 ? 'a' : 'b',
+      lead: rand() < 0.5 ? 'a' : 'b',
       heat: prev ? prev.heat * 0.5 : 0,
-      marrow: window.KNNMarrow ? marrowPlan(stamp) : null,   // this hour's marrow mention, if it has one
+      marrow: window.KNNMarrow ? marrowPlan() : null,   // this hour's marrow mention, if it has one
       special: null,       // the marrow script in progress
       marrowDone: false,
       finale: finalePlan(prev),   // the three closing scripts for 50:00 to 55:00
@@ -4395,7 +4398,7 @@
       var name = builders[i].name;
       if (!REUSABLE[name]) {
         // each hour a different share of the one-off scenes is rested: most of last hour's, some of the others
-        if (hour.rest[name] === undefined) hour.rest[name] = Math.random() < (hour.prevScenes[name] ? 0.8 : 0.3);
+        if (hour.rest[name] === undefined) hour.rest[name] = rand() < (hour.prevScenes[name] ? 0.8 : 0.3);
         if (hour.rest[name]) continue;
       }
       var turns = builders[i](hour);
@@ -4435,14 +4438,14 @@
       if (!turns) turns = [{ anchor: kind === 'general' ? 'a' : 'b', text: 'More on that as we have it.' }];
     } else {
       // roughly every other scene is a written set piece, while they last
-      if (Math.random() < 0.5) turns = trySetPiece(hour, kind);
+      if (rand() < 0.5) turns = trySetPiece(hour, kind);
       if (!turns) turns = tryGenerated(hour, kind);
       hour.count[kind] += 1;
     }
     turns.forEach(function (t, i) {
       hour.said[t.text] = true;
       // no dead air: a breath between lines, a slightly longer one between scenes
-      t.pause = i === turns.length - 1 ? 0.8 + Math.random() * 0.6 : 0.3 + Math.random() * 0.4;
+      t.pause = i === turns.length - 1 ? 0.8 + rand() * 0.6 : 0.3 + rand() * 0.4;
     });
     return turns;
   }
@@ -4455,7 +4458,7 @@
     var turns = arr.map(function (l) { return { anchor: l.charAt(0) === 'M' ? 'a' : 'b', text: l.slice(3) }; });
     turns.forEach(function (t, i) {
       hour.said[t.text] = true;
-      t.pause = i === turns.length - 1 ? 0.8 + Math.random() * 0.6 : 0.3 + Math.random() * 0.4;
+      t.pause = i === turns.length - 1 ? 0.8 + rand() * 0.6 : 0.3 + rand() * 0.4;
     });
     return turns;
   }
@@ -4489,7 +4492,7 @@
       return lines(hour, sp.beats.shift());
     }
     if (sp.last === 'plain') {
-      if (sp.extras.length && Math.random() < Math.min(0.6, sp.extras.length * 22 / left)) {
+      if (sp.extras.length && rand() < Math.min(0.6, sp.extras.length * 22 / left)) {
         var e = sp.extras.shift(), d;
         if (sp.set === 'A') {
           d = ['M: ' + e[0], 'T: ' + e[1]];
@@ -4500,7 +4503,7 @@
         sp.last = 'extra';
         return lines(hour, d);
       }
-      if (sp.asides.length && Math.random() < Math.min(0.35, sp.asides.length * 12 / left)) {
+      if (sp.asides.length && rand() < Math.min(0.35, sp.asides.length * 12 / left)) {
         sp.last = 'aside';
         return lines(hour, sp.asides.shift());
       }

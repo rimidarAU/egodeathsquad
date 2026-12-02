@@ -478,7 +478,7 @@
     ['M: I can still hear it. The way you said it. Marrows.', 'T: It was written down for me.'],
     ['M: Eleven years, Teodor.', 'T: I can count, Margit.'],
     ['M: Was that item about Osric?', 'T: It was not about anyone.'],
-    ['M: You relaxed just then. He used to relax at exactly that point.', 'T: I was breathing.'],
+    ['M: You relaxed just then. He used to relax at exactly that point.', 'T: I breathed out. That is all.'],
     ['M: Write down that I asked again.', 'T: There is nobody here to write it down.'],
     ['M: Is he in the gallery? Is that who keeps cueing you?', 'T: There is nobody in the gallery.'],
     ['M: I will have the truth before the hour. There is always an hour.', 'T: Then there is time for the weather.'],

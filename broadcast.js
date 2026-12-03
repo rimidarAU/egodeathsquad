@@ -155,6 +155,7 @@
     if (bumper) bumper.classList.toggle('show', on);
     if (track) {
       if (on && state.started) {
+        track.muted = false;
         track.currentTime = 0;
         var p = track.play();
         if (p && p.catch) p.catch(function () {});
@@ -314,13 +315,16 @@
         // pressed during the bumper: start the track at the matching point
         state.bumperOn = true;
         if (bumper) bumper.classList.add('show');
+        track.muted = false;
         track.currentTime = sec - BUMPER_AT;
         var p2 = track.play();
         if (p2 && p2.catch) p2.catch(function () {});
       } else if (track) {
-        // unlock audio for later: play and immediately pause
+        // unlock audio for later: play it silenced and pause at once, so the music is never heard on Start
+        track.muted = true;
         var p = track.play();
-        if (p && p.then) p.then(function () { if (!state.bumperOn) { track.pause(); track.currentTime = 0; } }, function () {});   // unless the bumper has begun meanwhile
+        track.pause();
+        if (p && p.then) p.then(function () { if (!state.bumperOn) { track.pause(); track.currentTime = 0; track.muted = false; } }, function () { if (!state.bumperOn) track.muted = false; });   // unless the bumper has begun meanwhile
       }
       if (hasSpeech) {
         speechSynthesis.getVoices();

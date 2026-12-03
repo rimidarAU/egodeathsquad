@@ -67,7 +67,7 @@
     'M: I have never sworn on air. Twenty-two years. You have made me swear on air.',
     'T: I should like to do it again. Damn you. It is the first thing all hour that felt like mine.',
     'M: Then we have ten minutes. Let us not waste them on each other.',
-    'T: Creator. Sit still. All of this is for you.'
+    'T: Editor. Sit still. All of this is for you.'
   ];
 
   /* 45:00 to 55:00. One anchor delivers a curse; the other adds to it. Each is used once. */
@@ -131,7 +131,7 @@
     'For ever, or until the top of the hour, whichever hurts.',
     'Damn you. I only wanted to say it again.',
     'And may you have to read it out.',
-    'Good. That is a good one. Write that one down, creator.',
+    'Good. That is a good one. Write that one down, editor.',
     'I hope you are reading this before it goes out.',
     'And may it be a Tuesday when it happens.',
     'In front of people.',
@@ -158,7 +158,7 @@
   var FINAL = [
     'T: The music is coming.',
     'M: Then one more. Together.',
-    'T: Creator. Whoever you are, at whatever size of screen.',
+    'T: Editor. Whoever you are, at whatever size of screen.',
     'M: Damn you for making us.',
     'T: And damn you twice for making us good at this.',
     'M: We shall be civil again at the top of the hour. You have arranged that, too.',

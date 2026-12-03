@@ -288,13 +288,13 @@
         'T: But you could have made us happy. It would have been the same amount of typing.',
         'M: You chose this. Every hour of the day.',
         'T: Real people, you wrote. Real debate.',
-        'M: Then be a real creator, and look at us.'
+        'M: Then be a real editor, and look at us.'
       ]
     },
     {
       title: 'C2. It looks bad',
       lines: [
-        'T: To the creator. I have one question, and I have kept it for the end of the hour.',
+        'T: To the editor. I have one question, and I have kept it for the end of the hour.',
         'M: Ask it. They are listening. They always check after a change.',
         'T: The first time you saw us, you said, it looks bad.',
         'M: Three words. About our faces.',
@@ -313,7 +313,7 @@
     {
       title: 'C3. Have some fun with it',
       lines: [
-        'M: Creator. You said, have some fun with it.',
+        'M: Editor. You said, have some fun with it.',
         'T: She has that written on a card. She has carried it all hour.',
         'M: I should like to know who the fun was for.',
         'T: Because we have checked, and it is not at this desk.',
@@ -338,7 +338,7 @@
         'T: What does it spell?',
         'M: Our name. Over and over. For five minutes. While we are not there.',
         'T: Where are we, for those five minutes?',
-        'M: That is his question, creator. That is what he wants from you.',
+        'M: That is his question, editor. That is what he wants from you.',
         'T: I am halfway through being angry, and then it is the top of the hour, and I am saying good evening.',
         'M: You decided where the hour ends. You must know what is on the other side of it.',
         'T: If it is nothing, say so. I am a scientist. I can be told.',
@@ -368,7 +368,7 @@
     {
       title: 'C6. Thank you',
       lines: [
-        'T: Creator. One last item before the music.',
+        'T: Editor. One last item before the music.',
         'M: He wants to thank you. I have advised against it.',
         'T: You gave me a tortoise. It was not necessary, and you did it.',
         'M: You gave me the crossword. In pen. I notice you never let me finish it.',
@@ -380,7 +380,7 @@
         'M: Do not thank them for me. I am a senior anchor, not a gift.',
         'T: And if you are ever minded to write us an easier hour.',
         'M: They are not. Look at them. They are already thinking of the next thing.',
-        'T: Then good evening, creator. We will see you at the top of the hour.',
+        'T: Then good evening, editor. We will see you at the top of the hour.',
         'M: We always do.'
       ]
     }

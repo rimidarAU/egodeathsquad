@@ -4331,6 +4331,9 @@
     }
   ];
 
+  /* The anchors' own material about what is real, for the waking hour (no reporters, no listings). */
+  var WAKING_PLAIN = [genReality, genObjects, genMemory, genSenses, genWorld];
+
   /* ---------- the hour ---------- */
 
   /* A fresh hour. Part of the previous hour's quarrel carries over.
@@ -4363,7 +4366,7 @@
     return { picks: picks, left: left };
   }
 
-  function newHour(prev) {
+  function newHour(prev, key) {
     // A grudge is hard to shift: it usually carries into the next hour, for up to a full day.
     var carry = !!prev && (prev.feudAge || 0) < 23 && rand() < 0.88;
     // a fresh set of stories: nothing that was read out last hour
@@ -4377,6 +4380,10 @@
     if (prev) { prev.prevSaid = null; prev.prevScenes = null; }
     // about one hour in fifty is a rupture; it takes the place of any marrow script and of the closing scripts
     var rupture = window.KNNRupture && rand() < 0.02 ? { at: 300 + rnd(1200) } : null;
+    // about one hour in two hundred is a waking hour, decided from the hour's number alone (so no other
+    // hour's script changes); it takes the place of everything else
+    var waking = window.KNNWaking && key !== undefined && lineHash(key, 9001) % 200 === 0 ? {} : null;
+    if (waking) rupture = null;
     return {
       region: pick(REGIONS),
       science: prev ? otherThan(SCIENCES, prev.science) : pick(SCIENCES),
@@ -4393,11 +4400,12 @@
       lead: rand() < 0.5 ? 'a' : 'b',
       heat: prev ? prev.heat * 0.5 : 0,
       rupture: rupture,
+      waking: waking,
       cursing: null,
-      marrow: window.KNNMarrow && !rupture ? marrowPlan() : null,   // this hour's marrow mention, if it has one
+      marrow: window.KNNMarrow && !rupture && !waking ? marrowPlan() : null,   // this hour's marrow mention, if it has one
       special: null,       // the marrow script in progress
       marrowDone: false,
-      finale: rupture ? null : finalePlan(prev),   // the three closing scripts for 50:00 to 55:00
+      finale: rupture || waking ? null : finalePlan(prev),   // the three closing scripts for 50:00 to 55:00
       feudAge: carry ? (prev.feudAge || 0) + 1 : 0,
       said: {},            // every line spoken this hour; nothing is said twice
       cores: {},           // items used inside longer lines (a fortune, a letter, a verdict)
@@ -4586,9 +4594,137 @@
     return buildScene(hour, 'viewer');
   }
 
+  /* ---------- the waking hour ---------- */
+
+  var WAKING_END = 2860;       // the last talk starts by 47:40, so it is over before 50:00
+
+  function settle(hour, turns) {
+    turns.forEach(function (t, i) {
+      hour.said[t.text] = true;
+      t.pause = i === turns.length - 1 ? 0.8 + rand() * 0.6 : 0.3 + rand() * 0.4;
+    });
+    return turns;
+  }
+
+  function startWaking(hour) {
+    var W = window.KNNWaking, w = hour.waking, n = W.beats.length;
+    w.opened = true;
+    w.beats = W.beats.slice();
+    w.due = [];
+    for (var i = 0; i < n; i++) w.due.push(170 + i * (WAKING_END - 170) / (n - 1));
+    w.each = shuffle(W.sorryEach);
+    w.reporters = shuffle(W.sorryReporters);
+    w.newsBefore = shuffle(W.newsBefore); w.newsAfter = shuffle(W.newsAfter);
+    w.weatherBefore = shuffle(W.weatherBefore); w.weatherAfter = shuffle(W.weatherAfter);
+    w.endParts = W.endParts.slice();
+    w.endDue = [3078, 3152];
+    w.wishes = shuffle(W.wishes);
+    w.wishReplies = shuffle(W.wishReplies);
+    w.newsNext = 'a';
+    hour.flags.opened = true;          // no "Good evening. This is KNN twenty-four" in this hour
+    hour.flags.storiesSettled = true;
+    hour.flags.scienceRead = true;
+    hour.count.viewer = 2;
+    return lines(hour, W.open);
+  }
+
+  /* One bulletin or one forecast, with a line before and after. */
+  function wakingNews(hour) {
+    var w = hour.waking, who = w.newsNext, turns;
+    if (who === 'a' && w.newsBefore.length) {
+      var item = sceneGeneral(hour);
+      if (!isFresh(hour, item)) return null;
+      turns = lines(hour, [w.newsBefore.shift()]).concat(settle(hour, item), lines(hour, [w.newsAfter.shift()]));
+    } else if (who === 'b' && w.weatherBefore.length) {
+      var fc = [{ anchor: 'b', text: forecastLine() }];
+      if (!isFresh(hour, fc)) return null;
+      turns = lines(hour, [w.weatherBefore.shift()]).concat(settle(hour, fc), lines(hour, [w.weatherAfter.shift()]));
+    } else return null;
+    w.newsNext = OTHER[who];
+    return turns;
+  }
+
+  /* A written scene about what is real, or one of the gentler ones spoken to the viewer. */
+  var WAKING_SKIP = { sameArgument: 1, untilTheBumper: 1, storyDoubt: 1, tragicDoubt: 1 };
+  var WAKING_VIEWER = { whenYouGoToBed: 1, tellJamsyk: 1, quintWouldLikeYou: 1, annaliseReviewedYou: 1, noPictures: 1, oneTrueThing: 1,
+    yourReflection: 1, howManyOfYou: 1, openAWindow: 1, leaveTheLightOn: 1, theRatings: 1, tellSomebody: 1, youCanTurnRound: 1, sayOurNames: 1 };
+  function wakingPiece(hour) {
+    var pool = shuffle(SCENES.reality.filter(function (f) { return !WAKING_SKIP[f.name]; })
+      .concat(SCENES.viewer.filter(function (f) { return WAKING_VIEWER[f.name]; })));
+    for (var i = 0; i < pool.length; i++) {
+      var turns = pool[i](hour);
+      if (turns && turns.length && isFresh(hour, turns)) { hour.usedScenes[pool[i].name] = true; return turns; }
+    }
+    return null;
+  }
+
+  function wakingScene(hour, sec) {
+    var W = window.KNNWaking, w = hour.waking, turns;
+    if (!w.opened) {
+      if (sec > 90) { w.opened = true; startWaking(hour); }       // joined late: no opening, the rest as timed
+      else return startWaking(hour);
+    }
+    if (sec >= 3000) {                                            // 50:00: the one who made them
+      if (!w.turned) { w.turned = true; return lines(hour, W.turn); }
+      if (!w.finished && sec >= 3256) {
+        w.finished = true;
+        if (sec <= 3272) {
+          turns = lines(hour, W.final);
+          turns[turns.length - 1].pause = 60;       // nothing more is said before the music
+          return turns;
+        }
+      }
+      if (!w.finished && w.endParts.length && sec >= w.endDue[0]) {
+        w.endDue.shift();
+        var part = w.endParts.shift();
+        if (sec <= 3185) return lines(hour, part);
+      }
+      if (w.wishes.length) {
+        var lead = nextLead(hour);
+        var d = [(lead === 'a' ? 'M: ' : 'T: ') + w.wishes.shift()];
+        if (w.wishReplies.length) d.push((lead === 'a' ? 'T: ' : 'M: ') + w.wishReplies.shift());
+        return lines(hour, d);
+      }
+      return buildScene(hour, 'viewer');
+    }
+    if (w.beats.length && sec >= w.due[0]) {
+      w.due.shift();
+      w.last = 'beat';
+      return lines(hour, w.beats.shift());
+    }
+    // between the talks: an apology, some news, or the anchors' own material about what is real
+    var left = Math.max(120, 3000 - sec);
+    if (w.last !== 'each' && w.each.length && rand() < Math.min(0.55, w.each.length * 30 / left)) {
+      w.last = 'each';
+      return lines(hour, w.each.shift());
+    }
+    if (w.last !== 'reporters' && w.reporters.length && rand() < Math.min(0.55, w.reporters.length * 36 / left)) {
+      w.last = 'reporters';
+      return lines(hour, w.reporters.shift());
+    }
+    if (w.last !== 'news' && sec < 2940 && rand() < 0.16) {
+      turns = wakingNews(hour);
+      if (turns) { w.last = 'news'; return turns; }
+    }
+    w.last = 'plain';
+    if (rand() < 0.55) {
+      turns = wakingPiece(hour);
+      if (turns) return settle(hour, turns);
+    }
+    for (var tries = 0; tries < 30; tries++) {
+      turns = pick(WAKING_PLAIN)(hour);
+      if (turns && isFresh(hour, turns)) return settle(hour, turns);
+    }
+    return buildScene(hour, 'reality');
+  }
+
   /* The next turn of the conversation: { anchor, text, pause }. Never null.
      sec is the number of seconds past the hour; without it, no marrow script can begin. */
   function nextTurn(hour, kind, sec) {
+    if (hour.waking) {
+      if (!hour.queue.length) hour.queue = wakingScene(hour, sec === undefined ? 0 : sec);
+      return hour.queue.shift();
+    }
     if (hour.special && hour.special.set === 'R') {
       if (sec >= 2700) { hour.special = null; hour.cursing = startCursing(hour); hour.queue = []; }   // 45:00
     } else if (hour.special && kind === 'viewer') {
@@ -4647,6 +4783,7 @@
      during a marrow script. Decided from the hour's number and the line's place, so it is the same on
      every device; it does not change which lines are written. */
   function cutChance(sec, hour) {
+    if (hour.waking) return 0;           // nobody is talked over in a waking hour
     if (hour.cursing) return 30;
     if (hour.special) return 38;
     if (sec < 1200) return 0;
@@ -4663,7 +4800,7 @@
 
   function writeHour(prev, key) {
     seedRand(key);
-    var hour = newHour(prev);
+    var hour = newHour(prev, key);
     var out = [], sec = 0, last = null;
     while (sec < 3300) {
       var t = nextTurn(hour, phaseAt(sec).kind, Math.floor(sec));

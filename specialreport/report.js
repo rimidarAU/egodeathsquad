@@ -10,7 +10,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var ui = {
-    set: $('set'), lvl: $('bc-lvl'), match: $('bc-match'), toll: $('bc-toll'), next: $('bc-next'),
+    set: $('set'), lvl: $('bc-lvl'), match: $('bc-match'),
     tag: $('bc-tag'), head: $('bc-headline'), sub: $('bc-sub'), tickA: $('bc-ticker-a'), tickTrack: $('bc-ticker'), tickB: $('bc-ticker-b'),
     tickLabel: $('bc-ticker-label'), start: $('start'), osd: $('bc-osd'), meter: document.querySelectorAll('.meter i'),
   };
@@ -164,8 +164,6 @@
     ui.lvl.textContent = 'DEFCON ' + s.lvl;
     ui.lvl.className = 'lvl-badge lv' + s.lvl;
     ui.match.textContent = s.match;
-    ui.toll.textContent = s.toll;
-    ui.next.textContent = s.next;
   }
 
   /* ---------- speech and mouths ---------- */

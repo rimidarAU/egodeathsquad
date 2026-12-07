@@ -6,44 +6,136 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>EgoDeathSquad</title>
+<meta name="description" content="EgoDeathSquad: on air. Channels, specials and simulations.">
 <meta name="theme-color" content="#0A0A0B">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FF2D95'/%3E%3Cpath d='M8 8h16M8 16h12M8 24h16' fill='none' stroke='%230A0A0B' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23C8FF2E'/%3E%3Crect x='4' y='4' width='24' height='7' fill='%23D91E18'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
 <style>
-  :root { --bg: #0A0A0B; --line: #2B2B2F; --text: #EDEDE6; --dim: #9A9A92; --lime: #C8FF2E; --pink: #FF2D95; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); }
-  body { color: var(--text); font-family: 'Space Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; }
-  .mono-label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-  .shell { max-width: 1200px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-  .status, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 12px 24px; color: var(--dim); }
-  .status { border-bottom: 1px solid var(--line); }
-  footer { border-top: 1px solid var(--line); }
-  .status .live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--pink); }
-  main { flex: 1; display: flex; flex-direction: column; background: var(--lime); color: var(--bg); padding: 24px 24px 20px; min-height: 260px; overflow: hidden; }
-  .top { display: flex; justify-content: space-between; gap: 16px; }
-  .barcode { width: 150px; height: 44px; flex: none; background: repeating-linear-gradient(90deg, var(--bg) 0 2px, transparent 2px 5px, var(--bg) 5px 6px, transparent 6px 10px, var(--bg) 10px 14px, transparent 14px 16px, var(--bg) 16px 17px, transparent 17px 21px); }
-  h1 { margin: auto 0 0; padding-top: 24px; font-family: 'Archivo', 'Arial Black', sans-serif; font-stretch: 125%; font-weight: 900; font-size: clamp(44px, min(12.5vw, 26vh), 170px); line-height: 0.84; letter-spacing: -0.045em; text-transform: uppercase; margin-left: -0.04em; }
-  h1 .dot { color: var(--pink); }
-  .bottom { margin-top: 16px; padding-top: 12px; border-top: 3px solid var(--bg); }
-  .hazard { height: 12px; background: repeating-linear-gradient(-45deg, var(--lime) 0 14px, var(--bg) 14px 28px); }
-  @media (max-width: 720px) { .status, footer, main { padding-left: 16px; padding-right: 16px; } }
-  @media (max-height: 480px) { main { min-height: 0; padding-top: 16px; padding-bottom: 14px; } h1 { padding-top: 12px; font-size: clamp(36px, min(12.5vw, 19vh), 170px); } }
+  :root { --bg:#0A0A0B; --set:#101012; --line:#2B2B2F; --text:#EDEDE6; --dim:#9A9A92; --lime:#C8FF2E; --pink:#FF2D95; --cyan:#19E3FF; --news-red:#D91E18; --ticker-blue:#1D56B8; --ticker-dark:#0D2F6E; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); }
+  body { color:var(--text); font-family:'Space Mono',ui-monospace,Menlo,Consolas,monospace; font-size:14px; line-height:1.5; -webkit-text-size-adjust:100%; overflow-x:hidden; }
+  a { color:inherit; }
+  a:focus-visible { outline:3px solid var(--cyan); outline-offset:3px; }
+  .mono-label { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+  .display { font-family:'Archivo','Arial Black',sans-serif; font-stretch:125%; font-weight:900; text-transform:uppercase; letter-spacing:-.03em; line-height:.9; }
+  .shell { max-width:1200px; min-height:100vh; min-height:100dvh; margin:0 auto; display:flex; flex-direction:column; border-left:1px solid var(--line); border-right:1px solid var(--line); }
+  .status, footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 24px; padding:12px 16px; color:var(--dim); }
+  .status { border-bottom:1px solid var(--line); }
+  footer { border-top:1px solid var(--line); margin-top:auto; }
+  .live::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; background:var(--pink); animation:blink 1.2s steps(2,start) infinite; }
+  @keyframes blink { to { visibility:hidden; } }
+
+  /* the set: the same chrome as the KNN 24 broadcast */
+  .wrap { padding:20px 16px 8px; }
+  .set { background:var(--set); border:1px solid var(--line); overflow:hidden; }
+  .topbar { display:flex; align-items:center; gap:12px; padding:8px 12px; background:var(--news-red); color:#fff; }
+  .bug { background:#fff; color:var(--news-red); padding:2px 8px; font-family:'Archivo',sans-serif; font-stretch:112%; font-weight:900; letter-spacing:.02em; }
+  .osd { font-weight:700; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  .topbar .clock { margin-left:auto; font-size:12px; }
+  .hero { position:relative; padding:28px 20px 22px; min-height:230px; display:flex; flex-direction:column; justify-content:flex-end; background:linear-gradient(160deg,#17171b 0%,var(--bg) 70%); }
+  .hero::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.2) 2px 3px); pointer-events:none; }
+  .hero h1 { margin:0; font-size:clamp(40px, 11vw, 120px); }
+  .hero h1 .dot { color:var(--pink); }
+  .hero .sub { margin-top:14px; color:var(--dim); max-width:56ch; }
+  .lowerthird { display:flex; border-top:3px solid var(--lime); background:var(--ticker-dark); }
+  .lowerthird .tag { flex:none; background:var(--lime); color:var(--bg); font-family:'Archivo',sans-serif; font-stretch:112%; font-weight:900; text-transform:uppercase; font-size:12px; padding:8px 12px; }
+  .lowerthird .txt { padding:8px 12px; text-transform:uppercase; font-size:12px; }
+  .ticker { display:flex; background:var(--ticker-blue); border-top:2px solid var(--lime); overflow:hidden; }
+  .ticker .label { flex:none; background:var(--ticker-dark); color:#fff; font-family:'Archivo',sans-serif; font-stretch:112%; font-weight:900; text-transform:uppercase; font-size:11px; padding:6px 10px; display:flex; align-items:center; }
+  .ticker .window { flex:1; overflow:hidden; min-width:0; }
+  .ticker .track { display:flex; width:max-content; animation:scroll 40s linear infinite; padding:6px 0; }
+  .ticker .track span { padding-right:36px; color:#fff; font-size:12px; white-space:nowrap; }
+  .ticker .track span::after { content:"■"; padding-left:36px; color:#ffd23a; }
+  @keyframes scroll { to { transform:translateX(-50%); } }
+
+  /* channels */
+  .channels { margin-top:28px; }
+  .channels h2 { margin:0 0 12px; color:var(--dim); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .chan { display:flex; flex-direction:column; gap:10px; padding:16px; background:#060607; border:1px solid var(--line); text-decoration:none; min-height:190px; transition:border-color .15s, transform .15s; }
+  .chan:hover, .chan:focus-visible { border-color:var(--lime); transform:translateY(-2px); }
+  .chan .no { font-size:11px; color:var(--dim); letter-spacing:.14em; text-transform:uppercase; display:flex; justify-content:space-between; }
+  .chan .no b { color:var(--lime); }
+  .chan h3 { margin:0; font-size:clamp(24px, 4vw, 34px); }
+  .chan p { margin:0; color:var(--dim); font-size:13px; }
+  .chan .go { margin-top:auto; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); }
+  .chan.c-pink .no b, .chan.c-pink .go { color:var(--pink); }
+  .chan.c-cyan .no b, .chan.c-cyan .go { color:var(--cyan); }
+  .chan.c-red .no b { color:var(--news-red); }
+  .bars { height:8px; margin-top:auto; background:repeating-linear-gradient(90deg, var(--lime) 0 14px, transparent 14px 20px); opacity:.5; }
+  .chan.c-pink .bars { background:repeating-linear-gradient(90deg, var(--pink) 0 14px, transparent 14px 20px); }
+  .chan.c-cyan .bars { background:repeating-linear-gradient(90deg, var(--cyan) 0 14px, transparent 14px 20px); }
+
+  .about { margin:32px 0 0; padding-top:18px; border-top:1px solid var(--line); color:var(--dim); font-size:12px; max-width:70ch; }
+  .hazard { height:10px; background:repeating-linear-gradient(-45deg, var(--lime) 0 14px, var(--bg) 14px 28px); }
+  @media (max-width:720px) { .hero { padding:22px 16px 18px; min-height:200px; } .topbar { flex-wrap:wrap; } }
+  @media (prefers-reduced-motion:reduce) { .ticker .track, .live::before { animation:none; } }
 </style>
 </head>
 <body>
 <div class="shell">
-  <div class="status mono-label"><span class="live">Online</span><span>egodeathsquad.au</span></div>
-  <main>
-    <div class="top mono-label">
-      <div>File 001 / Public<br>Subject: ego death squad</div>
-      <div class="barcode" aria-hidden="true"></div>
-    </div>
-    <h1>Ego death<br>squad<span class="dot">.</span></h1>
-    <div class="bottom mono-label">Australia</div>
+  <div class="status mono-label"><span class="live">On air</span><span>egodeathsquad.au</span></div>
+
+  <main class="wrap">
+    <section class="set" aria-label="EgoDeathSquad broadcast">
+      <div class="topbar">
+        <span class="bug">EDS</span>
+        <span class="osd">▶ Live</span>
+        <span class="clock mono-label">Live</span>
+      </div>
+      <div class="hero">
+        <h1 class="display">Ego death<br>squad<span class="dot">.</span></h1>
+        <p class="sub">Simulations, primers and special reports, broadcast from Australia. Pick a channel.</p>
+      </div>
+      <div class="lowerthird"><span class="tag">Now</span><span class="txt">Four channels on air. Each one is a different way of looking at the end of things.</span></div>
+      <div class="ticker">
+        <span class="label">Channels</span>
+        <div class="window"><div class="track">
+          <span>Singularity: a black-hole primer</span><span>Hourly thermonuclear warfare: one simulated match, every hour</span><span>KNN 24 special report: a regular broadcast, interrupted</span><span>KNN 24: the news desk, live from Quillmarsh</span>
+          <span>Singularity: a black-hole primer</span><span>Hourly thermonuclear warfare: one simulated match, every hour</span><span>KNN 24 special report: a regular broadcast, interrupted</span><span>KNN 24: the news desk, live from Quillmarsh</span>
+        </div></div>
+      </div>
+    </section>
+
+    <section class="channels" aria-labelledby="chan-title">
+      <h2 id="chan-title" class="mono-label">Channels</h2>
+      <div class="grid">
+        <a class="chan c-cyan" href="/singularity/">
+          <div class="no"><span>Channel 01</span><b>Primer</b></div>
+          <h3 class="display">Singu&shy;larity</h3>
+          <p>What a black hole looks like from outside the horizon, and from inside it.</p>
+          <div class="bars" aria-hidden="true"></div>
+          <span class="go">Watch &rarr;</span>
+        </a>
+        <a class="chan c-red" href="/defcon/">
+          <div class="no"><span>Channel 02</span><b>Simulation</b></div>
+          <h3 class="display">Defcon</h3>
+          <p>One simulated thermonuclear match per UTC hour. The same for everyone, and nothing here is the real game.</p>
+          <div class="bars" aria-hidden="true"></div>
+          <span class="go">Watch &rarr;</span>
+        </a>
+        <a class="chan c-pink" href="/specialreport/">
+          <div class="no"><span>Channel 03</span><b>Special</b></div>
+          <h3 class="display">Special report</h3>
+          <p>A regular news broadcast, interrupted by increasingly dire news. Satire, read from the live feed.</p>
+          <div class="bars" aria-hidden="true"></div>
+          <span class="go">Watch &rarr;</span>
+        </a>
+        <a class="chan" href="/knn24/">
+          <div class="no"><span>Channel 04</span><b>Broadcast</b></div>
+          <h3 class="display">KNN 24</h3>
+          <p>The Kessarine News Network, live from Quillmarsh Studios. Real people, real debate, every hour.</p>
+          <div class="bars" aria-hidden="true"></div>
+          <span class="go">Watch &rarr;</span>
+        </a>
+      </div>
+      <p class="about">Kessarine is fictional. The anchors on KNN 24 and in the special report are fictional, and any representation of them as real is satire. Nothing here endorses the views of the characters.</p>
+    </section>
   </main>
+
   <div class="hazard" aria-hidden="true"></div>
   <footer class="mono-label"><span>End of file</span><span>egodeathsquad.au///</span></footer>
 </div>

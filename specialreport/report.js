@@ -11,7 +11,7 @@
 
   var ui = {
     set: $('set'), lvl: $('bc-lvl'), match: $('bc-match'), toll: $('bc-toll'), next: $('bc-next'),
-    tag: $('bc-tag'), head: $('bc-headline'), sub: $('bc-sub'), tickA: $('bc-ticker-a'), tickB: $('bc-ticker-b'),
+    tag: $('bc-tag'), head: $('bc-headline'), sub: $('bc-sub'), tickA: $('bc-ticker-a'), tickTrack: $('bc-ticker'), tickB: $('bc-ticker-b'),
     tickLabel: $('bc-ticker-label'), start: $('start'), osd: $('bc-osd'), meter: document.querySelectorAll('.meter i'),
   };
   var sim = { lvl: $('lvl'), clock: $('clock'), toll: $('toll'), match: $('match'), next: $('next'), log: $('log'), over: $('over') };
@@ -20,7 +20,7 @@
   var state = {
     started: false, ac: null, first: true, lastLvl: null, lastMatch: null, lastOver: false,
     seen: {}, seenCount: 0, queue: [], mode: 'regular', holdUntil: 0, nextBreakAt: 0,
-    regIdx: 0, regAt: 0, ticker: [], tickerKey: '', urg: 0, tickUrg: -1, raisedUses: {}, interIdx: 0
+    regIdx: 0, regAt: 0, ticker: [], tickerKey: '', pendingTicker: null, tickerBuilt: false, urg: 0, tickUrg: -1, raisedUses: {}, interIdx: 0
   };
   var mouth = { a: false, b: false };
   var speechGen = 0;
@@ -139,17 +139,26 @@
     state.regAt = Date.now() + 9000 + u * 1500;
   }
 
-  function updateTicker() {
-    var items = state.urg >= 2 && state.ticker.length ? state.ticker.slice(-6) : S.ticker[state.urg];
-    var key = items.join('|');
-    if (key === state.tickerKey) return;
-    state.tickerKey = key;
+  /* new items wait for the scroll to finish a loop, so the ticker is not restarted mid-scroll */
+  function applyTicker() {
+    var items = state.pendingTicker; if (!items) return;
+    state.pendingTicker = null;
     ui.tickLabel.textContent = state.urg >= 2 ? 'Feed' : 'Daily Report';
     [ui.tickA, ui.tickB].forEach(function (g) {
       g.textContent = '';
       items.forEach(function (t) { var s = document.createElement('span'); s.textContent = t; g.appendChild(s); });
     });
+    state.tickerBuilt = true;
   }
+  function updateTicker() {
+    var items = state.urg >= 2 && state.ticker.length ? state.ticker.slice(-6) : S.ticker[state.urg];
+    var key = items.join('|');
+    if (key === state.tickerKey) return;
+    state.tickerKey = key;
+    state.pendingTicker = items;
+    if (!state.tickerBuilt) applyTicker();
+  }
+  if (ui.tickTrack) ui.tickTrack.addEventListener('animationiteration', applyTicker);
 
   function hud(s) {
     ui.lvl.textContent = 'DEFCON ' + s.lvl;

@@ -110,6 +110,22 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 .notes p { color: var(--dim); max-width: 70ch; }
 .note { font-size: 12px; }
 
+/* weather and bios, as on /knn24/ */
+.weather { margin-top: 28px; }
+.weather h2, .bios h2 { margin: 0 0 10px; color: var(--dim); }
+.wx { width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid var(--line); }
+.wx th, .wx td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.wx thead th { color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.wx tbody th { font-weight: 400; }
+.bios { margin-top: 28px; }
+.bio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.bio { border: 1px solid var(--line); background: #060607; padding: 12px 16px; }
+.bio summary { cursor: pointer; display: flex; flex-direction: column; gap: 2px; list-style: none; }
+.bio summary::-webkit-details-marker { display: none; }
+.bio-name { font-family: 'Archivo', sans-serif; font-stretch: 112%; font-weight: 900; text-transform: uppercase; font-size: 15px; }
+.bio-role { font-size: 11px; color: var(--cyan); letter-spacing: .1em; text-transform: uppercase; }
+.bio p { color: var(--dim); font-size: 13px; margin: 10px 0 0; }
+
 /* scrolling ticker and reduced motion */
 @media (prefers-reduced-motion: reduce) { .ticker-track, .live::before, .tag.breaking, .tag.dire, .u3 .vhs-warn, .u4 .vhs-warn, .u4 .set { animation: none; } }
 

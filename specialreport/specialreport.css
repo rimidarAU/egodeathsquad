@@ -139,3 +139,8 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
   .topbar { flex-wrap: wrap; }
   .ticker-group span { font-size: 11px; }
 }
+
+/* KNN 24 anchors: the shared renderer draws into these canvases */
+.anchor-canvas { image-rendering: pixelated; }
+.ico { width: 18px; height: 18px; color: var(--cyan); display: block; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }

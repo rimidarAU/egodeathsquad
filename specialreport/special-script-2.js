@@ -8,18 +8,18 @@
 
   /* more regular programme, per urgency tier, appended to the existing tiers */
   var MORE = [
-    [['a', 'The Quillmarsh lighthouse has been repainted. It is now a fifth stripe, a sixth, and a seventh, which the council says is the same stripe.'],
-     ['b', 'The seventh stripe is a rumour. I have seen the lighthouse. It is the same colour as the fog.'],
-     ['a', 'Lower Quillmarsh harbour has asked, politely, for the goose to be returned to the ferry.']],
-    [['b', 'A reminder that the Lantern Square kite field is open. The kites are not. The wind has been asked to explain itself.'],
-     ['a', 'Please keep your children indoors, and your kites, and your opinions about the wind.'],
-     ['b', 'The barometer has been steady for three days. I am starting to find it suspicious.']],
-    [['a', 'The Dunlow Cross bell tower is ringing on time. Sixty seconds on the hour, every hour. It has not been asked to stop, and it has not stopped.'],
-     ['b', 'I would like to add that the bell is the only thing in the country that is working to schedule.']],
-    [['b', 'The regular programme has been extended. The regular programme has no end. It is a very long weather report.'],
-     ['a', 'Please keep the telephone line open. We are not going to answer it, but we want you to know that we would.']],
-    [['a', 'Still here. Still the weather. Still seated.'],
-     ['b', 'If you are watching this on a phone, please hold it still. We can see you moving.']]
+    [['a', 'The harbour remains closed. We will tell you when it reopens, and not before.'],
+     ['b', 'We have been asked whether the lighthouse is working. It is. We have checked it.'],
+     ['a', 'Please keep your children indoors, and keep to the feed.']],
+    [['b', 'The Lantern Square field is closed for the evening. We have no further information, and we will not guess.'],
+     ['a', 'Please stay where you are. We will report anything that changes.'],
+     ['b', 'The barometer has been steady for three days. We are grateful for that, and we will say so when there is something to say.']],
+    [['a', 'The Dunlow Cross bell is silent. We will report when it rings again.'],
+     ['b', 'I would like to say that the country has been patient tonight, and that patience is noticed.']],
+    [['b', 'The regular programme is extended until the feed says otherwise. We will keep the same tone throughout.'],
+     ['a', 'Please keep the telephone line clear. We will answer it when there is something to answer.']],
+    [['a', 'We are still on the air. We are still seated. We are still here.'],
+     ['b', 'If you are watching on a phone, please keep the screen steady. We want you to see us clearly.']]
   ];
   for (var u = 0; u < MORE.length; u++) S.regular[u] = S.regular[u].concat(MORE[u]);
 
@@ -37,9 +37,9 @@
 
   /* between breaks: the anchors pick the programme back up, badly */
   S.interstitial = [
-    [['a', 'We now return you to the regular programme. We have not been told to return you. We are returning you anyway.']],
-    [['b', 'Back to the weather. The weather has not changed. I checked, because I was asked to, and I was not asked to check the weather.']],
-    [['a', 'That was the feed. This is us. We have been reading the feed, and we would like it on record that we are reading it as fast as we can.']]
+    [['a', 'We now return to the regular programme. We will keep to the feed, and we will report it as it comes.']],
+    [['b', 'Back to the weather. The weather has not changed, and we will report it accurately.']],
+    [['a', 'That was the feed. We have read it as it stands, and we will continue to do so.']]
   ];
 
   /* the anchors' lines when a match ends, in case the first set has been used already */

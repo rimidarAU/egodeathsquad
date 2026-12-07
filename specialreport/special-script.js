@@ -5,39 +5,36 @@
   'use strict';
 
   var TICKER = [
-    ['Ferry to Lower Quillmarsh delayed 40 minutes after a goose boards without a ticket',
-     'Dunlow Cross bell tower rings on time for the first time since spring',
-     'Kessarine Rail adds a request stop at the Lantern Square kite field',
-     'Local bakery Crumb & Co. wins the Golden Loaf for a seventh year',
-     'Tessing Heights council approves a bench shaped like a whale',
-     'Pellford kite festival postponed as the wind takes a holiday'],
-    ['Orrin Bay lighthouse keeps its fifth stripe through the spring fog',
-     'Quillmarsh harbour asks the goose to please leave the ferry',
-     'Kessarine Met says the barometer is steady, and checks it again'],
-    ['The regular programme continues, as it has always continued',
-     'Crumb & Co. asks residents to stay indoors and bake'],
-    ['Please remain seated', 'Please do not go to the window'],
-    ['Please remain seated', 'The weather is still the weather']
+    ['Quillmarsh harbour is closed to all traffic until further notice',
+     'Kessarine Met has issued its forecast without comment',
+     'Tolling bells in Dunlow Cross have been silenced for the evening',
+     'Residents are asked to remain indoors and to keep radios on'],
+    ['The regular programme continues at a reduced pace',
+     'Kessarine Met reports that the barometer is steady',
+     'Please keep the telephone lines clear'],
+    ['The regular programme continues, under review',
+     'Residents are asked to stay indoors'],
+    ['Please remain seated', 'Please keep to the feed'],
+    ['Please remain seated', 'We are still here']
   ];
 
   /* the regular programme, by urgency 0 (calm) to 4 (DEFCON 1). [who, line] */
   var REGULAR = [
-    [['a', 'Good evening. This is the Kessarine News Network, and this is a special report. Please ignore the word special. It is a formality.'],
-     ['b', 'The weather first. Quillmarsh fourteen, Pellford eighteen. Orrin Bay is in fog, as it always is, and the fog is unbothered.'],
-     ['a', 'The ferry to Lower Quillmarsh is delayed forty minutes. A goose boarded without a ticket. Nobody has found the goose.'],
-     ['b', 'Tessing Heights has approved a bench shaped like a whale. The whale was not consulted.']],
-    [['a', 'We are staying with the regular programme. The regular programme is calm. We are calm, and we have a bell.'],
-     ['b', 'The barometer is steady. I checked it twice. Please do not ask me why twice.'],
-     ['a', 'The Pellford kite festival is postponed, as the wind has taken a holiday. We have been advised to stay indoors, and we have.']],
-    [['a', 'We are, as ever, on the regular programme. Teodor, the telephone is ringing.'],
-     ['b', 'It is not the telephone. It is the other telephone. Give me a moment.'],
-     ['a', 'Crumb & Co. have won the Golden Loaf for a seventh year. The seventh year is a relief to everyone, except possibly the loaf.']],
-    [['b', 'Still the weather, Margit. Still the weather. I promise you.'],
-     ['a', 'I would like to read you a weather update, and I would like you to listen to it without looking up.'],
-     ['b', 'Fog is over Orrin Bay. Fog is good. Fog hides things, and we will talk about what it hides, later.']],
-    [['a', 'We are still on the weather. We have been on the weather for some time.'],
-     ['b', 'The weather is the weather. There is no other weather.'],
-     ['a', 'Please remain seated. Please do not go to the window.']]
+    [['a', 'Good evening. This is the Kessarine News Network, and this is a special report. We will keep the tone of the programme level, and we will report only what the feed gives us.'],
+     ['b', 'The forecast for the coast is unchanged. Quillmarsh is cloudy, and the harbour is closed until further notice.'],
+     ['a', 'The Dunlow Cross bells have been silenced for the evening. We will not speculate on why.']],
+    [['a', 'We are staying with the regular programme. It is quiet, and we intend to keep it so.'],
+     ['b', 'The barometer is steady. I have checked it twice, and I will check it again before the next report.'],
+     ['a', 'Please keep the lines clear and stay indoors. We will tell you as soon as there is anything more to say.']],
+    [['a', 'We are on the regular programme, and I am going to keep my voice steady.'],
+     ['b', 'Margit, the telephone is ringing. I am going to let it ring, and then I am going to answer it properly.'],
+     ['a', 'Please do so. The country needs an exact answer, and we will give one.']],
+    [['b', 'We are still on the weather, and I want you to know that we are taking it seriously.'],
+     ['a', 'Yes. Teodor, thank you. I want the viewers to hear that we are not going to look away from the feed.'],
+     ['b', 'Fog is over Orrin Bay. We will report it accurately, and we will report nothing we cannot check.']],
+    [['a', 'We are still here. We will keep reading the feed, and we will keep the desk.'],
+     ['b', 'Stay where you are, and stay close to the screen. We will tell you what we know.'],
+     ['a', 'Thank you for watching with us. We are glad you are still with us.']]
   ];
 
   var REGULAR_TAG = ['Regular programme', 'Regular programme', 'Still the regular programme', 'Stay with us', 'Please remain seated'];

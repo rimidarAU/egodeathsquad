@@ -21,7 +21,7 @@
   var state = {
     started: false, ac: null, first: true, lastLvl: null, lastMatch: null, lastOver: false,
     seen: {}, seenCount: 0, queue: [], mode: 'regular', holdUntil: 0, nextBreakAt: 0,
-    regIdx: 0, regAt: 0, ticker: [], tickerKey: '', urg: 0, tickUrg: -1
+    regIdx: 0, regAt: 0, ticker: [], tickerKey: '', urg: 0, tickUrg: -1, raisedUses: {}, interIdx: 0
   };
   var mouth = { a: false, b: false };
   var speechGen = 0;
@@ -95,13 +95,13 @@
     var u = urgency(e.lvl || 5);
     if (e.kind === 'match') return { tag: 'New match', head: S.raised[5].head, lines: S.raised[5].lines, sub: 'DEFCON 5 · placement' };
     if (e.kind === 'level') {
-      if (e.lvl < (e.from || 5)) { var r = S.raised[e.lvl]; return { tag: 'DEFCON ' + e.lvl + ' · raised', head: r ? r.head : 'DEFCON ' + e.lvl, lines: r ? r.lines : [], sub: 'Raised from DEFCON ' + e.from }; }
+      if (e.lvl < (e.from || 5)) { var r = S.raised[e.lvl], uses = state.raisedUses[e.lvl] = (state.raisedUses[e.lvl] || 0) + 1; var alt = r && r.alt && uses % 2 === 0; return { tag: 'DEFCON ' + e.lvl + ' · raised', head: r ? r.head : 'DEFCON ' + e.lvl, lines: alt ? r.alt : (r ? r.lines : []), sub: 'Raised from DEFCON ' + e.from }; }
       var d = S.standDown(e.lvl); return { tag: 'DEFCON ' + e.lvl + ' · stand-down', head: d.head, lines: d.lines, sub: 'Stood down from DEFCON ' + e.from };
     }
     if (e.kind === 'f') return { tag: 'Breaking · first strike', head: e.text, lines: S.first.concat([['a', e.text]]), sub: 'DEFCON ' + e.lvl };
     if (e.kind === 'e') return { tag: 'Escalation', head: e.text, lines: S.escalate.concat([['a', e.text]]), sub: 'DEFCON ' + e.lvl };
     if (e.kind === 'q') return { tag: 'Statement', head: e.text.replace(/“|”/g, ''), lines: S.statement.concat([['a', e.text]]), sub: 'As read from the feed' };
-    if (e.kind === 'over') return { tag: 'Game over', head: e.over.side, lines: S.overLines({ side: e.over.side, mvp: e.over.mvp, next: e.next }), sub: e.over.totals + ' · ' + e.over.toll + ' · ' + e.over.mvp };
+    if (e.kind === 'over') return { tag: 'Game over', head: e.over.side, lines: S.overLines({ side: e.over.side, mvp: e.over.mvp, next: e.next }).concat(S.overAlt ? S.overAlt[0] : []), sub: e.over.totals + ' · ' + e.over.toll + ' · ' + e.over.mvp };
     return { tag: 'Breaking', head: '', lines: [], sub: '' };
   }
 
@@ -123,6 +123,15 @@
   function nextRegular() {
     var u = state.urg, set = S.regular[u], pair = set[state.regIdx % set.length];
     state.regIdx++;
+    if (S.interstitial && state.regIdx % 5 === 0) {   /* every fifth segment, a link back to the programme */
+      var inter = S.interstitial[state.interIdx++ % S.interstitial.length];
+      ui.tag.textContent = 'Back to the programme';
+      ui.tag.className = 'tag' + (u >= 3 ? ' dire' : '');
+      ui.head.textContent = inter[0][1];
+      say(inter);
+      state.regAt = Date.now() + 9000 + u * 1500;
+      return;
+    }
     ui.tag.textContent = S.regularTag[u];
     ui.tag.className = 'tag' + (u >= 3 ? ' dire' : '');
     ui.head.textContent = pair[1];

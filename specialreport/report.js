@@ -10,10 +10,9 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var ui = {
-    set: $('set'), lvl: $('bc-lvl'), match: $('bc-match'), clock: $('bc-clock'), toll: $('bc-toll'), next: $('bc-next'),
+    set: $('set'), lvl: $('bc-lvl'), match: $('bc-match'), toll: $('bc-toll'), next: $('bc-next'),
     tag: $('bc-tag'), head: $('bc-headline'), sub: $('bc-sub'), tickA: $('bc-ticker-a'), tickB: $('bc-ticker-b'),
     tickLabel: $('bc-ticker-label'), start: $('start'), osd: $('bc-osd'), meter: document.querySelectorAll('.meter i'),
-    canvasA: $('canvas-a'), canvasB: $('canvas-b')
   };
   var sim = { lvl: $('lvl'), clock: $('clock'), toll: $('toll'), match: $('match'), next: $('next'), log: $('log'), over: $('over') };
   var hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -215,25 +214,6 @@
     if (u >= 3) for (var k = 0; k < 8; k++) tone(k % 2 ? 880 : 660, t + 0.6 + k * 0.5, 0.42, 'sawtooth', 0.035);
   }
 
-  /* ---------- the anchors, drawn flat ---------- */
-  function drawAnchor(c, who, talking, t) {
-    var g = c.getContext('2d'), W = c.width, H = c.height;
-    g.fillStyle = '#101013'; g.fillRect(0, 0, W, H);
-    g.fillStyle = who === 'a' ? '#1a1b22' : '#16171c'; g.fillRect(0, 0, W, H * 0.6);
-    g.fillStyle = who === 'a' ? '#C8FF2E' : '#19E3FF';
-    g.beginPath(); g.ellipse(W / 2, H * 1.02, W * 0.5, H * 0.32, 0, Math.PI, 0); g.fill();
-    g.fillStyle = '#c9906a'; g.fillRect(W * 0.44, H * 0.5, W * 0.12, H * 0.14);
-    g.fillStyle = who === 'a' ? '#5a3424' : '#2a2a2e';
-    g.beginPath(); g.ellipse(W / 2, H * 0.36, W * 0.27, H * 0.3, 0, Math.PI, 0); g.fill();
-    g.fillStyle = '#d9a07a';
-    g.beginPath(); g.ellipse(W / 2, H * 0.4, W * 0.21, H * 0.24, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#0A0A0B';
-    g.fillRect(W * 0.36, H * 0.36, W * 0.1, H * 0.02); g.fillRect(W * 0.54, H * 0.36, W * 0.1, H * 0.02);
-    var open = talking ? 0.25 + 0.5 * Math.abs(Math.sin(t * 0.018) + 0.5 * Math.sin(t * 0.041)) / 1.5 : 0.04;
-    g.fillStyle = '#4a0f1c';
-    g.beginPath(); g.ellipse(W / 2, H * 0.5, W * 0.09, H * (0.012 + open * 0.035), 0, 0, Math.PI * 2); g.fill();
-  }
-
   /* ---------- the loop ---------- */
   function tick() {
     var now = Date.now();
@@ -243,7 +223,7 @@
       state.urg = urgency(s.lvl);
       enqueue(observe(s));
     }
-    ui.clock.textContent = new Date().toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    window.KNNSpeaking = { a: mouth.a, b: mouth.b };   /* the anchors' mouths, read by ../knn24/studio.js */
 
     if (state.mode === 'break' && now >= state.holdUntil) { state.mode = 'regular'; state.nextBreakAt = now + gapFor(state.urg); state.regAt = 0; }
     if (state.mode === 'regular' && state.queue.length && now >= state.nextBreakAt) {
@@ -254,12 +234,6 @@
     updateTicker();
   }
 
-  function frame() {
-    var t = Date.now() / 16.7;
-    drawAnchor(ui.canvasA, 'a', mouth.a, t);
-    drawAnchor(ui.canvasB, 'b', mouth.b, t + 40);
-    requestAnimationFrame(frame);
-  }
 
   function begin() {
     if (state.started) return;
@@ -276,5 +250,4 @@
   ui.set.className = 'set u0';
   tick();
   setInterval(tick, 400);
-  requestAnimationFrame(frame);
 })();

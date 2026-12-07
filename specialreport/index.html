@@ -12,9 +12,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="specialreport.css?v=20261207a">
+<link rel="stylesheet" href="specialreport.css?v=20261207c">
 </head>
 <body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-sun" viewBox="0 0 8 8"><g fill="currentColor"><rect x="3" y="0" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="0" y="3" width="1" height="2"/><rect x="7" y="3" width="1" height="2"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="2" width="4" height="4"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 8 8"><g fill="currentColor"><rect x="0" y="4" width="8" height="2"/><rect x="2" y="2" width="4" height="2"/><rect x="1" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/></g></symbol>
+  <symbol id="i-rain" viewBox="0 0 8 8"><g fill="currentColor"><rect x="1" y="0" width="6" height="2"/><rect x="0" y="2" width="8" height="2"/><rect x="2" y="5" width="1" height="2"/><rect x="5" y="5" width="1" height="2"/><rect x="4" y="6" width="1" height="2"/></g></symbol>
+  <symbol id="i-fog" viewBox="0 0 8 8"><g fill="currentColor"><rect x="0" y="1" width="8" height="1"/><rect x="1" y="3" width="6" height="1"/><rect x="0" y="5" width="8" height="1"/><rect x="2" y="7" width="4" height="1"/></g></symbol>
+  <symbol id="i-frost" viewBox="0 0 8 8"><g fill="currentColor"><rect x="3" y="0" width="2" height="8"/><rect x="0" y="3" width="8" height="2"/><rect x="1" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/></g></symbol>
+</svg>
 <div class="shell">
   <div class="status mono-label"><span class="live">On air</span><span>Kessarine Republic · Real people · Real debate</span></div>
 
@@ -29,7 +36,7 @@
         <div class="topbar">
           <span class="bug-logo">KNN 24</span>
           <span class="osd" id="bc-osd">▶ PLAY</span>
-          <span class="clock" id="bc-clock">--:--:--</span>
+          <span class="clock">Live</span>
         </div>
 
         <div class="panels">
@@ -76,10 +83,10 @@
       <table class="wx">
         <thead><tr><th scope="col">Town</th><th scope="col">Today</th><th scope="col">Hi / Lo</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Quillmarsh</th><td>Cloud</td><td>14° / 9°</td></tr>
-          <tr><th scope="row">Pellford</th><td>Sun</td><td>18° / 10°</td></tr>
-          <tr><th scope="row">Orrin Bay</th><td>Fog</td><td>12° / 7°</td></tr>
-          <tr><th scope="row">Tessing Hts</th><td>Frost</td><td>6° / −2°</td></tr>
+          <tr><th scope="row">Quillmarsh</th><td><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg></td><td>14° / 9°</td></tr>
+          <tr><th scope="row">Pellford</th><td><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg></td><td>18° / 10°</td></tr>
+          <tr><th scope="row">Orrin Bay</th><td><svg class="ico" aria-hidden="true"><use href="#i-fog"/></svg></td><td>12° / 7°</td></tr>
+          <tr><th scope="row">Tessing Hts</th><td><svg class="ico" aria-hidden="true"><use href="#i-frost"/></svg></td><td>6° / −2°</td></tr>
         </tbody>
       </table>
     </aside>
@@ -113,8 +120,9 @@
 <audio id="bc-track" preload="none"></audio>
 <script src="shim.js?v=20261207a"></script>
 <script src="/defcon/sim.js"></script>
-<script src="special-script.js?v=20261207b"></script>
-<script src="special-script-2.js?v=20261207b"></script>
-<script src="report.js?v=20261207a"></script>
+<script src="special-script.js?v=20261207c"></script>
+<script src="special-script-2.js?v=20261207c"></script>
+<script src="../knn24/studio.js?v=20261203n"></script>
+<script src="report.js?v=20261207c"></script>
 </body>
 </html>

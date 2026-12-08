@@ -12,7 +12,7 @@
   var ui = {
     set: $('set'), lvl: $('bc-lvl'), match: $('bc-match'),
     tag: $('bc-tag'), head: $('bc-headline'), sub: $('bc-sub'), tickA: $('bc-ticker-a'), tickTrack: $('bc-ticker'), tickB: $('bc-ticker-b'),
-    tickLabel: $('bc-ticker-label'), start: $('start'), bumper: $('bumper'), vhsTurb: $('vhs-turb'), vhsDisp: $('vhs-disp'), osd: $('bc-osd'), meter: document.querySelectorAll('.meter i'),
+    tickLabel: $('bc-ticker-label'), start: $('start'), bumper: $('bumper'), test: $('testcard'), vhsTurb: $('vhs-turb'), vhsDisp: $('vhs-disp'), osd: $('bc-osd'), meter: document.querySelectorAll('.meter i'),
   };
   var sim = { lvl: $('lvl'), clock: $('clock'), toll: $('toll'), match: $('match'), next: $('next'), log: $('log'), over: $('over') };
   var hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -23,6 +23,7 @@
     regIdx: 0, regAt: 0, ticker: [], tickerKey: '', pendingTicker: null, tickerBuilt: false, urg: 0, tickUrg: -1, raisedUses: {}, interIdx: 0, bumperOn: false
   };
   var mouth = { a: false, b: false };
+  var hourNo = null, testOn = false, testTone = null;
   var speechGen = 0;
   var voices = { a: null, b: null };
 
@@ -170,9 +171,11 @@
   /* VHS wear, as on /knn24/: light until 30:00, climbing to 1.8 by 55:00. In the bumper it keeps climbing,
      so the last five minutes get heavier, not cleaner. */
   function vhsLevel(sec) {
-    if (sec >= 3300) return 1.8 + 1.2 * Math.pow((sec - 3300) / 300, 1.1);
     if (sec < 1800) return (sec / 1800) * 0.36;
-    return 0.36 + Math.pow((sec - 1800) / 1500, 0.85) * 1.44;
+    if (sec < 2700) return 0.36 + ((sec - 1800) / 900) * 0.44;     /* 0.8 by 45:00 */
+    if (sec < 3300) return 0.8 + ((sec - 2700) / 600) * 0.2;       /* somewhat distorted, 1.0 by 55:00 */
+    var t = Math.min(1, (sec - 3300) / 270);                       /* 55:00 to 59:30: rapidly heavier */
+    return 1.0 + 3.0 * Math.pow(t, 2.2);
   }
   var warp = { level: 0 };
   function wideScreen() { return !window.matchMedia || window.matchMedia('(min-width: 881px)').matches; }
@@ -184,7 +187,7 @@
     ui.set.classList.toggle('wrecked', v >= 1.4);
     var warpOn = v >= 0.2 && wideScreen();          /* sideways warp: desktop only, as on /knn24/ */
     ui.set.classList.toggle('warp', warpOn);
-    warp.level = warpOn ? Math.min(sec >= 3300 ? 2.4 : 1.4, (v - 0.2) / 0.8) : 0;
+    warp.level = warpOn ? Math.min(sec >= 3300 ? 4 : 1.4, (v - 0.2) / 0.8) : 0;
   }
   /* the warp filter is re-seeded several times a second so the tearing moves */
   function stirWarp() {
@@ -196,11 +199,41 @@
     ui.vhsTurb.setAttribute('baseFrequency', '0.0015 ' + (0.2 + Math.random() * 0.5 + warp.level * 0.4).toFixed(3));
   }
 
+  /* 59:30 to the top of the hour: a test card and a high-pitched tone, which stops on the hour */
+  function startTone(now) {
+    if (testTone || !state.ac) return;
+    try {
+      var ac = state.ac, o = ac.createOscillator(), g = ac.createGain();
+      var end = ac.currentTime + (3600000 - (now % 3600000)) / 1000;
+      o.type = 'sine'; o.frequency.value = 2000;
+      g.gain.setValueAtTime(0.06, ac.currentTime);
+      g.gain.setValueAtTime(0.06, Math.max(ac.currentTime, end - 0.03));
+      g.gain.linearRampToValueAtTime(0, end);
+      o.connect(g); g.connect(ac.destination);
+      o.start(ac.currentTime); o.stop(end + 0.02);
+      testTone = o;
+    } catch (e) { testTone = null; }
+  }
+  function stopTone() { if (testTone) { try { testTone.stop(); } catch (e) { /* already ended */ } testTone = null; } }
+  function setTest(on, now) {
+    if (on === testOn) return;
+    testOn = on;
+    if (ui.test) ui.test.classList.toggle('show', on);
+    ui.set.classList.toggle('test-on', on);   /* a clean test card: no colour shift from the picture's filter */
+    if (on) startTone(now); else stopTone();
+  }
+  /* a new hour: nothing from the hour before is kept, so nothing from it is read out */
+  function resetHour() {
+    state.queue = []; state.ticker = []; state.tickerKey = ''; state.seen = {}; state.seenCount = 0;
+    state.mode = 'regular'; state.holdUntil = 0; state.nextBreakAt = 0; state.regAt = 0;
+  }
+
   /* the last five minutes: the bumper, as on /knn24/. Anchor speech stops and the regular programme waits. */
   function setBumper(on) {
     if (on === state.bumperOn) return;
     state.bumperOn = on;
     if (ui.bumper) ui.bumper.classList.toggle('show', on);
+    ui.set.classList.toggle('bumper-on', on);   /* lifts the picture's own filters, so Start stays clickable above the bumper */
     if (on) {
       speechGen++;
       mouth.a = mouth.b = false;
@@ -270,14 +303,18 @@
   function tick() {
     var now = Date.now();
     var sec = Math.floor((now % 3600000) / 1000);      /* seconds into the UTC hour, the same for every viewer */
+    var hour = Math.floor(now / 3600000);
+    if (hour !== hourNo) { hourNo = hour; resetHour(); }
     var s = readSim();
     if (s) {
       hud(s);
       state.urg = urgency(s.lvl);
-      enqueue(observe(s));
+      var events = observe(s);
+      if (sec < 3300) enqueue(events);      /* nothing is queued from the bumper on: the result box and the rest wait for the next hour */
     }
     applyVhs(sec);
     setBumper(sec >= 3300);
+    setTest(sec >= 3570, now);
     window.KNNSpeaking = { a: mouth.a, b: mouth.b };   /* the anchors' mouths, read by ../knn24/studio.js */
     if (state.bumperOn) { setUrgency(state.urg); updateTicker(); return; }
 

@@ -13,7 +13,7 @@ a { color: var(--cyan); }
 .mono-label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .mono { font-size: 11px; }
 
-.shell { max-width: 1200px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.shell { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
 .status, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 12px 16px; color: var(--dim); }
 .status { border-bottom: 1px solid var(--line); }
 footer { border-top: 1px solid var(--line); margin-top: auto; }
@@ -166,13 +166,12 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 .vhs-head { position: absolute; left: -4%; right: -4%; bottom: 0; height: min(34px, calc(var(--vhs, 0) * 34px)); z-index: 24; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0 7px, rgba(0, 0, 0, 0.9) 7px 19px, rgba(255, 255, 255, 0.5) 19px 23px, rgba(0, 0, 0, 0.9) 23px 41px), #000; transform: skewX(-24deg); animation: head-shift 0.18s steps(3, end) infinite; }
 @keyframes head-shift { 0% { background-position: 0 0; } 100% { background-position: 123px 0; } }
 /* heavy wear: the picture jitters, then tears sideways, rolls and flares */
-.set.unstable .panels { animation: jitter 0.3s steps(2, end) infinite; }
+.set.unstable .panel-feed { animation: jitter 0.3s steps(2, end) infinite; }
 @keyframes jitter { 0% { transform: translateX(0); } 50% { transform: translateX(-3px); } 100% { transform: translateX(2px); } }
-.set.warp .panels, .set.warp .lower { filter: url(#vhs-warp); }
-.set.rolling .panel { animation: vroll 3.4s steps(1, end) infinite; }
+.set.warp .panel-feed, .set.warp .panel canvas, .set.warp .bumper { filter: url(#vhs-warp); }   /* the chyrons are never warped, so their names stay readable */
+.set.rolling .panel canvas { animation: vroll 3.4s steps(1, end) infinite; }
 @keyframes vroll { 0%, 100% { transform: translateY(0); } 41% { transform: translateY(-14%); } 44% { transform: translateY(9%); } 47% { transform: translateY(0); } 83% { transform: translateY(22%) skewX(-3deg); } 86% { transform: translateY(0); } }
-.set.wrecked .lower { animation: jitter 0.24s steps(2, end) infinite; }
-.set.wrecked .panels { animation: tear 1.3s steps(1, end) infinite; }
+.set.wrecked .panel-feed { animation: tear 1.3s steps(1, end) infinite; }
 .set.wrecked .vhs-static { animation-duration: 1.6s; }
 @keyframes tear { 0% { transform: none; } 9% { transform: translateX(-22px) skewX(-5deg); } 13% { transform: translateX(14px); } 17% { transform: none; } 44% { transform: translate(30px, -8px) skewX(7deg); } 49% { transform: translateX(-9px); } 53% { transform: none; } 71% { transform: translateX(-36px) skewX(-9deg) scaleY(1.04); } 76% { transform: translateX(18px) skewX(3deg); } 80% { transform: none; } 100% { transform: none; } }
 .set.wrecked { animation: flare 3.1s steps(1, end) infinite; }
@@ -181,9 +180,15 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 /* ---------- bumper: the last five minutes of the hour, as on /knn24/ ---------- */
 .bumper { display: none; position: absolute; inset: 0; z-index: 15; background: #162350 url("../knn24/bumper.png") center / contain no-repeat; }
 .bumper.show { display: block; }
+.set.bumper-on .panels, .set.bumper-on .panel, .set.bumper-on .lower { filter: none; animation: none; }
+.testcard { display: none; position: absolute; inset: 0; z-index: 26; pointer-events: none; background: #000; }
+.testcard.show { display: block; }
+.set.test-on { filter: none; animation: none; }
+.testcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #c0c0c0 0 14.29%, #c0c000 14.29% 28.57%, #00c0c0 28.57% 42.86%, #00c000 42.86% 57.14%, #c000c0 57.14% 71.43%, #c00000 71.43% 85.71%, #0000c0 85.71%); }
+.testcard::after { content: ""; position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 50%; background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 100% no-repeat; }
 @media (max-width: 880px) {
   .bumper { background: url("../knn24/bumper.png") center / contain no-repeat, linear-gradient(to bottom, rgb(10, 19, 49) 0 50%, #fff 50% 100%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vhs-static, .vhs-drop, .vhs-head, .vhs-track, .set::after, .set.rolling .panel, .set.unstable .panels, .set.wrecked, .set.wrecked .panels, .set.wrecked .lower { animation: none; }
+  .vhs-static, .vhs-drop, .vhs-head, .vhs-track, .set::after, .set.rolling .panel canvas, .set.unstable .panel-feed, .set.wrecked, .set.wrecked .panel-feed { animation: none; }
 }

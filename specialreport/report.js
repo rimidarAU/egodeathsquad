@@ -12,7 +12,7 @@
   var ui = {
     set: $('set'), lvl: $('bc-lvl'), match: $('bc-match'),
     tag: $('bc-tag'), head: $('bc-headline'), sub: $('bc-sub'), tickA: $('bc-ticker-a'), tickTrack: $('bc-ticker'), tickB: $('bc-ticker-b'),
-    tickLabel: $('bc-ticker-label'), start: $('start'), osd: $('bc-osd'), meter: document.querySelectorAll('.meter i'),
+    tickLabel: $('bc-ticker-label'), start: $('start'), bumper: $('bumper'), vhsTurb: $('vhs-turb'), vhsDisp: $('vhs-disp'), osd: $('bc-osd'), meter: document.querySelectorAll('.meter i'),
   };
   var sim = { lvl: $('lvl'), clock: $('clock'), toll: $('toll'), match: $('match'), next: $('next'), log: $('log'), over: $('over') };
   var hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -20,7 +20,7 @@
   var state = {
     started: false, ac: null, first: true, lastLvl: null, lastMatch: null, lastOver: false,
     seen: {}, seenCount: 0, queue: [], mode: 'regular', holdUntil: 0, nextBreakAt: 0,
-    regIdx: 0, regAt: 0, ticker: [], tickerKey: '', pendingTicker: null, tickerBuilt: false, urg: 0, tickUrg: -1, raisedUses: {}, interIdx: 0
+    regIdx: 0, regAt: 0, ticker: [], tickerKey: '', pendingTicker: null, tickerBuilt: false, urg: 0, tickUrg: -1, raisedUses: {}, interIdx: 0, bumperOn: false
   };
   var mouth = { a: false, b: false };
   var speechGen = 0;
@@ -86,7 +86,8 @@
   function setUrgency(u) {
     if (state.tickUrg === u) return;
     state.tickUrg = u;
-    ui.set.className = 'set u' + u;
+    ui.set.classList.remove('u0', 'u1', 'u2', 'u3', 'u4');
+    ui.set.classList.add('u' + u);
     for (var i = 0; i < ui.meter.length; i++) ui.meter[i].className = i <= u ? 'on' : '';
   }
 
@@ -166,6 +167,50 @@
     ui.match.textContent = s.match;
   }
 
+  /* VHS wear, as on /knn24/: light until 30:00, climbing to 1.8 by 55:00. In the bumper it keeps climbing,
+     so the last five minutes get heavier, not cleaner. */
+  function vhsLevel(sec) {
+    if (sec >= 3300) return 1.8 + 1.2 * Math.pow((sec - 3300) / 300, 1.1);
+    if (sec < 1800) return (sec / 1800) * 0.36;
+    return 0.36 + Math.pow((sec - 1800) / 1500, 0.85) * 1.44;
+  }
+  var warp = { level: 0 };
+  function wideScreen() { return !window.matchMedia || window.matchMedia('(min-width: 881px)').matches; }
+  function applyVhs(sec) {
+    var v = vhsLevel(sec);
+    document.documentElement.style.setProperty('--vhs', v.toFixed(3));
+    ui.set.classList.toggle('unstable', v >= 0.85);
+    ui.set.classList.toggle('rolling', v >= 1.1);
+    ui.set.classList.toggle('wrecked', v >= 1.4);
+    var warpOn = v >= 0.2 && wideScreen();          /* sideways warp: desktop only, as on /knn24/ */
+    ui.set.classList.toggle('warp', warpOn);
+    warp.level = warpOn ? Math.min(sec >= 3300 ? 2.4 : 1.4, (v - 0.2) / 0.8) : 0;
+  }
+  /* the warp filter is re-seeded several times a second so the tearing moves */
+  function stirWarp() {
+    if (!ui.vhsTurb || !ui.vhsDisp) return;
+    if (warp.level <= 0) { ui.vhsDisp.setAttribute('scale', '0'); return; }
+    var spike = Math.random() < 0.12 ? 2.2 : 1;
+    ui.vhsDisp.setAttribute('scale', (4 + warp.level * warp.level * 72) * spike);
+    ui.vhsTurb.setAttribute('seed', Math.floor(Math.random() * 999));
+    ui.vhsTurb.setAttribute('baseFrequency', '0.0015 ' + (0.2 + Math.random() * 0.5 + warp.level * 0.4).toFixed(3));
+  }
+
+  /* the last five minutes: the bumper, as on /knn24/. Anchor speech stops and the regular programme waits. */
+  function setBumper(on) {
+    if (on === state.bumperOn) return;
+    state.bumperOn = on;
+    if (ui.bumper) ui.bumper.classList.toggle('show', on);
+    if (on) {
+      speechGen++;
+      mouth.a = mouth.b = false;
+      if (hasSpeech) { try { speechSynthesis.cancel(); } catch (e) { /* nothing to cancel */ } }
+      if (state.mode === 'break') { state.mode = 'regular'; state.holdUntil = 0; }
+    } else {
+      state.mode = 'regular'; state.regAt = 0; state.nextBreakAt = 0;
+    }
+  }
+
   /* ---------- speech and mouths ---------- */
   function pickVoices() {
     if (!hasSpeech) return;
@@ -224,13 +269,17 @@
   /* ---------- the loop ---------- */
   function tick() {
     var now = Date.now();
+    var sec = Math.floor((now % 3600000) / 1000);      /* seconds into the UTC hour, the same for every viewer */
     var s = readSim();
     if (s) {
       hud(s);
       state.urg = urgency(s.lvl);
       enqueue(observe(s));
     }
+    applyVhs(sec);
+    setBumper(sec >= 3300);
     window.KNNSpeaking = { a: mouth.a, b: mouth.b };   /* the anchors' mouths, read by ../knn24/studio.js */
+    if (state.bumperOn) { setUrgency(state.urg); updateTicker(); return; }
 
     if (state.mode === 'break' && now >= state.holdUntil) { state.mode = 'regular'; state.nextBreakAt = now + gapFor(state.urg); state.regAt = 0; }
     if (state.mode === 'regular' && state.queue.length && now >= state.nextBreakAt) {
@@ -248,13 +297,15 @@
     try { state.ac = new (window.AudioContext || window.webkitAudioContext)(); if (state.ac.state === 'suspended') state.ac.resume(); } catch (e) { state.ac = null; }
     if (ui.start) ui.start.classList.add('done');
     ui.osd.textContent = '● LIVE';
+    if (window.KNNDrone) window.KNNDrone.start(state.ac);   /* the DEFCON drone, on the same audio context */
     pickVoices();
-    say(S.intro);
+    if (!state.bumperOn) say(S.intro);
   }
 
   if (hasSpeech) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; }
   if (ui.start) ui.start.addEventListener('click', begin);
-  ui.set.className = 'set u0';
+  ui.set.classList.add('u0');
   tick();
   setInterval(tick, 400);
+  setInterval(stirWarp, 140);
 })();

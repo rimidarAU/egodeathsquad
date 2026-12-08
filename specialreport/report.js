@@ -201,6 +201,7 @@
     if (on === state.bumperOn) return;
     state.bumperOn = on;
     if (ui.bumper) ui.bumper.classList.toggle('show', on);
+    ui.set.classList.toggle('bumper-on', on);   /* lifts the picture's own filters, so Start stays clickable above the bumper */
     if (on) {
       speechGen++;
       mouth.a = mouth.b = false;

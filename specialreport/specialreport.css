@@ -181,6 +181,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 /* ---------- bumper: the last five minutes of the hour, as on /knn24/ ---------- */
 .bumper { display: none; position: absolute; inset: 0; z-index: 15; background: #162350 url("../knn24/bumper.png") center / contain no-repeat; }
 .bumper.show { display: block; }
+.set.bumper-on .panels, .set.bumper-on .panel, .set.bumper-on .lower { filter: none; animation: none; }
 @media (max-width: 880px) {
   .bumper { background: url("../knn24/bumper.png") center / contain no-repeat, linear-gradient(to bottom, rgb(10, 19, 49) 0 50%, #fff 50% 100%); }
 }

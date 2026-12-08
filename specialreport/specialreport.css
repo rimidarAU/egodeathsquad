@@ -168,10 +168,9 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 /* heavy wear: the picture jitters, then tears sideways, rolls and flares */
 .set.unstable .panels { animation: jitter 0.3s steps(2, end) infinite; }
 @keyframes jitter { 0% { transform: translateX(0); } 50% { transform: translateX(-3px); } 100% { transform: translateX(2px); } }
-.set.warp .panels, .set.warp .lower { filter: url(#vhs-warp); }
+.set.warp .panels { filter: url(#vhs-warp); }   /* the lower third is not warped, so the headlines stay readable */
 .set.rolling .panel { animation: vroll 3.4s steps(1, end) infinite; }
 @keyframes vroll { 0%, 100% { transform: translateY(0); } 41% { transform: translateY(-14%); } 44% { transform: translateY(9%); } 47% { transform: translateY(0); } 83% { transform: translateY(22%) skewX(-3deg); } 86% { transform: translateY(0); } }
-.set.wrecked .lower { animation: jitter 0.24s steps(2, end) infinite; }
 .set.wrecked .panels { animation: tear 1.3s steps(1, end) infinite; }
 .set.wrecked .vhs-static { animation-duration: 1.6s; }
 @keyframes tear { 0% { transform: none; } 9% { transform: translateX(-22px) skewX(-5deg); } 13% { transform: translateX(14px); } 17% { transform: none; } 44% { transform: translate(30px, -8px) skewX(7deg); } 49% { transform: translateX(-9px); } 53% { transform: none; } 71% { transform: translateX(-36px) skewX(-9deg) scaleY(1.04); } 76% { transform: translateX(18px) skewX(3deg); } 80% { transform: none; } 100% { transform: none; } }

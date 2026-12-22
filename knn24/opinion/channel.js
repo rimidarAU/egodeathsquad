@@ -1,4 +1,4 @@
-/* KNN Opinion: the channel clock. Reads a briefing every three minutes with the browser's voice, and the host
+/* KNN 24 Opinion: the channel clock. Reads a briefing every three minutes with the browser's voice, and the host
    goes back to its book in between, looking up now and then to remark on something. Like KNN 24 it runs on one clock for everybody (seconds of the UTC hour), and shows a holding
    card with the track for the last five minutes. The hour opens with the titles (../intro.js), in place of the
    first briefing, so the first is read at three minutes past. Nothing sounds until the viewer presses Start. */
@@ -257,7 +257,7 @@
     if (source) setText(el('satire'), source.idea ? 'Satire \u00b7 Real idea' : 'Satire \u00b7 Real story: ' + source.outlet);
     if (n.b) { showTranscript(n.b); markTranscript(n.b, line); }
     var next = Math.ceil(untilNext(n));
-    setText(el('tag'), on ? on.title : 'KNN Opinion');
+    setText(el('tag'), on ? on.title : 'KNN 24 Opinion');
     setText(el('next-label'), briefing ? 'On now' : 'Next briefing');
     setText(el('next-time'), briefing ? 'LIVE' : pad(Math.floor(next / 60)) + ':' + pad(next % 60));
     setText(el('caption'), line ? line.text : briefing ? 'Stand by for a briefing' :
@@ -281,7 +281,7 @@
   function welcome(n) {
     var s = untilNext(n), when = s < 20 ? 'in a moment' : s < 90 ? 'in about a minute' : s < 150 ? 'in about two minutes' :
       s < 210 ? 'in about three minutes' : 'just after the hour';
-    return 'You are through to KNN Opinion. The next briefing is ' + when + '.';
+    return 'You are through to KNN 24 Opinion. The next briefing is ' + when + '.';
   }
 
   startBtn.addEventListener('click', function () {
@@ -306,7 +306,7 @@
         spoken = n.on ? lineAt(n.on, n.sec) : null;
         from = spoken && n.on;
         rung = spoken;
-        speak(spoken ? spoken.text : n.live ? 'You are through to KNN Opinion.' : welcome(n), delivery(spoken, from));
+        speak(spoken ? spoken.text : n.live ? 'You are through to KNN 24 Opinion.' : welcome(n), delivery(spoken, from));
       }
     }
     tick();

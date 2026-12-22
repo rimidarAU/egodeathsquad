@@ -13,31 +13,45 @@
   var started = false;
   var utter = null, spokeAt = 0, spokeFor = 0;     // the line being spoken, and when to give up on it
   var spoken = null;                               // the last line handed to the voice
-  var bumperOn = false, pipsFor = null, transcriptFor = null, warpUntil = 0, wasBriefing = null;
+  var shown = null;                                // the last line captioned
+  var bumperOn = false, chimeFor = null, transcriptFor = null, warpUntil = 0, wasBriefing = null;
 
   function setText(node, text) { if (node && node.textContent !== text) node.textContent = text; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* ---------- voice: a natural English one, Australian or British for preference ---------- */
+  /* ---------- voice ----------
+     The browser's voices are all there is, so the host asks for one the news desk is unlikely to be using, and the
+     rest is delivery: news is read level, opinions a little lighter, and the last line is given room. */
   var NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred\b|grandma|grandpa|eddy|flo\b|reed\b|rocko|sandy|shelley/i;
-  var LANGS = ['en-AU', 'en-GB', 'en-NZ', 'en-IE', 'en-US'];
+  var LANGS = ['en-IE', 'en-NZ', 'en-ZA', 'en-AU', 'en-GB', 'en-CA', 'en-US'];
+  var NEWS_DESK = /karen|daniel|google uk english/i;      // the voices Margit and Teodor most often get
   function pickVoice() {
     var best = null, top = -Infinity;
     speechSynthesis.getVoices().forEach(function (v) {
       if (!/^en/i.test(v.lang || '')) return;
       var i = LANGS.indexOf(v.lang.replace('_', '-'));
-      var score = (i >= 0 ? 5 - i : 0) + (/natural|enhanced|premium|neural/i.test(v.name) ? 6 : 0) +
+      var score = (i >= 0 ? 7 - i : 0) - (NEWS_DESK.test(v.name) ? 4 : 0) + (/natural|enhanced|premium|neural/i.test(v.name) ? 6 : 0) +
         (v.localService ? 0.5 : 0) - (NOVELTY.test(v.name) ? 50 : 0);
       if (score > top) { best = v; top = score; }
     });
     return best;
   }
 
-  function speak(text) {
+  function delivery(line, b) {
+    if (!b) return { rate: RATE, pitch: 1 };
+    var i = b.lines.indexOf(line);
+    if (b.source && i === 0) return { rate: 0.98, pitch: 0.98 };                 // the report, straight
+    if (i === b.lines.length - 1) return { rate: 0.89, pitch: 0.97 };            // the last word, unhurried
+    return { rate: line.text.length < 45 ? 0.9 : RATE, pitch: i % 2 ? 1.04 : 1.01 };
+  }
+
+  function speak(text, how) {
     var u = new SpeechSynthesisUtterance(text), v = pickVoice();
     if (v) u.voice = v;
     u.lang = v ? v.lang.replace('_', '-') : 'en-AU';
-    u.rate = RATE;
+    u.rate = how.rate;
+    u.pitch = how.pitch;
+    u.onboundary = function () { if (window.KNNHost) window.KNNHost.word(); };
     u.onend = u.onerror = function () { if (utter === u) utter = null; };
     utter = u;                                     // keep hold of it: some browsers drop the end event otherwise
     spokeAt = Date.now();
@@ -47,24 +61,43 @@
   }
   function hush() { utter = null; if (hasSpeech) speechSynthesis.cancel(); }
 
-  /* ---------- three pips before each briefing ---------- */
+  /* ---------- a page turned, then two soft notes, before each briefing ---------- */
   var audio = null;
-  function pip(delay, freq, len) {
+  function note(delay, freq, len) {
     var t = audio.currentTime + delay, o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'triangle';
     o.frequency.value = freq;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.06, t + 0.01);
-    g.gain.setValueAtTime(0.06, t + len);
-    g.gain.linearRampToValueAtTime(0, t + len + 0.03);
+    g.gain.linearRampToValueAtTime(0.05, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + len);
     o.connect(g);
     g.connect(audio.destination);
     o.start(t);
     o.stop(t + len + 0.05);
   }
-  function pips() {
+  function pageTurn() {
+    var len = 0.45, rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * len), rate), d = buf.getChannelData(0);
+    for (var i = 0; i < d.length; i++) {
+      var x = i / d.length;                        // a swish with a flick at the end
+      d[i] = (Math.random() * 2 - 1) * (Math.pow(Math.sin(Math.PI * x), 2) * 0.6 + (x > 0.8 ? Math.exp(-(x - 0.8) * 40) : 0));
+    }
+    var src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    src.buffer = buf;
+    f.type = 'bandpass';
+    f.frequency.value = 2600;
+    f.Q.value = 0.7;
+    g.gain.value = 0.12;
+    src.connect(f);
+    f.connect(g);
+    g.connect(audio.destination);
+    src.start();
+  }
+  function chime() {
     if (!audio) return;
     if (audio.resume) audio.resume();
-    pip(0, 880, 0.1); pip(1, 880, 0.1); pip(2, 1175, 0.35);
+    pageTurn();
+    note(1.2, 392, 1.6);
+    note(2.1, 523.25, 2);
   }
 
   /* ---------- holding card ---------- */
@@ -183,14 +216,14 @@
     if (utter && Date.now() - spokeAt > spokeFor) hush();
 
     var line = n.live ? lineAt(n.b, n.sec) : null;
-    if (n.live && pipsFor !== n.b.start + n.hour * 3600) {
-      pipsFor = n.b.start + n.hour * 3600;
-      if (started && n.sec - n.b.start < 1.5) pips();
+    if (n.live && chimeFor !== n.b.start + n.hour * 3600) {
+      chimeFor = n.b.start + n.hour * 3600;
+      if (started && n.sec - n.b.start < 1.5) chime();
     }
     // a line is only begun near its own moment, so every device stays together
     if (started && hasSpeech && line && line !== spoken && !utter && n.sec - line.at < 8) {
       spoken = line;
-      speak(line.text);
+      speak(line.text, delivery(line, n.b));
     }
     // a slow voice may still be reading the previous line: caption what is being heard
     if (utter && spoken && n.b && n.b.lines.indexOf(spoken) >= 0) line = spoken;
@@ -214,7 +247,11 @@
       B.notices[Math.floor(Date.now() / 12000) % B.notices.length]);
     var talking = !!utter || (!!line && (!started || !hasSpeech));
     set.classList.toggle('speaking', talking);
-    if (window.KNNStandIn) window.KNNStandIn.lamp(talking);
+    if (window.KNNHost) {
+      if (line && line !== shown) window.KNNHost.line();
+      window.KNNHost.set(talking, briefing, untilNext(n) < 4);
+    }
+    shown = line;
   }
 
   function welcome(n) {
@@ -241,7 +278,7 @@
       if (hasSpeech) {
         // phones only allow speech that begins inside a tap, so something is always said here
         spoken = n.live ? lineAt(n.b, n.sec) : null;
-        speak(spoken ? spoken.text : n.live ? 'You are through to KNN Opinion.' : welcome(n));
+        speak(spoken ? spoken.text : n.live ? 'You are through to KNN Opinion.' : welcome(n), delivery(spoken, spoken && n.b));
       }
     }
     tick();

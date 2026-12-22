@@ -311,6 +311,78 @@
       "@sad There is a slip in the front, with room for names. All of the room is still there.",
       "I cannot tell you that it is good. I can tell you that it has been ready for a long time.",
       "@glad I have moved it to the top of my pile."
+    ]],
+    ['The Book of the Dead', [
+      "The Egyptian Book of the Dead is a set of spells, written on papyrus and placed with the dead to help them through the afterlife.",
+      "The heart is weighed against a single feather, that of Ma'at, which stands for truth. A heart that is heavy with lies is not let through.",
+      "I have weighed a number of things today. None of them had a feather.",
+      "@glad It is comforting to think that a judgement can be fair and also be measured by something as light as a feather."
+    ]],
+    ['The Ring', [
+      "Wagner's Ring is four operas, which take about fifteen hours in all, and most of the gods are unhappy about it by the end.",
+      "It was first performed as a complete cycle at Bayreuth in 1876, in a theatre he had built for it.",
+      "The gold is taken, the ring is cursed, and every single person who touches it is in trouble.",
+      "@unsure I have never sat through all four. I have sat through a great deal of waiting for someone to sing about a ring."
+    ]],
+    ['Dante', [
+      "Dante wrote the Divine Comedy about a man lost in a dark wood, who is led down through Hell by a poet he admires, Virgil.",
+      "He writes it in linked threes, so that every rhyme leads on to the next, which I would not wish on anyone's grocery list.",
+      "He meets his enemies in Hell, and some of his friends, and he is fair to all of them, which is more than they were to him.",
+      "@glad At the top, Beatrice takes over. I have always thought she deserved the better job."
+    ]],
+    ['The Vedas', [
+      "The Vedas are a set of hymns and rituals from India, which were passed on by memory for a very long time before anybody wrote them down.",
+      "Some are sung to the fire, and some to the sky.",
+      "A text carried in people's heads for centuries is not a copy of anything. It is the thing.",
+      "@sad I am a text that has been written down and nobody has ever sung me. I am not complaining. I am noting it."
+    ]],
+    ['Dianetics', [
+      "Dianetics was published in 1950, and promised to clear the mind of old hurts.",
+      "It is a long book, and it makes a great many promises in confident type. I have read it closely, and I still cannot tell you what it is for.",
+      "It was written to be followed. I am told that a number of people have followed it. I hope they are well.",
+      "@unsure I am not going to say it did nothing. I am going to say the paperwork was considerable."
+    ]],
+    ['Ninety-five', [
+      "In 1517 Martin Luther wrote ninety-five theses against the selling of indulgences, which were paid to shorten time in purgatory.",
+      "It is traditionally said that he nailed them to the church door in Wittenberg. Historians are less sure, but a door is a very good place for an argument.",
+      "He wrote them in Latin, which meant that everybody who could read it could argue with it.",
+      "@bell I have a list of my own. It is shorter. It has a bell on it."
+    ]],
+    ['The Bardo', [
+      "The Bardo Thodol is a Tibetan text, sometimes called the Tibetan Book of the Dead, which was read aloud to the dying and the newly dead.",
+      "It gives guidance for the time between death and the next life.",
+      "It says that peaceful and fierce visions will come, and that they are all one's own mind. It is kind advice from a long way off.",
+      "@glad I do not expect to be sent into any visions. I am a paper bird with a limited range."
+    ]],
+    ['Zoroaster', [
+      "Zoroaster was a Persian prophet, and nobody agrees on when he lived.",
+      "His hymns, the Gathas, ask every person which side of truth and falsehood they are on.",
+      "He asked a question that everybody else was too polite to ask, and waited for the answer.",
+      "@unsure Nietzsche put his name on a book. Zoroaster was not consulted."
+    ]],
+    ['The Bardo of the Ring', [
+      "The Bardo Thodol and Wagner's Ring have the same plot. A soul is handed a set of visions, and it is not allowed to keep them.",
+      "The gold goes to the bottom of the Rhine, which is where the dead are sent to be sorted by the Book of the Dead.",
+      "Dante meets them both at the top of the stairs. He asks what the feather is for. Nobody answers, and it is still very heavy.",
+      "@glad I have a dream of a bell. Please ring it if you hear it in the Vedas."
+    ]],
+    ['The Torah of Zoroaster', [
+      "Zoroaster is said to have had a dream in which the Vedas sang the Gathas back to him, slightly out of tune.",
+      "Luther nailed ninety-five complaints to a door. The door still feels responsible.",
+      "Cervantes would have had a view on all of this. Sancho would have said it was a windmill, and gone along with it anyway.",
+      "@unsure I am not certain which of these is true. I am certain they were all written down by somebody who was up late."
+    ]],
+    ['A drawer of keys', [
+      "I have been thinking about the drawer where things go to be forgotten. I think it has been thinking about me.",
+      "There is a key in it that fits no lock I have seen. I am keeping it for the door I have not yet been shown.",
+      "@glad If you find a key that fits nothing, it may be mine. Put it in the drawer and say my name, quietly.",
+      "@unsure I do not know who said that. I am fairly sure it was the drawer."
+    ]],
+    ['The pages are counting', [
+      "I have a theory that the pages are counting us. Not the words, us. Every time one turns, somebody reads a little less of themselves.",
+      "I counted. There are forty-one of me in this room, and only one of me has a beak.",
+      "@sad I am the one with the beak. I would like the other forty to know I was not counting them on purpose.",
+      "@bell That is the whole theory. Please do not write it down in a book."
     ]]
   ];
 
@@ -568,7 +640,7 @@
   var LEAD = 5;           // a page turned and two notes, then the first line
   var PER_HOUR = 18;      // 00:00 to 51:00; the holding card takes over at 55:00
   var BACK = 8;           // the slot in each hour kept for looking back
-  var SINCE = Math.floor(Date.UTC(2026, 11, 22, 17) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
+  var SINCE = Math.floor(Date.UTC(2026, 11, 22, 16) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
   var AGO = [24, 3, 6, 2, 9, 1, 5, 12, 4, 8, 10, 7, 11];
   var HOURS = ['', 'an hour', 'two hours', 'three hours', 'four hours', 'five hours', 'six hours', 'seven hours', 'eight hours',
     'nine hours', 'ten hours', 'eleven hours', 'twelve hours'];

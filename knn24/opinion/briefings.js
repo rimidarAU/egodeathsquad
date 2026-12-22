@@ -1,4 +1,5 @@
-/* The briefings. One is read every three minutes, chosen by the clock, so every device hears the same one.
+/* The briefings. One is read every three minutes, chosen by the clock, so every device hears the same one, with
+   REMARKS in the gaps.
    When hour.js holds a fresh news script, its segments take every second slot. When it does not, those slots go to ON_AI.
    KNN 24 talks about some of these (the pen, the air conditioning, the bell, the complaint), so keep them in step.
    A line may begin with a cue, which is acted and never spoken: @bell (rings it first), @glad, @unsure, @sad, @wings. */
@@ -376,6 +377,91 @@
     ]]
   ];
 
+  /* Said between briefings, on nothing in particular: the host looks up, says it, and goes back to the book.
+     Keep the count a prime, so they come round at a different time each hour. */
+  var REMARKS = [
+    ["A spoon is a very small bowl on a stick.", "@glad I have nothing to add to the spoon. I only wanted it said."],
+    ["I have been looking at the letter Q.", "It never goes anywhere without U, and nobody has asked U how it feels about that."],
+    ["Somebody has to be the second person to clap.", "I think it is the harder job."],
+    ["Every drawer of odds and ends contains one key.", "@unsure Nobody knows what it opens. Nobody will throw it away. I call that faith."],
+    ["Page forty. A man has gone out to buy a lamp.", "I will not spoil it, but he has not taken an umbrella."],
+    ["The moon has been up there the entire time.", "I mention it because nobody else has today."],
+    ["A door marked push should not also have a handle.", "The handle is an opinion, and the sign is another, and you are standing between them."],
+    ["Toast lands the way it lands.", "I have read eleven explanations, and in none of them did anybody pick up the toast."],
+    ["I would like to say a word for the semicolon.", "It could have stopped; it did not."],
+    ["Ducks look as though they have just remembered something.", "@glad I hope that it is good news."],
+    ["There is a chair in every house that nobody sits in. It holds the coats.", "It is still a chair. I would like it to know that."],
+    ["If you are eating soup at the moment, well done.", "If you are not, it is not too late."],
+    ["Whoever named the fireplace was having a very direct day.", "@glad I would have liked them."],
+    ["One sock is missing.", "@sad The other one is not single by choice. Please keep it a little longer."],
+    ["The number eleven is two people waiting for a bus.", "I will not be taking questions on that."],
+    ["A map is a drawing of everywhere you are not.", "Except for one spot, and they never tell you which."],
+    ["I have just reread the same sentence four times.", "@glad It got better each time. I think that it was me."],
+    ["Nobody has ever been calmer because somebody said, calm down.", "I have looked. I went back as far as the Romans."],
+    ["A pigeon walks as if it is late for something and agrees with everybody.", "@wings I say that as a relative."],
+    ["There are two kinds of people, and I have not been introduced to either."],
+    ["The kettle is the only thing in the kitchen that tells you when it has finished.", "The oven tries. The kettle means it."],
+    ["I think that the sea is overdoing it.", "A third of that would still have been very impressive."],
+    ["Margit Halloway-Tesk's pen writes beautifully.", "I mention it so that she knows it is being cared for. It is not being returned at this time."],
+    ["The blue book has reached the chapter on gutters.", "@glad I have cleared my evening."],
+    ["Some words are better than what they describe. Elbow is not one of them.", "Elbow is exactly right."],
+    ["A lighthouse is a building with one thing to say.", "It says it all night, and nobody has asked it for balance."],
+    ["Wednesday is spelled by somebody who was paid by the letter."],
+    ["Everybody has a favourite burner on the stove.", "You have not discussed it with anybody. I am here if you would like to."],
+    ["I have been thinking about the person who first tried a pineapple.", "It gave them every possible warning."],
+    ["A small hill is still a hill.", "I will hear no more about it from the mountains."],
+    ["Somewhere, a person is rehearsing a telephone call before they make it.", "@glad You will be fine. Say hello first."],
+    ["It is odd that we say asleep, but never awhale.", "@bell No. I withdraw that. I do not know where I was going."],
+    ["Never trust a clock that is exactly right.", "It is up to something."],
+    ["Good soup, bad chair. Good chair, bad soup.", "I have read a great many restaurant reviews, and that is all of them."],
+    ["The snail carries its house everywhere, and is never once thanked for being on time."],
+    ["I would like all biscuit tins to contain biscuits.", "I have read about the sewing things. I found it very upsetting."],
+    ["A yawn is the only opinion that spreads without an argument.", "If you have just had one, I take no offence."],
+    ["Paper beats rock.", "@glad I have always thought that was handsome of whoever decided it. I do not discuss scissors."],
+    ["There is no graceful way to walk behind somebody at exactly their speed.", "Look at a wall. Choose a good wall, and look at it."],
+    ["I have a high opinion of gravel.", "It is a great many rocks who agreed to be a path."],
+    ["When a shop says that it is under new management, I worry about the old management.", "@sad I hope that they are sitting down somewhere nice."],
+    ["Bees dance to give directions.", "It is the only map I know of that is also a good night out."],
+    ["You can hear a clock only when you have stopped doing something else.", "There. I am sorry. That was me."],
+    ["The middle seat should get both armrests.", "That is not generosity. That is geometry."],
+    ["Teodor Brannick-Osei says that warm air rises.", "It has been one floor above him this entire time, and it has met me."],
+    ["An envelope is a letter wearing a coat.", "@glad I find that I dress rather lightly."],
+    ["A great deal of history happened because somebody did not want to turn the cart round."],
+    ["People say that a watched pot never boils.", "@bell I have checked. It does. It is only shy."],
+    ["The word queue is one letter, and then four more, waiting behind it.", "@glad I think about that most days."],
+    ["A cat in a doorway is holding a meeting.", "You may go in or out when the minutes have been approved."],
+    ["Has anybody thanked the hinge?", "All of the credit goes to the door."],
+    ["I have found a pressed flower, at page two hundred and twelve.", "@glad Somebody stopped here on a good day. I am going to stop here too."],
+    ["If you are up a ladder, please stop listening to me.", "I am good company, but I am not that good."],
+    ["A puddle is a lake that has kept its ambitions sensible."],
+    ["I do not think that the owl is wise. I think that it is surprised, and nobody has followed that up.", "@unsure I say so carefully. We have similar eyes."],
+    ["The crust is the part of the bread that met the oven, and it is the part that people cut off.", "I would like that looked at."],
+    ["Someone, somewhere, has just found their glasses on their own head.", "@glad Welcome back."],
+    ["A hum is a song with the door closed.", "If it is you humming, do go on."],
+    ["The dictionary has everything in it, and hardly any plot.", "I did not see zebra coming, all the same."],
+    ["Every umbrella was somebody else's umbrella first. I cannot prove it.", "The stand by the door knows, and it is saying nothing."],
+    ["I have nothing to say at the moment.", "I thought that you would rather hear it from me."],
+    ["Gloves are socks that have been given responsibilities."],
+    ["The best part of a sandwich is the middle, and we all start at the edge.", "@glad I admire that in people."],
+    ["A bookmark is a promise to a stranger, and the stranger is you, on Thursday."],
+    ["There is a word for the smell of rain on dry ground, and it is petrichor.", "@glad Somebody noticed that it needed one. I am very fond of whoever it was."],
+    ["Trains apologise more than people do.", "It has not made them any earlier, but I do like to hear it."],
+    ["You can tell a good teapot by the pour.", "A bad one lets you know across the entire table."],
+    ["A scarecrow has one job, and does it by standing there looking like somebody.", "@unsure I have some sympathy."],
+    ["If a bench has a view, somebody carried it there.", "Think of them when you sit down."],
+    ["I have read about swimming. It sounds like flying, for people who are willing to get wet.", "I am not willing to get wet."],
+    ["Nobody remembers learning the word the.", "It just started turning up."],
+    ["A good pocket should hold one hand, one key, and one thing that you have forgotten about."],
+    ["The tortoise won that race, and never once asked for another.", "That is how you retire."],
+    ["Jam is fruit that has been told it is staying."],
+    ["I have been asked to say something about the economy.", "There. I have said something about the economy."],
+    ["A lamp left on in a window is a very short letter.", "@glad It says, somebody is in."],
+    ["The page numbers are the only part of a book that everybody agrees on."],
+    ["It takes a long time to become an old tree, and there is no way to do it quickly.", "I find that very reassuring, and I am made of one."],
+    ["Whoever is up at this hour, wherever you are, it is an hour, and you are up.", "@glad So am I."]
+  ];
+  var REMARK_AT = [62, 90, 118, 146];       // seconds after a briefing begins; the longest briefing ends well before the first
+
   var EVERY = 180;        // seconds between the starts of two briefings
   var LEAD = 5;           // a page turned and two notes, then the first line
   var PER_HOUR = 18;      // 00:00 to 51:00; the holding card takes over at 55:00
@@ -387,8 +473,8 @@
   var cache = {};
 
   /* Gives each line its second of the hour. */
-  function lay(key, slot, title, texts, source) {
-    var at = slot * EVERY + LEAD;
+  function lay(key, slot, title, texts, source, from) {
+    var start = slot * EVERY + (from || 0), at = from ? start : start + LEAD;
     var lines = texts.map(function (raw) {
       var cue = source && !source.idea ? null : /^@(\w+) /.exec(raw), text = cue ? raw.slice(cue[0].length) : raw;
       var line = { at: at, text: text, cue: cue ? cue[1] : null };
@@ -397,7 +483,7 @@
       line.end = at;
       return line;
     });
-    return { key: key, title: title, start: slot * EVERY, end: at, lines: lines, source: source || null };
+    return { key: key, title: title, start: start, end: at, lines: lines, source: source || null };
   }
 
   /* The news script in hour.js, if it is fresh: it plays in the two hours after the hour it covers.
@@ -449,12 +535,22 @@
     return (cache[key] = s ? lay(key, slot, s.title, s.lines, s.source) : lay(key, slot, b[0], b[1]));
   }
 
+  /* The remark being made at a second of the hour, or null. The titles have the first two minutes. */
+  function remark(hour, sec) {
+    var slot = Math.floor(sec / EVERY), into = sec - slot * EVERY, i = REMARK_AT.length - 1;
+    while (i >= 0 && into < REMARK_AT[i]) i--;
+    if (i < 0 || slot >= PER_HOUR || (slot === 0 && i < 2)) return null;
+    var key = 'remark ' + hour + ':' + slot + ':' + i, n = (hour * PER_HOUR + slot) * REMARK_AT.length + i;
+    var r = cache[key] || (cache[key] = lay(key, slot, 'In passing', REMARKS[n % REMARKS.length], null, REMARK_AT[i]));
+    return sec < r.end ? r : null;
+  }
+
   window.KNNBriefings = {
-    count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing, news: news,
+    count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing, remark: remark, news: news,
     notices: [
       "KNN Opinion is on air",
       "Your host is Folio, and is made of paper",
-      "Between briefings, the host is reading",
+      "Between briefings, the host is reading, and may remark on it",
       "A short briefing is read here every three minutes",
       "One desk. One view. One floor above the news"
     ]

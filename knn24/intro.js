@@ -505,12 +505,13 @@
   function folio(t) {
     if (t < BEAT * 8) portrait(t, 'canvas-host', 'FOLIO', ['HOST, OPINION DESK', 'MADE OF PAPER', 'LIT FROM INSIDE'], ['#5a1744', '#651c4c'], YELLOW, true, 0.86);
     else {
-      var s = t - BEAT * 8, n = Math.min(2, Math.floor(s / (BEAT * 2.667))), q = s - n * BEAT * 2.667, z = [1.5, 2.2, 1.15][n];
+      var s = t - BEAT * 8, n = Math.min(2, Math.floor(s / (BEAT * 2.667))), q = s - n * BEAT * 2.667, z = [1.5, 1.95, 1.15][n];
       bands(t, ['#8c1257', '#250b2c', '#b8562c'][n], ['#981a62', '#2e1036', '#c4623a'][n]);
-      var fh = u * 9 * z * (1 + q * 0.02);
-      figure('canvas-host', W / 2, H * 0.42 + fh * 0.66, fh);          // its face, whatever the shape of the picture
+      var fh = u * 9 * (H > W ? [2, 2.6, 1.7][n] : z) * (1 + q * 0.02);
+      figure('canvas-host', W / 2, H * (H > W ? 0.42 : 0.39) + fh * 0.66, fh);          // its face, whatever the shape of the picture
       var a = ease(q / 0.25), y = H - u * 1.8;
-      rect(0, y - u * 0.85, W * a, u * 1.7, '#fff');
+      g.beginPath(); g.rect(0, y - u * 0.85, W * a, u * 1.7); g.clip();
+      rect(0, y - u * 0.85, W, u * 1.7, '#fff');
       text(['HAS READ A GREAT DEAL', 'HAS BEEN TO NONE OF IT', 'AFRAID ONLY OF DRINKS'][n], W / 2, y, u * 1, u * 14, PLUM, 'center');
     }
   }

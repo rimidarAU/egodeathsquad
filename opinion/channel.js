@@ -1,5 +1,5 @@
 /* KNN Opinion: the channel clock. Reads a briefing every three minutes with the browser's voice, and the host
-   goes back to its book in between. Like KNN 24 it runs on one clock for everybody (seconds of the UTC hour), and shows a holding
+   goes back to its book in between, looking up now and then to remark on something. Like KNN 24 it runs on one clock for everybody (seconds of the UTC hour), and shows a holding
    card with the track for the last five minutes. The hour opens with the titles (../intro.js), in place of the
    first briefing, so the first is read at three minutes past. Nothing sounds until the viewer presses Start. */
 (function () {
@@ -14,7 +14,7 @@
   var intro = window.KNNIntro ? window.KNNIntro.attach({ set: set, channel: 'opinion', track: '../titles.mp3' }) : null;
   var started = false;
   var utter = null, spokeAt = 0, spokeFor = 0;     // the line being spoken, and when to give up on it
-  var spoken = null;                               // the last line handed to the voice
+  var spoken = null, from = null;                  // the last line handed to the voice, and what it belongs to
   var shown = null;                                // the last line captioned
   var rung = null, rungAt = 0;                      // the last line the bell was rung for
   var gladUntil = 0, spoke = null;                 // pleased for a moment after certain lines
@@ -207,7 +207,8 @@
   function now() {
     var ms = Date.now(), sec = (ms % 3600000) / 1000, hour = Math.floor(ms / 3600000);
     var slot = Math.floor(sec / B.every), b = slot > 0 && slot < B.perHour ? B.briefing(hour, slot) : null;
-    return { sec: sec, hour: hour, slot: slot, b: b, live: !!b && sec < b.end };
+    var live = !!b && sec < b.end;
+    return { sec: sec, hour: hour, slot: slot, b: b, live: live, on: live ? b : B.remark(hour, sec) };   // on: whatever is being said
   }
   function untilNext(n) { return n.slot + 1 < B.perHour ? (n.slot + 1) * B.every - n.sec : 3600 + B.every - n.sec; }
 
@@ -224,24 +225,25 @@
     // a voice that never reports finishing would silence the channel
     if (utter && Date.now() - spokeAt > spokeFor) hush();
 
-    var line = n.live ? lineAt(n.b, n.sec) : null;
+    var on = n.on, line = on ? lineAt(on, n.sec) : null;
     if (n.live && chimeFor !== n.b.start + n.hour * 3600) {
       chimeFor = n.b.start + n.hour * 3600;
       if (started && n.sec - n.b.start < 1.5) chime();
     }
     // the bell waits for the sentence it interrupts, and the next line waits for the bell
-    var due = n.live ? bellDue(n.b, n.sec) : null;
+    var due = on ? bellDue(on, n.sec) : null;
     if (due && due !== rung && !utter) ringBell(due);
-    if (line && line === due && line !== spoken && (rung !== line || Date.now() - rungAt < 1400)) line = n.b.lines[n.b.lines.indexOf(line) - 1];
+    if (line && line === due && line !== spoken && (rung !== line || Date.now() - rungAt < 1400)) line = on.lines[on.lines.indexOf(line) - 1];
     // a line is only begun near its own moment, so every device stays together
     if (started && hasSpeech && line && line !== spoken && !utter && n.sec - line.at < 8) {
       spoken = line;
-      speak(line.text, delivery(line, n.b));
+      from = on;
+      speak(line.text, delivery(line, on));
     }
     // a slow voice may still be reading the previous line: caption what is being heard
-    if (utter && spoken && n.b && n.b.lines.indexOf(spoken) >= 0) line = spoken;
+    if (utter && spoken && from) { line = spoken; on = from; }
 
-    var briefing = n.live || (!!utter && !!line);
+    var briefing = !!on && on === n.b;
     if (wasBriefing !== null && wasBriefing !== briefing) warpUntil = Date.now() + 900;
     wasBriefing = briefing;
 
@@ -251,7 +253,7 @@
     if (source) setText(el('satire'), source.idea ? 'Satire \u00b7 Real idea' : 'Satire \u00b7 Real story: ' + source.outlet);
     if (n.b) { showTranscript(n.b); markTranscript(n.b, line); }
     var next = Math.ceil(untilNext(n));
-    setText(el('tag'), briefing ? n.b.title : 'KNN Opinion');
+    setText(el('tag'), on ? on.title : 'KNN Opinion');
     setText(el('next-label'), briefing ? 'On now' : 'Next briefing');
     setText(el('next-time'), briefing ? 'LIVE' : pad(Math.floor(next / 60)) + ':' + pad(next % 60));
     setText(el('caption'), line ? line.text : briefing ? 'Stand by for a briefing' :
@@ -297,9 +299,10 @@
       if (hasSpeech && intro && n.sec < intro.end) speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // the titles are playing: nothing is said, but the voice is unlocked
       else if (hasSpeech) {
         // phones only allow speech that begins inside a tap, so something is always said here
-        spoken = n.live ? lineAt(n.b, n.sec) : null;
+        spoken = n.on ? lineAt(n.on, n.sec) : null;
+        from = spoken && n.on;
         rung = spoken;
-        speak(spoken ? spoken.text : n.live ? 'You are through to KNN Opinion.' : welcome(n), delivery(spoken, spoken && n.b));
+        speak(spoken ? spoken.text : n.live ? 'You are through to KNN Opinion.' : welcome(n), delivery(spoken, from));
       }
     }
     tick();

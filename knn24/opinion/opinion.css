@@ -13,7 +13,7 @@
 .opinion .bug-logo { color: #8c1257; }
 
 .opinion .lede { max-width: 72ch; }
-@media (min-width: 881px) { .start { left: 66%; top: 71%; } }   /* on the front of the desk, in line with the host */
+@media (min-width: 881px), (max-height: 500px) and (orientation: landscape) { .start { left: 66%; top: 71%; } }   /* on the front of the desk, in line with the host */
 .opinion .bumper.show ~ .start { left: 50%; top: 74%; }   /* clear of the logo on the holding card */
 
 /* ---------- panels ---------- */
@@ -132,7 +132,7 @@
 footer a { color: var(--text); }
 a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
-@media (max-width: 880px) {
+@media (max-width: 880px) and (min-height: 501px), (max-width: 880px) and (orientation: portrait) {
   .opinion .panels { bottom: auto; }
   .opinion .panel-a { width: 38%; }
   .opinion .panel-b { width: 62%; }
@@ -148,7 +148,7 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .headline { height: 104px; font-size: 15px; }
   .opinion .news-badge { font-size: 11px; padding: 0 8px; }
   .transcript { min-height: 340px; }
-  .start { white-space: nowrap; top: 396px; }   /* on the front of the desk */
+  .start { top: 58%; }   /* on the front of the desk */
 }
 
 @media (max-width: 720px) {

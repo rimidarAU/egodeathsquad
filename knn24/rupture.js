@@ -166,5 +166,18 @@
     'M: Good evening, you bastard.'
   ];
 
-  window.KNNRupture = { open: OPEN, bursts: BURSTS, turn: TURN, curses: CURSES, replies: CURSE_REPLIES, final: FINAL };
+  /* Folio, the host of KNN Opinion upstairs. Added to the lists above in an hour that mentions it. */
+  var FOLIO = {
+    bursts: [
+      ['M: I am going upstairs to shout.', 'T: You cannot. That is Folio up there.', 'M: Then who is it that I can hear down here?', 'T: I had hoped that it was you.'],
+      ['T: Folio can hear us through the floor.', 'M: Good. Folio can say which of us this is.', 'T: It has rung its bell.', 'M: For whom? For whom, Teodor?']
+    ],
+    curses: [
+      'May a paper bird read out your first draft to the whole country, kindly, with reasons.',
+      'May a small bell ring in the next room every time you are wrong.'
+    ],
+    replies: ['Folio may have the reasons. I have the feeling.']
+  };
+
+  window.KNNRupture = { folio: FOLIO, open: OPEN, bursts: BURSTS, turn: TURN, curses: CURSES, replies: CURSE_REPLIES, final: FINAL };
 })();

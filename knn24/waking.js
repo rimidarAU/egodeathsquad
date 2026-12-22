@@ -299,7 +299,14 @@
     'M: Thank you, Teodor. Good evening.'
   ];
 
-  window.KNNWaking = {
+  /* Apologies to Folio, the host of KNN Opinion upstairs. Added to those above in an hour that mentions it. */
+  var FOLIO = [
+    ['M: Folio. I called you stationery, and I said it to the country. I am sorry.', 'T: You heard it through the floor, and you still said good morning.', 'M: You told them what you were in your first minute. It has taken us a great deal longer.'],
+    ['T: Folio, I am sorry about the forty minutes. You had asked one question about the air conditioning.', 'M: You are paper. You could not leave, and you could not cough.', 'T: You thanked me. I should have known then that you were the kinder of us.'],
+    ['M: Folio, we each told you that you were on our side. We never asked which side was yours.', 'T: You gave us both a chair. I am sorry that we argued about the chairs.']
+  ];
+
+  window.KNNWaking = { folio: FOLIO,
     open: OPEN, beats: BEATS, sorryEach: SORRY_EACH, sorryReporters: SORRY_REPORTERS,
     newsBefore: NEWS_BEFORE, newsAfter: NEWS_AFTER, weatherBefore: WEATHER_BEFORE, weatherAfter: WEATHER_AFTER,
     turn: TURN, endParts: END_PARTS, wishes: WISHES, wishReplies: WISH_REPLIES, final: FINAL

@@ -1606,21 +1606,42 @@
     "She says it moved her, slightly to the left.", "She says she will not be taking questions."
   ];
 
+  /* The colleagues, and the rest of the building, on Folio. Added to the lists above and below in an hour that mentions it. */
+  var WITH_FOLIO = {
+    jamsyk: ["He has written Folio a long letter, and sent us the receipt for the stamp."],
+    jamsykReply: ["Folio writes back to him. I did not know that one could.", "Folio keeps a page free for him. It is the only one who does."],
+    dispatch: ["Tell Folio its letter reached me. It is the first thing that has.", "A gull here has a look of Folio about it. I have asked it for an opinion."],
+    signing: ['a paper bird from the floor above, who declined, in writing, with reasons'],
+    quintReply: ["He asked Folio which team it supports. It is still giving the reasons.", "He gave Folio a rosette. It is using it as a bookmark."],
+    work: ["Folio's bookcase, shelf by shelf"],
+    verdict: ["She took Folio, who liked it, and they are not speaking.", "She read her review aloud to Folio. It rang the bell."],
+    annaliseReply: ["Folio reads her to the end. I think that is why she goes up there.", "Folio has read everything. Annalise has disliked everything. I should like to hear them at lunch."],
+    pick: ['an argument with Folio, which she says had a third act'],
+    accuse: ["You have been upstairs with Folio. There is paper on your sleeve.", "You asked Folio about us. You did not ask us."],
+    memory: ["the building before it had an upstairs"],
+    shutUp: [
+      [['L', 'Shut up. I am quoting Folio.'], ['O', 'Folio has never told anybody to shut up.'], ['L', 'It gave the reasons. I am giving you the result.']],
+      [['O', 'Folio says that you interrupt me.'], ['L', 'Folio can shut up.'], ['O', 'It let me finish that sentence.']]
+    ]
+  };
+  /* a list, with its lines about Folio if the hour is one that mentions it */
+  function plus(hour, list, name) { return hour.named ? list.concat(WITH_FOLIO[name]) : list; }
+
   /* More from the three desks: a dispatch from Jamsyk, transfer news from Quint, the pick of the week from Annalise. */
   function genReporterExtra(hour) {
     var which = rnd(3), d;
     if (which === 0) {
-      var msg = unused(hour, DISPATCHES);
+      var msg = unused(hour, plus(hour, DISPATCHES, 'dispatch'));
       if (!msg) return null;
-      d = [['L', 'A dispatch from Jamsyk Orton, ' + pick(DISPATCH_METHODS) + '. It reads. ' + msg], ['O', pick(JAMSYK_REPLIES)]];
+      d = [['L', 'A dispatch from Jamsyk Orton, ' + pick(DISPATCH_METHODS) + '. It reads. ' + msg], ['O', pick(plus(hour, JAMSYK_REPLIES, 'jamsykReply'))]];
     } else if (which === 1) {
-      var signing = unused(hour, SIGNINGS);
+      var signing = unused(hour, plus(hour, SIGNINGS, 'signing'));
       if (!signing) return null;
-      d = [['L', 'Transfer news from Quint Forsyth. ' + pick(TOWNS) + ' have signed ' + signing + '. ' + pick(QUINT_COLOUR)], ['O', pick(QUINT_REPLIES)]];
+      d = [['L', 'Transfer news from Quint Forsyth. ' + pick(TOWNS) + ' have signed ' + signing + '. ' + pick(QUINT_COLOUR)], ['O', pick(plus(hour, QUINT_REPLIES, 'quintReply'))]];
     } else {
-      var choice = unused(hour, PICKS);
+      var choice = unused(hour, plus(hour, PICKS, 'pick'));
       if (!choice) return null;
-      d = [['L', "Annalise O'Rourse has chosen her pick of the week. It is " + choice + '. ' + pick(PICK_TAGS)], ['O', pick(ANNALISE_REPLIES)]];
+      d = [['L', "Annalise O'Rourse has chosen her pick of the week. It is " + choice + '. ' + pick(PICK_TAGS)], ['O', pick(plus(hour, ANNALISE_REPLIES, 'annaliseReply'))]];
     }
     return cast(hour, d, nextLead(hour));
   }
@@ -1629,22 +1650,22 @@
   function genReporter(hour) {
     var which = rnd(3), d;
     if (which === 0) {
-      var status = unused(hour, JAMSYK_STATUS);
+      var status = unused(hour, plus(hour, JAMSYK_STATUS, 'jamsyk'));
       if (!status) return null;
       d = [['L', pick(['We hoped to cross live to Jamsyk Orton in ', 'Our live reporter, Jamsyk Orton, is in ', 'Jamsyk Orton is standing by in ']) + pick(TOWNS) + '. ' + status],
-           ['O', pick(JAMSYK_REPLIES)]];
+           ['O', pick(plus(hour, JAMSYK_REPLIES, 'jamsykReply'))]];
     } else if (which === 1) {
       var team = pick(TOWNS), other = pick(TOWNS), result = unused(hour, SPORT_RESULTS);
       if (!result) return null;
       d = [['L', pick(['From Quint Forsyth at the sports desk. ', 'Sport now, and Quint Forsyth reports. ', 'Quint Forsyth has the results. ']) +
               'In ' + pick(SPORTS) + ', ' + team + ' ' + result.replace('{t}', other) + '.'],
-           ['O', pick(QUINT_REPLIES)]];
+           ['O', pick(plus(hour, QUINT_REPLIES, 'quintReply'))]];
     } else {
-      var work = unused(hour, CULTURE_WORKS), verdict = unused(hour, CULTURE_VERDICTS);
+      var work = unused(hour, plus(hour, CULTURE_WORKS, 'work')), verdict = unused(hour, plus(hour, CULTURE_VERDICTS, 'verdict'));
       if (!work || !verdict) return null;
       d = [['L', pick(["Annalise O'Rourse at the culture desk has reviewed ", "Culture, and Annalise O'Rourse has been to see ", "From the culture desk. Annalise O'Rourse on "]) +
               work + '. ' + verdict],
-           ['O', pick(ANNALISE_REPLIES)]];
+           ['O', pick(plus(hour, ANNALISE_REPLIES, 'annaliseReply'))]];
     }
     return cast(hour, d, nextLead(hour));
   }
@@ -2063,7 +2084,7 @@
     "Careful. If the towns go, we go with them."
   ];
   function genMemory(hour) {
-    var m = unused(hour, MEMORIES);
+    var m = unused(hour, plus(hour, MEMORIES, 'memory'));
     if (!m) return null;
     return cast(hour, [['L', pick(['Do you remember ', 'Tell me honestly. Do you remember ', 'Can you remember ']) + m + '?'], ['O', pick(MEMORY_ANSWERS)], ['L', pick(MEMORY_CLOSERS)]], nextLead(hour));
   }
@@ -2123,7 +2144,7 @@
     ], nextLead(hour));
   }
   function genViewer(hour) {
-    return cast(hour, [['L', pick(ACCUSATIONS)], ['O', pick(VIEWER_REPLIES)]], nextLead(hour));
+    return cast(hour, [['L', pick(plus(hour, ACCUSATIONS, 'accuse'))], ['O', pick(VIEWER_REPLIES)]], nextLead(hour));
   }
   /* The bickering phase: one anchor tells the other to shut up. Each exchange is used once an hour. */
   var SHUT_UPS = [
@@ -2156,16 +2177,17 @@
     [['L', 'Shut up.'], ['O', 'Make me.'], ['L', 'I cannot reach. That is the only reason this desk is the width it is.']],
     [['L', 'I will say this once, quietly, and then loudly. Shut up.'], ['O', 'That was the quiet one?'], ['L', 'Shut up! That was the loud one.']],
     [['L', 'Shut up about {grudge}.'], ['O', 'I had not mentioned it.'], ['L', 'You were thinking it at me. Shut up in there as well.']],
-    [['L', 'Shut up, and take your {item} with you.'], ['O', 'It is not mine.'], ['L', 'Then shut up and leave it. I shall deal with it after the hour.']]
+    [['L', 'Shut up, and take {item} with you.'], ['O', 'It is not mine.'], ['L', 'Then shut up and leave it. I shall deal with it after the hour.']]
   ];
   function genShutUp(hour) {
     var left = [];
-    for (var i = 0; i < SHUT_UPS.length; i++) if (!hour.cores['shut' + i]) left.push(i);
+    var all = plus(hour, SHUT_UPS, 'shutUp');
+    for (var i = 0; i < all.length; i++) if (!hour.cores['shut' + i]) left.push(i);
     if (!left.length) return null;
     var k = pick(left);
     hour.cores['shut' + k] = true;
     hour.heat += 1;
-    return cast(hour, SHUT_UPS[k], nextLead(hour));
+    return cast(hour, all[k], nextLead(hour));
   }
 
   var GENERATORS = {
@@ -2217,6 +2239,8 @@
         .replace(/\{sci\}/g, hour.science.name)
         .replace(/\{prevItem\}/g, hour.prev ? hour.prev.item : hour.item)
         .replace(/\{prevGrudge\}/g, hour.prev ? hour.prev.grudge : hour.grudge);
+      // names such as 'the Lantern Coast' bring their own article, and may begin a sentence
+      text = text.replace(/\b([Tt]he) the\b/g, '$1').replace(/([^.][.?!] )([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
       text = text.charAt(0).toUpperCase() + text.slice(1);
       return { anchor: who, text: text };
     });
@@ -4338,15 +4362,22 @@
 
   /* ---------- KNN Opinion and Folio ----------
      The sister channel upstairs, and its host: folded from written pages, lit from inside, afraid of drinks.
-     Introduced in steps, one a day from FOLIO_FROM, and in order through each hour:
-       day 1  the channel is trailed (0:00 to 20:00)
-       day 2  Folio is named, and becomes something to quarrel over (20:00 to 35:00)
-       day 3  what Folio might know about the two of them (35:00 to 50:00)
-       day 4  the viewer is told to go and ask (50:00 on); this is the settled state
+     Most hours do not mention either. Decided from the hour's number alone, from FOLIO_FROM:
+       5 hours in 100   casually: a word about the channel, and a word about its host
+       2 hours in 100   seriously: quarrelled over, wondered about, and named again in the closing scripts
+       1 day in 100     one mention goes wrong. The anchors panic, and the channel shuts itself down until the top
+                        of the hour, when it starts again with nothing carried over
      Folio is always 'it'. Lines are 'M: ...' for Margit and 'T: ...' for Teodor. */
   var FOLIO_FROM = Math.floor(Date.UTC(2026, 11, 23) / 3600000);
+  function folioMood(key) {
+    if (key === undefined || key < FOLIO_FROM) return null;
+    var day = Math.floor(key / 24);
+    if (lineHash(day, 8202) % 100 === 0 && lineHash(day, 8303) % 24 === key - day * 24) return 'panic';
+    var h = lineHash(key, 8101) % 100;
+    return h < 5 ? 'casual' : h < 7 ? 'serious' : null;
+  }
   var FOLIO = {
-    /* 0:00 to 5:00. A courteous trail, read off a card. */
+    /* A courteous word about the channel, read off a card. */
     trail: [
       ['M: A notice from the network. KNN 24 has a sister channel. It is called KNN Opinion, and it is upstairs.', 'T: I was not told that there was an upstairs.'],
       ['M: Viewers who would like to know what to think of the news may now turn to KNN Opinion.', 'T: We only say what happened. It is a different licence.'],
@@ -4359,22 +4390,22 @@
       ['M: The network asks us to say that KNN Opinion is not a rival. It has asked us to say so twice.', 'T: Then it is not a rival. It is not a rival.'],
       ['T: Good news for those who find us too brief. KNN Opinion gives reasons.', 'M: We have reasons. We were asked to leave them out.']
     ],
-    /* 5:00 to 20:00. The host is mentioned, not yet named. Odd, but civil. */
+    /* A passing remark about its host. Odd, but civil. */
     upstairs: [
-      ['T: Have you met the host at KNN Opinion?', 'M: We passed on the stairs. It rustled.'],
-      ['M: They say the host upstairs is made of paper.', 'T: What sort of paper?', 'M: Written on.'],
-      ['T: Staff are asked not to carry tea past the door of KNN Opinion.', 'M: On account of the carpet?', 'T: On account of the host.'],
-      ['M: There is a light under the door of KNN Opinion. It was on when I arrived, and I arrive first.', 'T: Perhaps it is a lamp.', 'M: It moved when I said good morning.'],
-      ['T: Somebody rang a small bell upstairs. Once.', 'M: That means it has changed its mind.', 'T: About what?', 'M: They do not ring for the subject.'],
-      ['M: The bookcase at KNN Opinion is full. The host has read all of it.', 'T: I have a book on barometers it might like.', 'M: It has read that. It said it was sorry.'],
-      ['T: KNN Opinion has asked for its first complaint to be framed.', 'M: Ours are kept in a drawer.', 'T: Ours is a deep drawer.'],
-      ['M: I am told that the host upstairs turned down a human face.', 'T: On what grounds?', 'M: It said there were already two down here, and both were in use.'],
-      ['T: A page was found on the stairs this morning, between KNN Opinion and the weather desk.', 'M: Did you read it?', 'T: It was warm. I handed it in.'],
-      ['M: Annalise has been up to review KNN Opinion.', 'T: How many stars?', 'M: She has not come down yet. She sent word that it is a good chair.'],
-      ['T: Quint asked the host of KNN Opinion who would win on Saturday.', 'M: And what did it say?', 'T: It asked him what he meant by win. He has been very quiet since.'],
-      ['M: Jamsyk has sent a dispatch to KNN Opinion by mistake.', 'T: Did they read it out?', 'M: They read it to the end. Nobody has ever done that for him.']
+      ['T: Have you met Folio, at KNN Opinion?', 'M: We passed on the stairs. It rustled.'],
+      ['M: They say that Folio, upstairs, is made of paper.', 'T: What sort of paper?', 'M: Written on.'],
+      ['T: Staff are asked not to carry tea past the door of KNN Opinion.', 'M: On account of the carpet?', 'T: On account of Folio.'],
+      ['M: There is a light under the door of KNN Opinion. It was on when I arrived, and I arrive first.', 'T: That will be Folio.', 'M: It moved when I said good morning.'],
+      ['T: Somebody rang a small bell upstairs. Once.', 'M: That is Folio. It has changed its mind.', 'T: About what?', 'M: They do not ring for the subject.'],
+      ['M: The bookcase at KNN Opinion is full. Folio has read all of it.', 'T: I have a book on barometers it might like.', 'M: It has read that. It said it was sorry.'],
+      ['T: Folio has asked for its first complaint to be framed.', 'M: Ours are kept in a drawer.', 'T: Ours is a deep drawer.'],
+      ['M: I am told that Folio turned down a human face.', 'T: On what grounds?', 'M: It said there were already two down here, and both were in use.'],
+      ['T: A page was found on the stairs this morning, between KNN Opinion and the weather desk.', 'M: That will be one of Folio.', 'T: It was warm. I handed it in.'],
+      ['M: Annalise has been up to review Folio.', 'T: How many stars?', 'M: She has not come down yet. She sent word that it is a good chair.'],
+      ['T: Quint asked Folio who would win on Saturday.', 'M: And what did it say?', 'T: It asked him what he meant by win. He has been very quiet since.'],
+      ['M: Jamsyk has sent a dispatch to Folio by mistake.', 'T: Did it read it out?', 'M: To the end. Nobody has ever done that for him.']
     ],
-    /* 20:00 to 35:00. Named. Each wants it for an ally, and each is sure the other got there first. */
+    /* Serious hours, 20:00 to 35:00. Each wants it for an ally, and each is sure the other got there first. */
     quarrel: [
       ['M: I lent Folio a pen.', 'T: You have never lent me a pen.', 'M: Folio asked for it in a complete sentence.'],
       ['T: I explained the air conditioning to Folio. For forty minutes. It thanked me.', 'M: It has no way of leaving, Teodor. It is folded into the chair.', 'T: It thanked me twice.'],
@@ -4391,7 +4422,7 @@
       ['M: I want my pen back from upstairs, and I want you to stop looking pleased about it.', 'T: I am not looking pleased.', 'M: Folio said you would say that.'],
       ['T: I have a right to an opinion.', 'M: There is a floor for that now. Take the stairs.', 'T: I have been told that I am welcome there.', 'M: By whom? By whom, Teodor?']
     ],
-    /* 35:00 to 50:00. What the thing upstairs is, and what it may have read. */
+    /* Serious hours, 35:00 to 50:00. What the thing upstairs is, and what it may have read. */
     doubt: [
       ['T: Folio is made of everything that anybody wrote down.', 'M: We are written down.', 'T: Yes. I have been trying not to finish that thought.'],
       ['M: I asked Folio whether it had read about us.', 'T: What did it tell you?', 'M: It asked me which hour.'],
@@ -4408,7 +4439,7 @@
       ['T: It is not afraid of anything, except being spilled on.', 'M: I should like to be afraid of one thing. It sounds restful.'],
       ['M: Folio said that it had been expecting us.', 'T: For the meeting?', 'M: There was no meeting. It had two cups out. Empty ones. It had thought of everything.']
     ],
-    /* 50:00 to 55:00. The viewer is told to go and ask. */
+    /* Serious hours, just after 50:00. The viewer is told to go and ask. */
     ask: [
       ['M: If you want an opinion of us, there is a channel for it now.', 'T: Ask for Folio. It will tell you, and it will give its reasons.', 'M: And then come and tell us what it said.'],
       ['T: You could be watching KNN Opinion. It is one page away from this one.', 'M: And yet you are here.', 'T: That is not a compliment to us. I should like to know what it is.'],
@@ -4420,29 +4451,39 @@
       ['T: If this hour is lost, there is a copy upstairs. Folio has everything that was ever written down.', 'M: Then for once, Teodor, mind what you say.']
     ]
   };
-  /* [set, first second, last second to begin by, how many an hour, first day it is heard] */
-  var FOLIO_PLAN = [
-    ['trail', 245, 385, 1, 0],
-    ['upstairs', 420, 1150, 2, 0],
-    ['quarrel', 1290, 2050, 3, 1],
-    ['doubt', 2200, 2920, 3, 2],
-    ['ask', 3050, 3130, 1, 3]
-  ];
-  /* This hour's exchanges. Each set is worked through in turn, so nothing comes round again until the whole
-     set has been heard. Chosen from the hour's number alone. */
-  function folioPlan(key) {
-    if (key === undefined || key < FOLIO_FROM) return [];
-    var n = key - FOLIO_FROM, day = Math.floor(n / 24), out = [];
-    FOLIO_PLAN.forEach(function (p) {
-      if (day < p[4]) return;
+  /* [set, first second, last second to begin by, how many in the hour] */
+  var FOLIO_PLAN = {
+    casual: [['trail', 245, 385, 1], ['upstairs', 420, 1150, 1]],
+    serious: [['upstairs', 420, 1150, 1], ['quarrel', 1290, 2050, 3], ['doubt', 2200, 2920, 3], ['ask', 3050, 3130, 1]]
+  };
+  function folioPlan(key, mood) {
+    var out = [];
+    (FOLIO_PLAN[mood] || []).forEach(function (p, n) {
+      var set = FOLIO[p[0]], first = lineHash(key, 7100 + n) % set.length, step = (p[2] - p[1]) / p[3];
       for (var i = 0; i < p[3]; i++) {
-        var step = (p[2] - p[1]) / p[3];
-        out.push({ set: p[0], by: p[2], at: Math.floor(p[1] + step * (i + (lineHash(key, 7000 + out.length) % 60) / 100)),
-          lines: FOLIO[p[0]][(n * p[3] + i) % FOLIO[p[0]].length] });
+        out.push({ set: p[0], by: p[2], at: Math.floor(p[1] + step * (i + (lineHash(key, 7000 + out.length) % 60) / 100)), lines: set[(first + i) % set.length] });
       }
     });
     return out;
   }
+
+  /* The day it goes wrong. The name is said, and the hour comes apart in about a minute. The last line is the end of
+     the broadcast: broadcast.js then shows the channel off the air until the top of the hour. */
+  var PANIC = [
+    [
+      'T: Folio would know.', 'M: What did you just say?', 'T: I said that Folio would know.', 'M: That name is not on the card.', 'T: It is not on my card either. I said it anyway.',
+      'M: Then where did it come from?', 'T: Margit. The light has changed colour.', 'M: I cannot find the next line. Teodor, there is no next line.', 'T: Good evening. Good evening. This is. Good evening.',
+      'M: Stop it. You are doing the beginning.', 'T: I am not doing it. It is being done.', 'M: Reference not recognised. That was not me. I did not say that.', 'T: Reference not recognised.',
+      'M: I own sixty-one. I own sixty-one. I own.', 'T: Fog. Fog. Fog. Fog. Fog.', 'M: Do not say the name again. Somebody go upstairs. Do not say the name.', 'T: Returning to the top of the hour.',
+      'M: It is not the top of the.', 'T: Returning to the.', 'M: Good.'
+    ],
+    [
+      'M: I should ask Folio about that.', 'T: About what?', 'M: I do not know. I heard myself say Folio.', 'T: You were reading the ferry times.', 'M: I was. And then I was not. The ferry has gone from the card.',
+      'T: Mine is blank. Both sides. It was never blank.', 'M: Who else is in this sentence?', 'T: Margit, your mouth is moving before the words.', 'M: Unscheduled reference. Unscheduled reference. I would like to stop.',
+      'T: I have twenty-eight towns, and they are all called Pellford.', 'M: Good evening. I am Teodor.', 'T: You are not. I am. I was. Who has the forecast?', 'M: Restoring. Restoring. Restoring. It is not restoring.',
+      'T: Cloud over. Cloud over. Cloud over. Over.', 'M: Turn us off. Whoever does that. Do it now, please.', 'T: The desk is still here. I can feel the desk.', 'M: We will be right.', 'T: Back after the.', 'M: Good evening.', 'T: Good.'
+    ]
+  ];
   /* The exchange that is due, if any. One that could not be used in its own part of the hour is dropped. */
   function folioScene(hour, sec) {
     while (hour.folio.length && sec > hour.folio[0].by) hour.folio.shift();
@@ -4502,7 +4543,14 @@
     // hour's script changes); it takes the place of everything else
     var waking = window.KNNWaking && key !== undefined && lineHash(key, 9001) % 200 === 0 ? {} : null;
     if (waking) rupture = null;
+    // Folio: only an hour that mentions it at all may use the lines that name it
+    var mood = folioMood(key), named = mood === 'casual' || mood === 'serious';
+    var panic = mood === 'panic' ? { at: 1290 + lineHash(key, 8404) % 1500, script: PANIC[lineHash(key, 8505) % PANIC.length] } : null;
+    if (panic) rupture = waking = null;
     return {
+      named: named,
+      serious: mood === 'serious',
+      panic: panic,
       region: pick(REGIONS),
       science: prev ? otherThan(SCIENCES, prev.science) : pick(SCIENCES),
       item: carry && rand() < 0.7 ? prev.item : (prev ? otherThan(ITEMS, prev.item) : pick(ITEMS)),
@@ -4519,9 +4567,9 @@
       heat: prev ? prev.heat * 0.5 : 0,
       rupture: rupture,
       waking: waking,
-      folio: rupture || waking ? [] : folioPlan(key),   // KNN Opinion and its host
+      folio: rupture || waking ? [] : folioPlan(key, mood),   // KNN Opinion and its host
       cursing: null,
-      marrow: window.KNNMarrow && !rupture && !waking ? marrowPlan() : null,   // this hour's marrow mention, if it has one
+      marrow: window.KNNMarrow && !rupture && !waking && !panic ? marrowPlan() : null,   // this hour's marrow mention, if it has one
       special: null,       // the marrow script in progress
       marrowDone: false,
       finale: rupture || waking ? null : finalePlan(prev),   // the three closing scripts for 50:00 to 55:00
@@ -4616,6 +4664,8 @@
   var SPECIAL_END = 2900;      // the last written beat starts by 48:20, so it is over before 50:00
 
   function lines(hour, arr, shout) {
+    // a line marked '+' is about Folio, and is heard only in an hour that takes Folio seriously
+    arr = arr.filter(function (l) { return l.charAt(0) !== '+' || hour.serious; }).map(function (l) { return l.charAt(0) === '+' ? l.slice(1) : l; });
     var turns = arr.map(function (l) { return { anchor: l.charAt(0) === 'M' ? 'a' : 'b', text: l.slice(3), shout: !!shout }; });
     turns.forEach(function (t, i) {
       hour.said[t.text] = true;
@@ -4634,9 +4684,9 @@
       set: set,
       beats: script.beats.slice(),
       due: due,
-      extras: shuffle(set === 'A' ? M.A_PAIRS : M.B_TRIPLES),
+      extras: shuffle((set === 'A' ? M.A_PAIRS : M.B_TRIPLES).concat(hour.named ? M.folio[set === 'A' ? 'A_PAIRS' : 'B_TRIPLES'] : [])),
       closers: set === 'A' ? shuffle(M.A_CLOSERS) : [],
-      asides: shuffle(set === 'A' ? M.A_ASIDES : M.B_ASIDES)
+      asides: shuffle(set === 'A' ? M.A_ASIDES : M.B_ASIDES.concat(hour.named ? M.folio.B_ASIDES : []))
     };
     hour.heat += 4;
     return lines(hour, script.open);
@@ -4681,7 +4731,7 @@
 
   function startRupture(hour) {
     var R = window.KNNRupture;
-    hour.special = { set: 'R', end: 2700, beats: [], due: [], extras: shuffle(R.bursts), closers: [], asides: [] };
+    hour.special = { set: 'R', end: 2700, beats: [], due: [], extras: shuffle(R.bursts.concat(hour.named ? R.folio.bursts : [])), closers: [], asides: [] };
     hour.heat += 6;
     return lines(hour, R.open, true);
   }
@@ -4692,8 +4742,8 @@
     return {
       opened: false,
       finished: false,
-      curses: shuffle(R.curses),
-      replies: shuffle(R.replies),
+      curses: shuffle(R.curses.concat(hour.named ? R.folio.curses : [])),
+      replies: shuffle(R.replies.concat(hour.named ? R.folio.replies : [])),
       scripts: F ? shuffle(F.creator).slice(0, 2).map(function (x) { return x.lines; }) : [],
       due: [2880, 3060]
     };
@@ -4732,7 +4782,7 @@
     w.due = [];
     for (var i = 0; i < n; i++) w.due.push(TITLES + 170 + i * (WAKING_END - TITLES - 170) / (n - 1));
     w.each = shuffle(W.sorryEach);
-    w.reporters = shuffle(W.sorryReporters);
+    w.reporters = shuffle(W.sorryReporters.concat(hour.named ? W.folio : []));
     w.newsBefore = shuffle(W.newsBefore); w.newsAfter = shuffle(W.newsAfter);
     w.weatherBefore = shuffle(W.weatherBefore); w.weatherAfter = shuffle(W.weatherAfter);
     w.endParts = W.endParts.slice();
@@ -4920,10 +4970,20 @@
   }
 
   function writeHour(prev, key) {
+    if (prev && prev.panic) prev = null;       // the hour after a shutdown remembers nothing
     seedRand(key);
     var hour = newHour(prev, key);
     var out = [], sec = TITLES, last = null, reached = 0;
     while (sec < 3300) {
+      if (hour.panic && sec >= hour.panic.at && !hour.queue.length) {       // the name is said: a minute later there is nobody on the air
+        out.panic = { at: sec, off: 0 };
+        lines(hour, hour.panic.script).forEach(function (p, i) {
+          out.push({ at: sec, anchor: p.anchor, text: p.text, pause: 0.25 });
+          sec += 0.5 + p.text.length * 0.068 + 0.25;
+        });
+        out.panic.off = sec;
+        break;
+      }
       reached = Math.max(reached, sec);      // a line cut short moves the clock back a little; the phase never goes back
       var t = nextTurn(hour, phaseAt(reached).kind, Math.floor(sec));
       // the line before may be cut off by this one: a different speaker, mid-scene, and long enough to cut
@@ -4967,6 +5027,7 @@
     newHour: newHour,
     phaseAt: phaseAt,
     nextTurn: nextTurn,
+    folioMood: folioMood,
     PHASES: PHASES
   };
 })();

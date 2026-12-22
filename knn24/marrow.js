@@ -908,7 +908,21 @@
     ['T: I want to go home.', 'M: The shoes are still by the door, you said. Stay here.']
   ];
 
-  window.KNNMarrow = {
+  /* Folio, the host of KNN Opinion upstairs, in both sets. Added to those above in an hour that mentions it. */
+  var FOLIO = {
+    A_PAIRS: [
+      ['I described Osric to Folio. The walk. The hands. It asked me whether I meant you.', 'It asks that about everybody. It likes to be certain.'],
+      ['Folio has read every letter that anybody ever kept. When I said allotment, it turned a page.', 'It is always turning a page. That is how it breathes.']
+    ],
+    B_TRIPLES: [
+      ['I told Folio about your boy. I thought it ought to have him on file.', 'You had no right to tell it.', 'It closed its book, and put out the lamp. I took that as a no.']
+    ],
+    B_ASIDES: [
+      ['T: Folio has sent down a note. It says, you need not read the next one.', 'M: That is not for a bird to decide. Read the next one.']
+    ]
+  };
+
+  window.KNNMarrow = { folio: FOLIO,
     A: A, A_PAIRS: A_PAIRS, A_CLOSERS: A_CLOSERS, A_ASIDES: A_ASIDES,
     B: B, B_TRIPLES: B_TRIPLES, B_ASIDES: B_ASIDES
   };

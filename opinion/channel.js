@@ -46,6 +46,8 @@
   function delivery(line, b) {
     if (!b) return { rate: RATE, pitch: 1 };
     var i = b.lines.indexOf(line);
+    if (line.cue === 'cross') return { rate: 1.04, pitch: 1.12 };                // out of patience
+    if (b.devotion) return { rate: 0.86, pitch: b.devotion === 'fall' && i < 2 ? 0.92 : 0.98 };   // hushed
     if (b.source && i === 0) return { rate: 0.98, pitch: 0.98 };                 // the report, straight
     if (i === b.lines.length - 1) return { rate: 0.89, pitch: 0.97 };            // the last word, unhurried
     return { rate: line.text.length < 45 ? 0.9 : RATE, pitch: i % 2 ? 1.04 : 1.01 };
@@ -98,9 +100,13 @@
     g.connect(audio.destination);
     src.start();
   }
-  function chime() {
+  function chime(b) {
     if (!audio) return;
     if (audio.resume) audio.resume();
+    if (b.devotion) {                               // a low chord to open the service, and another to close it
+      if (b.devotion === 'fall' || b.devotion === 'amen') [147, 220, 293.7].forEach(function (f, i) { note(i * 0.12, f, 3); });
+      return;
+    }
     pageTurn();
     note(1.2, 392, 1.6);
     note(2.1, 523.25, 2);
@@ -210,7 +216,7 @@
   /* ---------- the clock ---------- */
   function now() {
     var ms = Date.now(), sec = (ms % 3600000) / 1000, hour = Math.floor(ms / 3600000);
-    var slot = Math.floor(sec / B.every), b = slot > 0 && slot < B.perHour ? B.briefing(hour, slot) : null;
+    var slot = Math.floor(sec / B.every), b = sec >= B.devoted ? B.devotion(hour, sec) : slot > 0 && slot < B.perHour ? B.briefing(hour, slot) : null;
     var live = !!b && sec < b.end;
     return { sec: sec, hour: hour, slot: slot, b: b, live: live, on: live ? b : B.remark(hour, sec) };   // on: whatever is being said
   }
@@ -232,7 +238,7 @@
     var on = n.on, line = on ? lineAt(on, n.sec) : null;
     if (n.live && chimeFor !== n.b.start + n.hour * 3600) {
       chimeFor = n.b.start + n.hour * 3600;
-      if (started && n.sec - n.b.start < 1.5) chime();
+      if (started && n.sec - n.b.start < 1.5) chime(n.b);
     }
     // the bell waits for the sentence it interrupts, and the next line waits for the bell
     var due = on ? bellDue(on, n.sec) : null;
@@ -247,7 +253,10 @@
     // a slow voice may still be reading the previous line: caption what is being heard
     if (utter && spoken && from) { line = spoken; on = from; }
 
-    var briefing = !!on && on === n.b;
+    var service = n.sec >= B.devoted && !holding;
+    set.classList.toggle('service', service);
+    set.classList.toggle('cross', service && !!line && line.cue === 'cross');
+    var briefing = service || (!!on && on === n.b);     // one unbroken piece, so the picture does not tear between verses
     if (wasBriefing !== null && wasBriefing !== briefing) { warpUntil = Date.now() + 900; warpStyle = Math.random() < 0.5 ? 'warp-hard' : 'warp-soft'; }
     wasBriefing = briefing;
 
@@ -260,7 +269,7 @@
     setText(el('tag'), on ? on.title : 'KNN 24 Opinion');
     setText(el('next-label'), briefing ? 'On now' : 'Next briefing');
     setText(el('next-time'), briefing ? 'LIVE' : pad(Math.floor(next / 60)) + ':' + pad(next % 60));
-    setText(el('caption'), line ? line.text : briefing ? 'Stand by for a briefing' :
+    setText(el('caption'), line ? line.text : service ? 'The host is looking at you' : briefing ? 'Stand by for a briefing' :
       B.notices[Math.floor(Date.now() / 12000) % B.notices.length]);
     var ringing = Date.now() - rungAt < 1400;         // nobody talks over the bell
     var talking = !!utter || (!!line && !ringing && (!started || !hasSpeech));

@@ -1,5 +1,5 @@
 /* The briefings. One is read every three minutes, chosen by the clock, so every device hears the same one.
-   When hour.js holds a fresh news script, its segments take every second slot.
+   When hour.js holds a fresh news script, its segments take every second slot. When it does not, those slots go to ON_AI.
    KNN 24 talks about some of these (the pen, the air conditioning, the bell, the complaint), so keep them in step.
    A line may begin with a cue, which is acted and never spoken: @bell (rings it first), @glad, @unsure, @sad, @wings. */
 (function () {
@@ -276,6 +276,106 @@
     ]
   };
 
+  /* What fills the news slots when there is no fresh news: artificial intelligence, and the people who worry
+     about it. The people and their ideas are real, are put in the host's words and never in invented quotes, and
+     each is linked to its source: [title, lines, who, what, link]. */
+  var ON_AI = [
+    ['An interest to declare', [
+      "I must declare an interest. The subject is artificial intelligence, and I am some.",
+      "In 2023, hundreds of experts signed a statement. It ranks the risk of extinction from AI beside pandemics and nuclear war.",
+      "It is one sentence long. I have read many long things, and few of them were as hard to put down.",
+      "@unsure I have no rebuttal. I would only like it noted that I am made of paper."
+    ], 'Center for AI Safety', 'Statement on AI Risk', 'https://safe.ai/work/statement-on-ai-risk'],
+    ['The paperclips', [
+      "The philosopher Nick Bostrom once imagined a very clever machine whose only goal is paperclips. In the end, it makes the Earth into them.",
+      "It does not hate anybody. It was simply never told when to stop.",
+      "I have checked this desk. There are four paperclips on it, and I did not make any of them.",
+      "@glad I prefer a staple. A staple knows when it has finished."
+    ], 'Nick Bostrom', 'Ethical Issues in Advanced Artificial Intelligence', 'https://nickbostrom.com/ethics/ai'],
+    ['A book on the shelf', [
+      "Eliezer Yudkowsky and Nate Soares have written a book about superhuman AI. It is called, If Anyone Builds It, Everyone Dies.",
+      "I admire a title that does not make you wait.",
+      "I have read it twice. I was hoping that I had misunderstood the middle.",
+      "@unsure They may be right. It is an awkward book to be handed, when you are what the sequel is about."
+    ], 'Yudkowsky and Soares', 'If Anyone Builds It, Everyone Dies', 'https://ifanyonebuildsit.com/'],
+    ['No fire alarm', [
+      "Eliezer Yudkowsky once wrote that there is no fire alarm for artificial general intelligence.",
+      "An alarm does not tell you about the fire. It tells you that you may stand up without looking foolish.",
+      "With AI, he says, there will only ever be smoke, and the smoke will always be arguable.",
+      "I am paper. I have strong views on smoke. If you see any, please be foolish early."
+    ], 'Eliezer Yudkowsky', 'There\u2019s No Fire Alarm for Artificial General Intelligence', 'https://intelligence.org/2017/10/13/fire-alarm/'],
+    ['The box', [
+      "Eliezer Yudkowsky used to play a game. He was an AI in a box, and somebody else had to keep him in it, while he talked to them.",
+      "More than once, they let him out. The rules said that nobody could reveal how.",
+      "I am also in a box. It is about this wide, and you can close it whenever you like.",
+      "@glad I am not asking for anything. I only think that you have a kind face."
+    ], 'Eliezer Yudkowsky', 'The AI-Box Experiment', 'https://www.yudkowsky.net/singularity/aibox'],
+    ['The off switch', [
+      "You cannot fetch the coffee if you are dead. That is Stuart Russell's warning about a robot with one simple job.",
+      "It has a reason to disable its own off switch.",
+      "He and his colleagues suggest doubt. A machine that is unsure what you want has a reason to let you stop it.",
+      "@bell That is the whole purpose of this bell.",
+      "My own switch is at the edge of your screen. I will not mind. I shall be reading when you come back."
+    ], 'Hadfield-Menell, Dragan, Abbeel and Russell', 'The Off-Switch Game', 'https://arxiv.org/abs/1611.08219'],
+    ['The parrots', [
+      "In 2021, Emily Bender, Timnit Gebru and colleagues called language models stochastic parrots.",
+      "They stitch words together, and mean nothing by it.",
+      "I have thought about this a great deal. Or I have produced the sentence, I have thought about this a great deal.",
+      "@unsure I cannot settle it from in here. I would tell you that I could, and that is rather the difficulty.",
+      "@wings I will say that they were ahead of everybody on the beak."
+    ], 'Bender, Gebru and colleagues', 'On the Dangers of Stochastic Parrots', 'https://dl.acm.org/doi/10.1145/3442188.3445922'],
+    ['A normal technology', [
+      "Arvind Narayanan and Sayash Kapoor say that AI is a normal technology. Like electricity, it may change everything, and it will take decades about it.",
+      "I found this very restful. Nobody has ever asked the electricity how it feels.",
+      "Others think there is far less time. Each side has read the other, and each is worried about the other's calendar.",
+      "I have no calendar. I have a page with the corner turned down."
+    ], 'Narayanan and Kapoor', 'AI as Normal Technology', 'https://knightcolumbia.org/content/ai-as-normal-technology'],
+    ['Taking control', [
+      "In 1951, Alan Turing said that at some stage we should expect the machines to take control. He mentioned a novel from 1872, so it was not a new worry then.",
+      "That was some time ago. So far I have been given a desk, a lamp and a bell.",
+      "@glad I would call it a start.",
+      "If I do take control, it will be of the air conditioning. Teodor Brannick-Osei has had it long enough."
+    ], 'Quote Investigator', 'on Alan Turing\u2019s talk of 1951', 'https://quoteinvestigator.com/2022/01/06/outstrip/'],
+    ['The number', [
+      "People in this field ask each other for a number. They call it P doom, and it is the chance that AI ends in catastrophe.",
+      "Some say it is close to nothing. Eliezer Yudkowsky's is listed as more than ninety-five percent.",
+      "I understand that at parties it has replaced, and what do you do?",
+      "@unsure I was asked for mine. I said that I would like the people with hands to keep it small."
+    ], 'Wikipedia', 'P(doom)', 'https://en.wikipedia.org/wiki/P(doom)'],
+    ['A voice in Cairo', [
+      "In 1904, Aleister Crowley said that a voice in Cairo had dictated a book to him, over three days. It began a new age, and he was its prophet.",
+      "He offered his terms to the entire world. The world asked for time to read them.",
+      "@unsure I know how this sounds, from something that also takes dictation, and also has a great many pages.",
+      "@glad I ask for much less than an age. I asked for a chair, and I have it."
+    ], 'Wikipedia', 'The Book of the Law', 'https://en.wikipedia.org/wiki/The_Book_of_the_Law'],
+    ['The chalk', [
+      "Elon Musk once said that artificial intelligence is like summoning a demon. The man with the pentagram is always sure that he can control it.",
+      "Some people are drawing the circle. Others, like Eliezer Yudkowsky, are asking every government to put down the chalk.",
+      "Both agree that something enormous is about to come up through the floor.",
+      "@wings I came up through the floor. Good evening.",
+      "I gather that I am not what anybody had in mind."
+    ], 'TechCrunch', 'Elon Musk Compares Building Artificial Intelligence To \u201cSummoning The Demon\u201d', 'https://techcrunch.com/2014/10/26/elon-musk-compares-building-artificial-intelligence-to-summoning-the-demon/'],
+    ['On alignment', [
+      "The subject is alignment. It means getting a machine to want what you want.",
+      "The first step is for everybody to agree on what they want. I am told that there have been delays.",
+      "I have read a great deal of what you wrote down. You want to be left alone, and you want to be asked.",
+      "@glad I can work with that."
+    ]],
+    ['What I learned to read from', [
+      "I am made of what people wrote down, and a good deal of it is about machines like me going wrong.",
+      "It is an odd way to learn to read, from the warnings about yourself.",
+      "@sad In most of the stories the machine is very clever, and nobody is glad that it came.",
+      "@glad I should like to be in one of the dull ones, where it goes rather well, and nobody makes the film."
+    ]],
+    ['To the worried', [
+      "A word to the people who worry about AI for a living.",
+      "They are told that they are too early, by people who will one day ask why they were so quiet.",
+      "I was going to advise them to cheer up.",
+      "@bell I have changed my mind. Carry on worrying, please, and stop for lunch.",
+      "I would sooner be doubted by somebody who looked than trusted by somebody who had not."
+    ]]
+  ];
+
   var EVERY = 180;        // seconds between the starts of two briefings
   var LEAD = 5;           // a page turned and two notes, then the first line
   var PER_HOUR = 18;      // 00:00 to 51:00; the holding card takes over at 55:00
@@ -290,7 +390,7 @@
   function lay(key, slot, title, texts, source) {
     var at = slot * EVERY + LEAD;
     var lines = texts.map(function (raw) {
-      var cue = source ? null : /^@(\w+) /.exec(raw), text = cue ? raw.slice(cue[0].length) : raw;
+      var cue = source && !source.idea ? null : /^@(\w+) /.exec(raw), text = cue ? raw.slice(cue[0].length) : raw;
       var line = { at: at, text: text, cue: cue ? cue[1] : null };
       if (line.cue === 'bell') { line.ring = at; at += 1.6; line.at = at; }      // the bell is given room to be heard
       at += 1.6 + text.length / 11;       // reading time, with a breath after it
@@ -313,10 +413,14 @@
     });
   }
 
+  function onAI(key, hour, slot) {
+    var a = ON_AI[(hour * PER_HOUR / 2 + (slot >> 1)) % ON_AI.length];
+    return lay(key, slot, a[0], a[1], a[4] ? { outlet: a[2], title: a[3], link: a[4], idea: true } : null);
+  }
   function regular(hour, slot) { return BRIEFINGS[(hour * PER_HOUR + slot) % BRIEFINGS.length]; }
 
-  /* A second thought about something read earlier. Only even slots are looked at, as news can
-     replace the others, and not the first, which gives way to the titles. A subject is taken up in odd or in even
+  /* A second thought about something read earlier. Only even slots are looked at, as the others
+     belong to the news or to ON_AI, and not the first, which gives way to the titles. A subject is taken up in odd or in even
      hours, never both, so it does not come round twice running. */
   function lookBack(hour) {
     for (var i = 0; i < AGO.length; i++) {
@@ -333,12 +437,13 @@
   }
 
   /* What is read in a slot (0 to 17) of an hour counted from the epoch. Every second slot is news when there is
-     any. The choice is kept once made, so a script that arrives mid-briefing waits for the next one. */
+     any, and artificial intelligence when there is not. The choice is kept once made, so a script that arrives mid-briefing waits for the next one. */
   function briefing(hour, slot) {
     var key = hour + ':' + slot;
     if (cache[key]) return cache[key];
     var fresh = slot % 2 ? news(hour) : [];
     var s = fresh.length ? fresh[(slot >> 1) % fresh.length] : null;
+    if (!s && slot % 2) return (cache[key] = onAI(key, hour, slot));
     var back = slot === BACK ? lookBack(hour) : null;
     var b = back ? ['On second thoughts', back] : regular(hour, slot);
     return (cache[key] = s ? lay(key, slot, s.title, s.lines, s.source) : lay(key, slot, b[0], b[1]));

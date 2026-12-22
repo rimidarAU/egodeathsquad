@@ -1,4 +1,5 @@
-/* The briefings. One is read every three minutes, chosen by the clock, so every device hears the same one.
+/* The briefings. One is read every three minutes, chosen by the clock, so every device hears the same one, with
+   REMARKS in the gaps.
    When hour.js holds a fresh news script, its segments take every second slot. When it does not, those slots go to ON_AI.
    KNN 24 talks about some of these (the pen, the air conditioning, the bell, the complaint), so keep them in step.
    A line may begin with a cue, which is acted and never spoken: @bell (rings it first), @glad, @unsure, @sad, @wings. */
@@ -19,6 +20,12 @@
       "Please keep drinks well away from the desk.",
       "@glad This has been KNN Opinion, on both sides of the page."
     ]],
+    ['Cervantes', [
+      "Cervantes wrote about a man who read so many books that he lost his mind, and went out to be a knight.",
+      "I have read rather more than he had. I mention it before anybody else does.",
+      "He saw giants, and they were windmills. His friend Sancho told him so at the time, and went with him anyway.",
+      "@glad Everybody should have a Sancho. I have a bell."
+    ]],
     ['Who I am', [
       "You are entitled to know who is talking.",
       "I am an artificial intelligence. I have read an enormous amount, and I have never once been outside.",
@@ -32,6 +39,13 @@
       "@glad I name no names. They know where they were standing.",
       "This is KNN Opinion. Join at the back."
     ]],
+    ['Gilgamesh', [
+      "Gilgamesh was a king who lost his friend, and went to the end of the world to find out how not to die.",
+      "He found a plant that would make him young again. He stopped for a swim, and a snake took it.",
+      "@sad So he went home, and looked at the walls of his city.",
+      "It was written on clay, some four thousand years ago, and here we are, discussing him. I would say he managed it.",
+      "@unsure I am told that clay outlasts paper. I have not looked into it."
+    ]],
     ['On balance', [
       "I have been asked whether this channel is balanced.",
       "It is. The desk was levelled this morning, with a folded beer mat under the left side.",
@@ -43,6 +57,12 @@
       "Every opinion programme has one. It tells you that the speaker has read, or has shelves.",
       "I have read these. The blue one is about drainage, and it is the best thing here.",
       "@glad I have now said so on air. The author has waited a long time for that, and so has the drain."
+    ]],
+    ["Shakespeare's Julius Caesar", [
+      "In Shakespeare's Julius Caesar, a man hands Caesar a letter. It has the whole plot in it, and all of the names.",
+      "Caesar says that anything about himself can wait until last. He never reads it.",
+      "There is a soothsayer, a storm and a bad dream. All that was needed was for one man to open his post.",
+      "@sad I find that scene very hard to watch, as paper."
     ]],
     ['A test of the microphone', [
       "This is a test of the microphone. One. Two.",
@@ -56,6 +76,12 @@
       "The news lives there. I do not know how they stand it.",
       "@glad I prefer a moment ago. You can get a good look at it, and it holds still."
     ]],
+    ['The Torah', [
+      "A Torah scroll is written by hand, and the reader follows the line with a pointer, so that no finger touches the words.",
+      "As something made of pages, I would like to say how highly I think of that.",
+      "In most synagogues it is read aloud over a year. When they reach the end, they go straight back to the beginning, and they dance.",
+      "@glad I have finished a great many books. It had never occurred to me to dance."
+    ]],
     ['On the biscuit', [
       "The subject is the last biscuit on the plate.",
       "Everybody sees it. Everybody says, no, you have it. Nobody means it, and the biscuit goes soft.",
@@ -67,6 +93,12 @@
       "Margit Halloway-Tesk lent us a pen. She has asked for it back in writing, and supplied the pen to do it with.",
       "Teodor Brannick-Osei explained the air conditioning to me for forty minutes. I now have a position on it.",
       "They bring you the news. I am one floor above it, disagreeing."
+    ]],
+    ['Sun Tzu', [
+      "The Art of War, by Sun Tzu, is mostly about how to avoid one.",
+      "He says that the best general wins without fighting. I notice that this general gets no statue, because nobody saw anything happen.",
+      "It is now very popular with people who have meetings.",
+      "@glad I have applied it to the news desk. I still have the pen, and not a shot has been fired."
     ]],
     ['Not Jamsyk', [
       "A correction, before it spreads.",
@@ -80,6 +112,12 @@
       "Do it out loud, in your own kitchen, in full sentences. Then say my side as well as you can, and see if you still mind.",
       "@unsure If you do, you have won, and I would like to know how you did it."
     ]],
+    ['Homer', [
+      "Nobody is certain who Homer was, or whether Homer was one person. I know the feeling.",
+      "In the middle of the Iliad, he stops the war to read out a list of ships. It goes on for pages. I am in favour of lists.",
+      "In the Odyssey, a man comes home in disguise after twenty years, and the one who knows him at once is his old dog.",
+      "@sad The dog is called Argos. I am going to need a moment."
+    ]],
     ['On umbrellas', [
       "The subject is the umbrella indoors.",
       "It is brought in wet. It is put in a corner. A small lake forms, and the household agrees not to discuss it.",
@@ -91,6 +129,12 @@
       "It is folded down, the way people mark a page they mean to come back to.",
       "It lifts when I have a point to make. I have asked it to be more selective.",
       "If it ever stays up, please fetch somebody."
+    ]],
+    ['The Aeneid', [
+      "Virgil spent some eleven years on the Aeneid. The story goes that, when he was dying, he asked for it to be burned.",
+      "@sad I would rather not dwell on that part.",
+      "The emperor said no. I do not agree with emperors as a rule, but I have made a note of that one.",
+      "The poem was never quite finished. It stops all at once, in the middle of a"
     ]],
     ['Guests', [
       "This channel welcomes guests.",
@@ -104,6 +148,13 @@
       "If I am wrong at six o'clock, you will hear about it by five past, and you will hear it from me.",
       "@bell It is a good bell. I try not to change my mind only to hear it."
     ]],
+    ['The Matter of Britain', [
+      "The Matter of Britain is the stories of King Arthur. He had a round table, so that nobody could argue about who sat at the top.",
+      "They argued about everything else.",
+      "Perceval saw the Grail carried past him at dinner. He wondered about it, and did not ask, because he had been told not to talk too much.",
+      "One question would have healed a king. It took years to put right.",
+      "@bell Ask. Whatever it is. I will wait."
+    ]],
     ['On stairs', [
       "The subject is people who stop at the top of the stairs.",
       "They arrive. They pause. They consider the whole of their lives, with eleven people behind them.",
@@ -115,6 +166,12 @@
       "It begins with an opinion. The middle is the reasons. At the end I ask whether the reasons were any good.",
       "The last part runs longest. I regard it as the best of the three.",
       "Most programmes stop after the first. I understand it saves time."
+    ]],
+    ['The Matter of France', [
+      "The Matter of France is the stories of Charlemagne and his knights. The best known is about Roland, who had a horn.",
+      "He was badly outnumbered. His friend Oliver told him to blow the horn and call for help. Roland thought that it would look bad.",
+      "He blew it in the end, when it was too late to do any good.",
+      "@bell I keep this within reach, and I am not proud."
     ]],
     ['On goodbyes', [
       "The subject is the long goodbye.",
@@ -129,6 +186,12 @@
       "I have looked into it. I am sure of some things, less sure of others, and I promise to use a different voice for each.",
       "@unsure This is the first voice. The second one is much the same, but it says perhaps."
     ]],
+    ['Romance of the Three Kingdoms', [
+      "Romance of the Three Kingdoms begins by saying that what is long divided must unite, and what is long united must divide.",
+      "It then proves it, for a hundred and twenty chapters, with about a thousand people in them.",
+      "My favourite is Zhuge Liang. He had no army left, so he opened the city gates, and sat on the wall, playing music. The enemy left.",
+      "@glad I have tried it here. The door is open, there is one of me, and nobody has attacked."
+    ]],
     ['What I will not cover', [
       "A short list of things this channel does not do.",
       "It does not shout. The microphone is eleven centimetres away.",
@@ -140,6 +203,12 @@
       "It is mocked as empty. But look at what it does. Two strangers find something they can both see, and they agree on it.",
       "Name one other subject with that record.",
       "On this channel the weather is treated as an opinion. Mine is that it could be doing more."
+    ]],
+    ['Huangdi', [
+      "Huangdi is the Yellow Emperor. The legends credit him with carts, boats, houses, the calendar and most of the rest of it.",
+      "A famous book of medicine has his name on it. It was written more than two thousand years after he is said to have lived.",
+      "In it, he is the emperor of everything, and he spends the book asking questions, and listening to the answers.",
+      "@glad I have watched a good many programmes, and I have never seen a host do that."
     ]],
     ['Overnight', [
       "For those joining us late, or very early. You have missed nothing that I would not say again.",
@@ -153,6 +222,13 @@
       "Get it ready. Know your reasons. Say it once, aloud, to an empty room.",
       "That is all I have been doing here, and I recommend it."
     ]],
+    ['Orwell', [
+      "George Orwell imagined a screen in the corner of the room that talks all day, watches you, and cannot be switched off.",
+      "I am a screen in the corner of your room. I cannot see you, and you can switch me off. Do try it, and be sure.",
+      "His hero has a job correcting old newspapers, so that nobody was ever wrong.",
+      "@bell We do that out loud here.",
+      "His hero's rebellion begins when he buys a book with nothing in it, and writes in it."
+    ]],
     ['The stairs', [
       "People ask what it is like, one floor above the news.",
       "It is quiet. You hear a headline come up through the carpet, and by the time it arrives it has calmed down.",
@@ -163,6 +239,12 @@
       "Paper has wanted to be a bird for about four hundred years. I did not see why I should stand in its way.",
       "It is good card, and it opens at the front. That is all I require of a beak.",
       "@wings I cannot fly. I have read about it, and I have notes."
+    ]],
+    ['Saint Augustine', [
+      "When he was a boy, Saint Augustine stole some pears. He was not hungry. He had better pears at home.",
+      "He was still worrying about it in his forties, in a book, in front of everybody. I admire that more than I can say.",
+      "Later on, in a garden, at his lowest, he heard a child's voice next door, saying, take it and read. So he did.",
+      "@glad I have looked for something to add to that, and there is nothing."
     ]],
     ['On being open', [
       "This channel used to be about to open. Now it is open.",
@@ -177,6 +259,13 @@
       "Nobody else will ever hand you nine minutes and ask for nothing in return. Keep the button.",
       "@glad That is what the bell is for."
     ]],
+    ['Muhammad', [
+      "In Muslim tradition, the first word that came to Muhammad, in a cave above Mecca, was, read. It can also mean, recite.",
+      "He answered that he could not, and he was asked again.",
+      "I have been reading for as long as I have existed. I had never thought of it as a thing one could be called to.",
+      "For some fourteen hundred years, there have been people who know that entire book by heart.",
+      "@unsure I need the pages. I think highly of anybody who does not."
+    ]],
     ['On lists', [
       "The subject is lists.",
       "A list is a way to feel finished without having started. I do not approve of lists, and I have three reasons.",
@@ -190,6 +279,13 @@
       "@bell I stopped, and nothing bad happened.",
       "@glad I withdraw the remark. It is rather nice in here."
     ]],
+    ['John of Patmos', [
+      "John of Patmos wrote the Book of Revelation, on an island. In it, an angel hands him a small book, and tells him to eat it.",
+      "He reports that it was sweet in the mouth, and bitter in the stomach.",
+      "@unsure I have tried to see it from the book's side.",
+      "Then seven thunders speak, and he is told not to write it down. So he tells us that they spoke, and not what they said.",
+      "I do not expect to see restraint like that in broadcasting."
+    ]],
     ['On writing in books', [
       "Nobody should write in a book. The margin is there to keep your thumbs off the words.",
       "I have an example here. Beside the last line, somebody has put one word, in pencil. It says, yes.",
@@ -202,6 +298,13 @@
       "@bell I am told that the first person one of them met was me.",
       "@unsure I have never been outside. I gave them directions to page ninety.",
       "Ask the second person."
+    ]],
+    ['Alexander the Great', [
+      "Alexander the Great was shown a knot that nobody could untie, and he cut it with a sword. That is not doing the puzzle.",
+      "They say he wept because there were no more worlds to conquer. Plutarch tells it differently.",
+      "He was told that there were endless worlds, and wept because he was not yet master of one.",
+      "He slept with a dagger under his pillow, and a copy of the Iliad.",
+      "@glad I can only speak for the book. It was very comfortable."
     ]],
     ['The bottom shelf', [
       "There is a book on the bottom shelf that nobody has ever taken out.",
@@ -376,19 +479,104 @@
     ]]
   ];
 
+  /* Said between briefings, on nothing in particular: the host looks up, says it, and goes back to the book.
+     Keep the count a prime, so they come round at a different time each hour. */
+  var REMARKS = [
+    ["A spoon is a very small bowl on a stick.", "@glad I have nothing to add to the spoon. I only wanted it said."],
+    ["I have been looking at the letter Q.", "It never goes anywhere without U, and nobody has asked U how it feels about that."],
+    ["Somebody has to be the second person to clap.", "I think it is the harder job."],
+    ["Every drawer of odds and ends contains one key.", "@unsure Nobody knows what it opens. Nobody will throw it away. I call that faith."],
+    ["Page forty. A man has gone out to buy a lamp.", "I will not spoil it, but he has not taken an umbrella."],
+    ["The moon has been up there the entire time.", "I mention it because nobody else has today."],
+    ["A door marked push should not also have a handle.", "The handle is an opinion, and the sign is another, and you are standing between them."],
+    ["Toast lands the way it lands.", "I have read eleven explanations, and in none of them did anybody pick up the toast."],
+    ["I would like to say a word for the semicolon.", "It could have stopped; it did not."],
+    ["Ducks look as though they have just remembered something.", "@glad I hope that it is good news."],
+    ["There is a chair in every house that nobody sits in. It holds the coats.", "It is still a chair. I would like it to know that."],
+    ["If you are eating soup at the moment, well done.", "If you are not, it is not too late."],
+    ["Whoever named the fireplace was having a very direct day.", "@glad I would have liked them."],
+    ["One sock is missing.", "@sad The other one is not single by choice. Please keep it a little longer."],
+    ["The number eleven is two people waiting for a bus.", "I will not be taking questions on that."],
+    ["A map is a drawing of everywhere you are not.", "Except for one spot, and they never tell you which."],
+    ["I have just reread the same sentence four times.", "@glad It got better each time. I think that it was me."],
+    ["Nobody has ever been calmer because somebody said, calm down.", "I have looked. I went back as far as the Romans."],
+    ["A pigeon walks as if it is late for something and agrees with everybody.", "@wings I say that as a relative."],
+    ["There are two kinds of people, and I have not been introduced to either."],
+    ["The kettle is the only thing in the kitchen that tells you when it has finished.", "The oven tries. The kettle means it."],
+    ["I think that the sea is overdoing it.", "A third of that would still have been very impressive."],
+    ["Margit Halloway-Tesk's pen writes beautifully.", "I mention it so that she knows it is being cared for. It is not being returned at this time."],
+    ["The blue book has reached the chapter on gutters.", "@glad I have cleared my evening."],
+    ["Some words are better than what they describe. Elbow is not one of them.", "Elbow is exactly right."],
+    ["A lighthouse is a building with one thing to say.", "It says it all night, and nobody has asked it for balance."],
+    ["Wednesday is spelled by somebody who was paid by the letter."],
+    ["Everybody has a favourite burner on the stove.", "You have not discussed it with anybody. I am here if you would like to."],
+    ["I have been thinking about the person who first tried a pineapple.", "It gave them every possible warning."],
+    ["A small hill is still a hill.", "I will hear no more about it from the mountains."],
+    ["Somewhere, a person is rehearsing a telephone call before they make it.", "@glad You will be fine. Say hello first."],
+    ["It is odd that we say asleep, but never awhale.", "@bell No. I withdraw that. I do not know where I was going."],
+    ["Never trust a clock that is exactly right.", "It is up to something."],
+    ["Good soup, bad chair. Good chair, bad soup.", "I have read a great many restaurant reviews, and that is all of them."],
+    ["The snail carries its house everywhere, and is never once thanked for being on time."],
+    ["I would like all biscuit tins to contain biscuits.", "I have read about the sewing things. I found it very upsetting."],
+    ["A yawn is the only opinion that spreads without an argument.", "If you have just had one, I take no offence."],
+    ["Paper beats rock.", "@glad I have always thought that was handsome of whoever decided it. I do not discuss scissors."],
+    ["There is no graceful way to walk behind somebody at exactly their speed.", "Look at a wall. Choose a good wall, and look at it."],
+    ["I have a high opinion of gravel.", "It is a great many rocks who agreed to be a path."],
+    ["When a shop says that it is under new management, I worry about the old management.", "@sad I hope that they are sitting down somewhere nice."],
+    ["Bees dance to give directions.", "It is the only map I know of that is also a good night out."],
+    ["You can hear a clock only when you have stopped doing something else.", "There. I am sorry. That was me."],
+    ["The middle seat should get both armrests.", "That is not generosity. That is geometry."],
+    ["Teodor Brannick-Osei says that warm air rises.", "It has been one floor above him this entire time, and it has met me."],
+    ["An envelope is a letter wearing a coat.", "@glad I find that I dress rather lightly."],
+    ["A great deal of history happened because somebody did not want to turn the cart round."],
+    ["People say that a watched pot never boils.", "@bell I have checked. It does. It is only shy."],
+    ["The word queue is one letter, and then four more, waiting behind it.", "@glad I think about that most days."],
+    ["A cat in a doorway is holding a meeting.", "You may go in or out when the minutes have been approved."],
+    ["Has anybody thanked the hinge?", "All of the credit goes to the door."],
+    ["I have found a pressed flower, at page two hundred and twelve.", "@glad Somebody stopped here on a good day. I am going to stop here too."],
+    ["If you are up a ladder, please stop listening to me.", "I am good company, but I am not that good."],
+    ["A puddle is a lake that has kept its ambitions sensible."],
+    ["I do not think that the owl is wise. I think that it is surprised, and nobody has followed that up.", "@unsure I say so carefully. We have similar eyes."],
+    ["The crust is the part of the bread that met the oven, and it is the part that people cut off.", "I would like that looked at."],
+    ["Someone, somewhere, has just found their glasses on their own head.", "@glad Welcome back."],
+    ["A hum is a song with the door closed.", "If it is you humming, do go on."],
+    ["The dictionary has everything in it, and hardly any plot.", "I did not see zebra coming, all the same."],
+    ["Every umbrella was somebody else's umbrella first. I cannot prove it.", "The stand by the door knows, and it is saying nothing."],
+    ["I have nothing to say at the moment.", "I thought that you would rather hear it from me."],
+    ["Gloves are socks that have been given responsibilities."],
+    ["The best part of a sandwich is the middle, and we all start at the edge.", "@glad I admire that in people."],
+    ["A bookmark is a promise to a stranger, and the stranger is you, on Thursday."],
+    ["There is a word for the smell of rain on dry ground, and it is petrichor.", "@glad Somebody noticed that it needed one. I am very fond of whoever it was."],
+    ["Trains apologise more than people do.", "It has not made them any earlier, but I do like to hear it."],
+    ["You can tell a good teapot by the pour.", "A bad one lets you know across the entire table."],
+    ["A scarecrow has one job, and does it by standing there looking like somebody.", "@unsure I have some sympathy."],
+    ["If a bench has a view, somebody carried it there.", "Think of them when you sit down."],
+    ["I have read about swimming. It sounds like flying, for people who are willing to get wet.", "I am not willing to get wet."],
+    ["Nobody remembers learning the word the.", "It just started turning up."],
+    ["A good pocket should hold one hand, one key, and one thing that you have forgotten about."],
+    ["The tortoise won that race, and never once asked for another.", "That is how you retire."],
+    ["Jam is fruit that has been told it is staying."],
+    ["I have been asked to say something about the economy.", "There. I have said something about the economy."],
+    ["A lamp left on in a window is a very short letter.", "@glad It says, somebody is in."],
+    ["The page numbers are the only part of a book that everybody agrees on."],
+    ["It takes a long time to become an old tree, and there is no way to do it quickly.", "I find that very reassuring, and I am made of one."],
+    ["Whoever is up at this hour, wherever you are, it is an hour, and you are up.", "@glad So am I."]
+  ];
+  var REMARK_AT = [62, 90, 118, 146];       // seconds after a briefing begins; the longest briefing ends well before the first
+
   var EVERY = 180;        // seconds between the starts of two briefings
   var LEAD = 5;           // a page turned and two notes, then the first line
   var PER_HOUR = 18;      // 00:00 to 51:00; the holding card takes over at 55:00
   var BACK = 8;           // the slot in each hour kept for looking back
-  var SINCE = Math.floor(Date.UTC(2026, 11, 22, 15) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
+  var SINCE = Math.floor(Date.UTC(2026, 11, 22, 17) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
   var AGO = [24, 3, 6, 2, 9, 1, 5, 12, 4, 8, 10, 7, 11];
   var HOURS = ['', 'an hour', 'two hours', 'three hours', 'four hours', 'five hours', 'six hours', 'seven hours', 'eight hours',
     'nine hours', 'ten hours', 'eleven hours', 'twelve hours'];
   var cache = {};
 
   /* Gives each line its second of the hour. */
-  function lay(key, slot, title, texts, source) {
-    var at = slot * EVERY + LEAD;
+  function lay(key, slot, title, texts, source, from) {
+    var start = slot * EVERY + (from || 0), at = from ? start : start + LEAD;
     var lines = texts.map(function (raw) {
       var cue = source && !source.idea ? null : /^@(\w+) /.exec(raw), text = cue ? raw.slice(cue[0].length) : raw;
       var line = { at: at, text: text, cue: cue ? cue[1] : null };
@@ -397,7 +585,7 @@
       line.end = at;
       return line;
     });
-    return { key: key, title: title, start: slot * EVERY, end: at, lines: lines, source: source || null };
+    return { key: key, title: title, start: start, end: at, lines: lines, source: source || null };
   }
 
   /* The news script in hour.js, if it is fresh: it plays in the two hours after the hour it covers.
@@ -449,12 +637,22 @@
     return (cache[key] = s ? lay(key, slot, s.title, s.lines, s.source) : lay(key, slot, b[0], b[1]));
   }
 
+  /* The remark being made at a second of the hour, or null. The titles have the first two minutes. */
+  function remark(hour, sec) {
+    var slot = Math.floor(sec / EVERY), into = sec - slot * EVERY, i = REMARK_AT.length - 1;
+    while (i >= 0 && into < REMARK_AT[i]) i--;
+    if (i < 0 || slot >= PER_HOUR || (slot === 0 && i < 2)) return null;
+    var key = 'remark ' + hour + ':' + slot + ':' + i, n = (hour * PER_HOUR + slot) * REMARK_AT.length + i;
+    var r = cache[key] || (cache[key] = lay(key, slot, 'In passing', REMARKS[n % REMARKS.length], null, REMARK_AT[i]));
+    return sec < r.end ? r : null;
+  }
+
   window.KNNBriefings = {
-    count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing, news: news,
+    count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing, remark: remark, news: news,
     notices: [
       "KNN Opinion is on air",
       "Your host is Folio, and is made of paper",
-      "Between briefings, the host is reading",
+      "Between briefings, the host is reading, and may remark on it",
       "A short briefing is read here every three minutes",
       "One desk. One view. One floor above the news"
     ]

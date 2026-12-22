@@ -681,7 +681,11 @@
     if (gl && gl.isContextLost()) { gl = null; models = {}; targets = {}; }
     if (!start()) return null;
     var now = performance.now(), gap = now - lastAt; lastAt = now;      // a device that cannot keep up gets a smaller picture
-    if (gap < 400 && !api.steady) { slow = slow * 0.95 + gap * 0.05; if (slow > 52 && scale > 0.45) { scale *= 0.8; slow = 34; } } else slow = 34;
+    if (gap < 3000 && !api.steady) {
+      slow = slow * 0.95 + Math.min(gap, 250) * 0.05;
+      if (slow > 52 && scale > 0.45) { scale *= 0.8; slow = 34; }
+      else if (slow > 130) { dead = true; stop(); return null; }        // still far too slow: the plain backdrop, so that the page stays usable
+    }
     sizeTo(Math.max(16, Math.round(w * scale)), Math.max(16, Math.round(h * scale)));
     w = targets.w; h = targets.h;
     var paper = !!o.paper, s = scene(o.name, paper), t = o.t || 0, e = {}, k, base = paper ? PAPER_LIGHT : {};

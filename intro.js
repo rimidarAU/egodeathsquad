@@ -619,7 +619,7 @@
   function attach(options) {
     var set = options.set, channel = options.channel, end = channel === 'special' ? SPECIAL_END : LENGTH;
     var canvas = document.createElement('canvas'), spare = document.createElement('canvas'), audio = document.createElement('audio');
-    var on = false, started = false, clock = null, last = 0, lost = false;
+    var on = false, started = false, clock = null, last = 0, lost = false, setAt = 0;
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', 'Opening titles');
     canvas.hidden = true;
@@ -631,8 +631,17 @@
     audio.addEventListener('error', function () { lost = true; });       // without the track the titles run silent
 
     function now() { return (Date.now() % 3600000) / 1000; }
+    /* The picture follows the music that is actually being heard, so the cuts land on the beat even when the
+       sound started a little late. Without sound, or when the two are far apart, it follows the clock. */
+    function shown() {
+      var t = now(), heard = audio.currentTime;
+      if (channel === 'special' && t > BREAK - 1) return t;
+      return started && !audio.paused && !audio.seeking && audio.readyState > 2 && heard > 0 && Math.abs(heard - t) < 1.5 ? heard : t;
+    }
     function sound() {
-      if (!started || lost) return;
+      if (!started) return;
+      if (lost) { lost = false; audio.load(); }    // it failed last time: try again
+      setAt = Date.now();
       audio.muted = false;
       audio.volume = 1;
       audio.playbackRate = 1;
@@ -651,8 +660,8 @@
       clock = requestAnimationFrame(draw);
       if (stamp - last < 30) return;              // about thirty frames a second
       last = stamp;
-      var t = now();
-      if (t >= end) return;
+      if (now() >= end) return;
+      var t = Math.min(shown(), end - 0.01);
       size();
       frame(canvas, channel, t, Math.floor(Date.now() / 3600000), spare);
       s.opacity = channel === 'special' ? '1' : String(1 - ramp(t, LENGTH - 2.4, LENGTH));
@@ -672,8 +681,12 @@
           canvas.hidden = !on;
           if (on) { sound(); if (clock === null) clock = requestAnimationFrame(draw); } else audio.pause();
         }
-        // keep with the clock: a slow start or a sleeping tab can leave the music behind
-        if (on && started && !audio.paused && audio.readyState > 2 && !(channel === 'special' && sec > BREAK) && Math.abs(audio.currentTime - now()) > 0.35) audio.currentTime = now();
+        // A slow start or a sleeping tab can leave the music well behind the clock, and a phone call can stop it.
+        // Put that right, but not more than once in five seconds: every correction is itself a small gap.
+        if (on && started && !lost && Date.now() - setAt > 5000 && !(channel === 'special' && sec > BREAK)) {
+          if (audio.paused && !audio.ended && now() < LENGTH - 3) sound();
+          else if (!audio.paused && !audio.seeking && audio.readyState > 2 && Math.abs(audio.currentTime - now()) > 1) { setAt = Date.now(); audio.currentTime = now(); }
+        }
         return on;
       },
       /* call inside the Start tap: plays at once if the titles are on, otherwise readies the music for the next hour */

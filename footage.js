@@ -1,7 +1,8 @@
 /* KNN: the 3D footage behind the opening titles, drawn live with WebGL.
-   Seven landmarks of the Kessari Republic, the republic itself, and the logos, props and rooms, each built here from
-   simple solids. The news channel sees them as places, from the air; the Opinion channel sees the same models as a
-   pop-up book made of printed paper. intro.js asks for one picture at a time and puts the lettering on top.
+   The seven regions of the Kessari Republic, each as a landscape and as the landmark that stands in it, the republic
+   itself, and the logos, props and rooms, all built here from simple solids. A scene can also be drawn as printed paper
+   on an open book, which is where the Opinion logo stands. intro.js asks for one picture at a time and puts the
+   lettering on top.
    Everything is worked out from the time alone, so every device shows the same frame.
    Without WebGL 2, draw() returns null and intro.js uses a plain backdrop. Letter shapes: Archivo (SIL Open Font License). */
 (function () {
@@ -701,7 +702,7 @@
   var FSG = HEAD + 'in vec3 vP,vN,vC,vL;in vec2 vU;in vec4 vS;flat in float vM;uniform vec3 uEye;out vec4 o;void main(){vec3 V=normalize(uEye-vP);float a=pow(abs(dot(normalize(vN),V)),1.6);o=vec4(vC*a,0.);}';
 
   /* ---------- the machine ---------- */
-  var gl = null, canvas = null, dead = false, progs = {}, models = {}, targets = {}, shadow = null, shSize = 2048, scale = 1, late = 0, lastAt = 0, slow = 0, vaoQ = null;
+  var gl = null, canvas = null, dead = false, progs = {}, models = {}, targets = {}, shadow = null, shSize = 2048, scale = 1, late = 0, tired = 0, lastAt = 0, slow = 0, vaoQ = null;
   function program(vs, fs) {
     var p = gl.createProgram();
     [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (s) {
@@ -829,7 +830,7 @@
       late = gap > 150 ? late + 1 : 0;                                   // one late picture is a hiccup; several in a row are not
       var share = late > 1 ? 0.25 : 0.05; slow = slow * (1 - share) + Math.min(gap, 250) * share;
       if (slow > 52 && scale > 0.45) { scale *= late > 1 ? 0.6 : 0.8; slow = 34; }
-      else if (slow > 130) { dead = true; stop(); return null; }        // still far too slow: the plain backdrop, so that the page stays usable
+      else if (slow > 130) { dead = true; tired++; stop(); return null; }        // still far too slow: the plain backdrop, so that the page stays usable
     }
     sizeTo(Math.max(16, Math.round(w * scale)), Math.max(16, Math.round(h * scale)));
     w = targets.w; h = targets.h;
@@ -899,5 +900,7 @@
     if (!start() || gl.isContextLost()) return;
     for (var i = 0; i < names.length; i++) if (!models[names[i] + (paper ? '*' : '')]) { scene(names[i], paper); return; }
   }
-  var api = window.KNNFootage = { draw: draw, prepare: prepare, stop: stop, steady: false, shots: SHOTS, vistas: VISTAS, daylight: daylight, dead: function () { return dead; } };
+  /* the titles are over. A device that was only busy this hour gets another try at the next; after a second failure it is left in peace */
+  function finish() { stop(); if (tired === 1) dead = false; slow = 34; late = 0; }
+  var api = window.KNNFootage = { draw: draw, prepare: prepare, stop: finish, steady: false, shots: SHOTS, vistas: VISTAS, daylight: daylight, dead: function () { return dead; } };
 })();

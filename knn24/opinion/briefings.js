@@ -683,21 +683,28 @@
   }
   function regular(hour, slot) { return BRIEFINGS[(hour * PER_HOUR + slot) % BRIEFINGS.length]; }
 
-  /* A second thought about something read earlier. Only even slots are looked at, as the others
-     belong to the news or to ON_AI, and not the first, which gives way to the titles. A subject is taken up in odd or in even
-     hours, never both, so it does not come round twice running. */
-  function lookBack(hour) {
+  /* A second thought about something read earlier. Only the slots that always hold an ordinary briefing are looked at.
+     The choices are worked out in order from the first hour, so that no subject comes round again within its next three turns. */
+  var thoughts = {}, recent = [], reached = SINCE;
+  function choose(hour) {
     for (var i = 0; i < AGO.length; i++) {
       var ago = AGO[(hour + i) % AGO.length];
       if (hour - ago < SINCE) continue;
       for (var j = 0; j < PER_HOUR; j += 2) {
         var slot = (hour * 2 + j) % PER_HOUR, title = regular(hour - ago, slot)[0];
-        if (slot === 0 || slot === BACK || MAJOR_AT.indexOf(slot) >= 0 || !LATER[title] || Object.keys(LATER).indexOf(title) % 2 !== hour % 2) continue;
-        var when = ago === 24 ? 'At about this time yesterday' : 'About ' + HOURS[ago] + ' ago';
-        return LATER[title].map(function (t) { return t.replace('{When}', when); });
+        if (slot === 0 || slot === BACK || MAJOR_AT.indexOf(slot) >= 0 || !LATER[title] || recent.indexOf(title) >= 0) continue;
+        return { title: title, when: ago === 24 ? 'At about this time yesterday' : 'About ' + HOURS[ago] + ' ago' };
       }
     }
     return null;
+  }
+  function lookBack(hour) {
+    for (; reached <= hour; reached++) {
+      var t = thoughts[reached] = choose(reached);
+      if (t) recent = recent.concat(t.title).slice(-3);
+    }
+    var pick = thoughts[hour];
+    return pick ? LATER[pick.title].map(function (t) { return t.replace('{When}', pick.when); }) : null;
   }
 
   /* What is read in a slot (0 to 17) of an hour counted from the epoch. Every second slot is news when there is

@@ -1,6 +1,7 @@
 /* KNN Opinion: the channel clock. Reads a briefing every three minutes with the browser's voice, and the host
    goes back to its book in between. Like KNN 24 it runs on one clock for everybody (seconds of the UTC hour), and shows a holding
-   card with the track for the last five minutes. Nothing sounds until the viewer presses Start. */
+   card with the track for the last five minutes. The hour opens with the titles (../intro.js), in place of the
+   first briefing, so the first is read at three minutes past. Nothing sounds until the viewer presses Start. */
 (function () {
   'use strict';
 
@@ -10,6 +11,7 @@
   var hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  var intro = window.KNNIntro ? window.KNNIntro.attach({ set: set, channel: 'opinion', track: '../titles.mp3' }) : null;
   var started = false;
   var utter = null, spokeAt = 0, spokeFor = 0;     // the line being spoken, and when to give up on it
   var spoken = null;                               // the last line handed to the voice
@@ -204,10 +206,10 @@
   /* ---------- the clock ---------- */
   function now() {
     var ms = Date.now(), sec = (ms % 3600000) / 1000, hour = Math.floor(ms / 3600000);
-    var slot = Math.floor(sec / B.every), b = slot < B.perHour ? B.briefing(hour, slot) : null;
+    var slot = Math.floor(sec / B.every), b = slot > 0 && slot < B.perHour ? B.briefing(hour, slot) : null;
     return { sec: sec, hour: hour, slot: slot, b: b, live: !!b && sec < b.end };
   }
-  function untilNext(n) { return n.slot + 1 < B.perHour ? (n.slot + 1) * B.every - n.sec : 3600 - n.sec; }
+  function untilNext(n) { return n.slot + 1 < B.perHour ? (n.slot + 1) * B.every - n.sec : 3600 + B.every - n.sec; }
 
   function tick() {
     var n = now(), d = new Date();
@@ -217,6 +219,7 @@
     var holding = n.sec >= BUMPER_AT;
     if (holding && !bumperOn) hush();
     showBumper(holding, n.sec);
+    if (intro) intro.update(n.sec);
 
     // a voice that never reports finishing would silence the channel
     if (utter && Date.now() - spokeAt > spokeFor) hush();
@@ -270,13 +273,14 @@
 
   function welcome(n) {
     var s = untilNext(n), when = s < 20 ? 'in a moment' : s < 90 ? 'in about a minute' : s < 150 ? 'in about two minutes' :
-      s < 210 ? 'in about three minutes' : 'at the top of the hour';
+      s < 210 ? 'in about three minutes' : 'just after the hour';
     return 'You are through to KNN Opinion. The next briefing is ' + when + '.';
   }
 
   startBtn.addEventListener('click', function () {
     started = true;
     startBtn.classList.add('done');
+    if (intro) intro.start();
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC) { audio = new AC(); if (audio.resume) audio.resume(); }
     var n = now();
@@ -289,7 +293,8 @@
       var p = track.play();
       track.pause();
       if (p && p.catch) p.catch(function () { /* expected: it was stopped */ });
-      if (hasSpeech) {
+      if (hasSpeech && intro && n.sec < intro.end) speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // the titles are playing: nothing is said, but the voice is unlocked
+      else if (hasSpeech) {
         // phones only allow speech that begins inside a tap, so something is always said here
         spoken = n.live ? lineAt(n.b, n.sec) : null;
         rung = spoken;

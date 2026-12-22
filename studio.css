@@ -283,7 +283,7 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
   top: 44px;
   right: 14px;
   z-index: 6;
-  width: 230px;
+  width: 244px;
   padding: 10px 12px 12px;
   background: rgba(7, 17, 39, 0.9);
   border: 2px solid var(--cyan);
@@ -299,7 +299,8 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
   vertical-align: middle;
 }
 .wx thead th { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
-.wx tbody th { font-weight: 700; color: var(--text); white-space: nowrap; }
+.wx tbody th { font-weight: 700; color: var(--text); }
+.wx th, .wx td { white-space: nowrap; }      /* long town names must not push the temperatures onto two lines */
 .ico { width: 20px; height: 20px; color: var(--cyan); display: block; }
 
 /* ---------- lower third: tag, headline bar, ticker ---------- */
@@ -436,9 +437,9 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .note { color: var(--dim); font-size: 12px; margin: 16px 0 0; }
 
 /* ---------- phones and narrow screens: stack the frame ---------- */
-@media (max-width: 880px) {
-  /* one picture height on every KNN channel page (also set in specialreport.css) */
-  .set { aspect-ratio: auto; height: 640px; display: flex; flex-direction: column; }
+@media (max-width: 880px) and (min-height: 501px), (max-width: 880px) and (orientation: portrait) {
+  /* one picture height on every KNN channel page, less on small phones so the whole frame fits the screen */
+  .set { aspect-ratio: auto; height: 640px; height: clamp(520px, calc(100svh - 12px), 640px); display: flex; flex-direction: column; }
   .topbar { position: relative; top: auto; left: auto; padding: 10px 10px 4px; }
   .panels { position: relative; inset: auto; display: flex; flex: 1 1 0; min-height: 0; }
   .panel { position: relative; top: auto; bottom: auto; left: auto; right: auto; height: 100%; }
@@ -465,8 +466,33 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
     border-color: var(--cyan);
     background: #071127;
   }
-  .bio-grid, .bio-grid.bio-grid-3 { grid-template-columns: 1fr; }
 }
+@media (max-width: 880px) { .bio-grid, .bio-grid.bio-grid-3 { grid-template-columns: 1fr; } }
+
+/* ---------- short windows: the 16:9 frame narrows so that it fits below the header ---------- */
+@media (min-width: 881px) and (min-height: 701px) {
+  .broadcast { max-width: calc((100vh - 195px) * 16 / 9 + 12px); margin-left: auto; margin-right: auto; }
+}
+/* shorter still: narrower than this the lettering would collide, so the picture is scaled down whole */
+@media (min-width: 881px) and (min-height: 501px) and (max-height: 700px) {
+  .broadcast { max-width: 912px; margin-left: auto; margin-right: auto; zoom: 0.61; }
+}
+@media (min-width: 881px) and (min-height: 540px) and (max-height: 700px) { .broadcast { zoom: 0.69; } }
+@media (min-width: 881px) and (min-height: 580px) and (max-height: 700px) { .broadcast { zoom: 0.76; } }
+@media (min-width: 881px) and (min-height: 620px) and (max-height: 700px) { .broadcast { zoom: 0.84; } }
+@media (min-width: 881px) and (min-height: 660px) and (max-height: 700px) { .broadcast { zoom: 0.92; } }
+
+/* ---------- phones held sideways: the full 16:9 picture, scaled down whole to fit the screen's height ---------- */
+@media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
+  .broadcast { width: 912px; margin-left: auto; margin-right: auto; zoom: 0.56; }
+  .start { font-size: 20px; padding: 18px 24px; }
+}
+@media (min-width: 610px) and (max-width: 960px) and (min-height: 320px) and (max-height: 500px) and (orientation: landscape) { .broadcast { zoom: 0.61; } }
+@media (min-width: 640px) and (max-width: 960px) and (min-height: 340px) and (max-height: 500px) and (orientation: landscape) { .broadcast { zoom: 0.65; } }
+@media (min-width: 680px) and (max-width: 960px) and (min-height: 360px) and (max-height: 500px) and (orientation: landscape) { .broadcast { zoom: 0.69; } }
+@media (min-width: 710px) and (max-width: 960px) and (min-height: 380px) and (max-height: 500px) and (orientation: landscape) { .broadcast { zoom: 0.73; } }
+@media (min-width: 750px) and (max-width: 960px) and (min-height: 400px) and (max-height: 500px) and (orientation: landscape) { .broadcast { zoom: 0.77; } }
+@media (min-width: 800px) and (max-width: 960px) and (min-height: 430px) and (max-height: 500px) and (orientation: landscape) { .broadcast { zoom: 0.82; } }
 
 @media (max-width: 720px) {
   .status, footer, .wrap { padding-left: 16px; padding-right: 16px; }
@@ -485,7 +511,7 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .bumper.show { display: block; }
 /* On phones the frame is taller than the picture. Show the whole bumper instead of cropping it, and carry
    its top and bottom colours into the space above and below so no edge shows. */
-@media (max-width: 880px) {
+@media (max-width: 880px) and (min-height: 501px), (max-width: 880px) and (orientation: portrait) {
   .bumper {
     background:
       url("bumper.png") center / contain no-repeat,
@@ -508,8 +534,10 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
   color: var(--bg);
   border: 3px solid var(--bg);
   cursor: pointer;
+  white-space: nowrap;
 }
 .start.done { display: none; }
+@media (max-width: 360px) { .start { font-size: 11px; padding: 12px 10px; } }
 .start:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
 /* heavy wear: the picture jitters and tears, only near the end of the hour */

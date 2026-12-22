@@ -149,16 +149,23 @@
     window.KNNSpeaking.b = false;
   }
 
+  /* The closing theme, from wherever the clock has got to: a device that wakes up part way through joins it there. */
+  var themeAt = 0;
+  function playTheme() {
+    themeAt = Date.now();
+    track.muted = false;
+    track.currentTime = Math.max(0, (Date.now() % 3600000) / 1000 - BUMPER_AT);
+    var p = track.play();
+    if (p && p.catch) p.catch(function () { /* blocked until a tap */ });
+  }
+
   function setBumper(on) {
     if (on === state.bumperOn) return;
     state.bumperOn = on;
     if (bumper) bumper.classList.toggle('show', on);
     if (track) {
       if (on && state.started) {
-        track.muted = false;
-        track.currentTime = 0;
-        var p = track.play();
-        if (p && p.catch) p.catch(function () {});
+        playTheme();
       } else {
         track.pause();
       }
@@ -283,6 +290,20 @@
   function hourKey(d) { return Math.floor(d.getTime() / 3600000); }
   function secOfHour(d) { return Math.floor((d.getTime() % 3600000) / 1000); }
 
+  /* the opening titles: the first 1:56 of every hour. A page that loads this file without intro.js gets it from here. */
+  var intro = null, home = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
+  function addIntro() {
+    var picture = document.querySelector('.set');
+    if (!intro && window.KNNIntro && picture) intro = window.KNNIntro.attach({ set: picture, channel: 'news', track: home + 'titles.mp3' });
+  }
+  addIntro();
+  if (!intro) {
+    var more = document.createElement('script');
+    more.src = home + 'intro.js';
+    more.onload = function () { addIntro(); if (intro && state.started) intro.start(); };
+    document.body.appendChild(more);
+  }
+
   function tick() {
     var d = new Date();
     var sec = secOfHour(d);
@@ -301,7 +322,13 @@
     setBumper(inBumper);
     // safety: the track may only play inside the bumper window
     if (!inBumper && track && !track.paused) forceEndOfBumper();
-    if (inBumper) { stopSpeech(); return; }
+    if (inBumper) {
+      stopSpeech();
+      // stopped by a phone call or the like: take it up again (but not in the last seconds, where it may have finished)
+      if (state.started && track && track.paused && !track.ended && sec < 3595 && Date.now() - themeAt > 5000) playTheme();
+      return;
+    }
+    if (intro && intro.update(sec)) return;       // the script begins when the titles are over
     trySpeak(sec);
   }
 
@@ -309,16 +336,14 @@
     startBtn.addEventListener('click', function () {
       state.started = true;
       initHum();
+      if (intro) intro.start();
       var d = new Date();
       var sec = secOfHour(d);
       if (track && sec >= BUMPER_AT) {
         // pressed during the bumper: start the track at the matching point
         state.bumperOn = true;
         if (bumper) bumper.classList.add('show');
-        track.muted = false;
-        track.currentTime = sec - BUMPER_AT;
-        var p2 = track.play();
-        if (p2 && p2.catch) p2.catch(function () {});
+        playTheme();
       } else if (track) {
         // unlock audio for later: play it silenced and pause at once, so the music is never heard on Start
         track.muted = true;
@@ -329,8 +354,8 @@
       if (hasSpeech) {
         speechSynthesis.getVoices();
         chosen = null;
-        if (sec >= BUMPER_AT) {
-          // nothing to say during the bumper, but speech must still be unlocked by this tap for later
+        if (sec >= BUMPER_AT || (intro && sec < intro.end)) {
+          // nothing to say during the bumper or the titles, but speech must still be unlocked by this tap for later
           try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* ignore */ }
         } else {
           trySpeak(sec, true);         // the first line starts inside the tap itself
@@ -344,7 +369,9 @@
 
   // phones pause speech when the page is hidden; pick it up again when it comes back
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && hasSpeech) { try { speechSynthesis.resume(); } catch (e) { /* ignore */ } }
+    if (document.hidden) return;
+    if (hasSpeech) { try { speechSynthesis.resume(); } catch (e) { /* ignore */ } }
+    if (hum && hum.ctx.state !== 'running' && hum.ctx.resume) hum.ctx.resume();      // the hum stops with the page on some phones
   });
 
   tick();

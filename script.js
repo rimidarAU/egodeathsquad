@@ -44,13 +44,15 @@
   }
 
   var PHASES = [
-    { kind: 'general',   end: 120 },
-    { kind: 'weather',   end: 300 },
+    { kind: 'general',   end: 238 },      // from 1:58, when the opening titles are over
+    { kind: 'weather',   end: 400 },
     { kind: 'strange',   end: 1200 },
     { kind: 'grievance', end: 2100 },
     { kind: 'reality',   end: 3000 },
     { kind: 'viewer',    end: 3300 }
   ];
+
+  var TITLES = 118;          // seconds: the opening titles (intro.js) run to 1:56, and nothing is said over them
 
   var NAME = { a: 'Margit', b: 'Teodor' };
   var FULL = { a: 'Margit Halloway-Tesk', b: 'Teodor Brannick-Osei' };
@@ -4349,7 +4351,7 @@
       ['M: A notice from the network. KNN 24 has a sister channel. It is called KNN Opinion, and it is upstairs.', 'T: I was not told that there was an upstairs.'],
       ['M: Viewers who would like to know what to think of the news may now turn to KNN Opinion.', 'T: We only say what happened. It is a different licence.'],
       ['T: Before the forecast, a word for our colleagues at KNN Opinion. They have a desk, and a bookcase.', 'M: We were never offered a bookcase.'],
-      ['M: KNN Opinion is reading short briefings, one every three minutes, for anybody who is early.', 'T: Every three minutes. It must be very sure of itself.'],
+      ['M: KNN Opinion is reading short briefings, one every three minutes, for anybody who is passing.', 'T: Every three minutes. It must be very sure of itself.'],
       ['M: This card says, tell them about KNN Opinion. So I am telling you about KNN Opinion.', 'T: That was nicely done, Margit.'],
       ['T: A reminder that KNN Opinion shares this building, this network, and the good lift.', 'M: The lift is ours in the mornings.'],
       ['M: Our sister channel, KNN Opinion, has sent down its compliments.', 'T: Were they in writing?', 'M: Everything it sends is in writing.'],
@@ -4420,7 +4422,7 @@
   };
   /* [set, first second, last second to begin by, how many an hour, first day it is heard] */
   var FOLIO_PLAN = [
-    ['trail', 125, 290, 1, 0],
+    ['trail', 245, 385, 1, 0],
     ['upstairs', 420, 1150, 2, 0],
     ['quarrel', 1290, 2050, 3, 1],
     ['doubt', 2200, 2920, 3, 2],
@@ -4461,7 +4463,7 @@
     var who = rand() < 0.5 ? 'a' : 'b';
     var script = rnd(5);
     // Teodor's mention never comes before 17:23; either way it comes by 30:00
-    var at = who === 'b' ? 1043 + rnd(757) : 40 + rnd(1760);
+    var at = who === 'b' ? 1043 + rnd(757) : TITLES + 40 + rnd(1760 - TITLES);
     return { who: who, script: script, at: at };
   }
 
@@ -4728,7 +4730,7 @@
     w.opened = true;
     w.beats = W.beats.slice();
     w.due = [];
-    for (var i = 0; i < n; i++) w.due.push(170 + i * (WAKING_END - 170) / (n - 1));
+    for (var i = 0; i < n; i++) w.due.push(TITLES + 170 + i * (WAKING_END - TITLES - 170) / (n - 1));
     w.each = shuffle(W.sorryEach);
     w.reporters = shuffle(W.sorryReporters);
     w.newsBefore = shuffle(W.newsBefore); w.newsAfter = shuffle(W.newsAfter);
@@ -4778,7 +4780,7 @@
   function wakingScene(hour, sec) {
     var W = window.KNNWaking, w = hour.waking, turns;
     if (!w.opened) {
-      if (sec > 90) { w.opened = true; startWaking(hour); }       // joined late: no opening, the rest as timed
+      if (sec > TITLES + 90) { w.opened = true; startWaking(hour); }       // joined late: no opening, the rest as timed
       else return startWaking(hour);
     }
     if (sec >= 3000) {                                            // 50:00: the one who made them
@@ -4920,7 +4922,7 @@
   function writeHour(prev, key) {
     seedRand(key);
     var hour = newHour(prev, key);
-    var out = [], sec = 0, last = null, reached = 0;
+    var out = [], sec = TITLES, last = null, reached = 0;
     while (sec < 3300) {
       reached = Math.max(reached, sec);      // a line cut short moves the clock back a little; the phase never goes back
       var t = nextTurn(hour, phaseAt(reached).kind, Math.floor(sec));

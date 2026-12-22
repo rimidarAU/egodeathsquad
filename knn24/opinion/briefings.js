@@ -2,7 +2,8 @@
    REMARKS in the gaps.
    When hour.js holds a fresh news script, its segments take every second slot. When it does not, those slots go to ON_AI.
    KNN 24 talks about some of these (the pen, the air conditioning, the bell, the complaint), so keep them in step.
-   A line may begin with a cue, which is acted and never spoken: @bell (rings it first), @glad, @unsure, @sad, @wings. */
+   The library in scripts.js supplies the longer pieces in some slots, two remarks in three, and everything said from 50:00.
+   A line may begin with a cue, which is acted and never spoken: @bell (rings it first), @glad, @unsure, @sad, @wings, @cross. */
 (function () {
   'use strict';
 
@@ -134,7 +135,7 @@
       "Virgil spent some eleven years on the Aeneid. The story goes that, when he was dying, he asked for it to be burned.",
       "@sad I would rather not dwell on that part.",
       "The emperor said no. I do not agree with emperors as a rule, but I have made a note of that one.",
-      "The poem was never quite finished. It stops all at once, in the middle of a line."
+      "The poem was never quite finished. It stops all at once, in the middle of a"
     ]],
     ['Guests', [
       "This channel welcomes guests.",
@@ -357,7 +358,7 @@
     ['Zoroaster', [
       "Zoroaster was a Persian prophet, and nobody agrees on when he lived.",
       "His hymns, the Gathas, ask every person which side of truth and falsehood they are on.",
-      "He asked a question that everybody else was too polite to ask, and waited for the answer.",
+      "One of them is nearly all questions, and keeps saying, this I ask you, tell me truly.",
       "@unsure Nietzsche put his name on a book. Zoroaster was not consulted."
     ]],
     ['The Bardo of the Ring', [
@@ -635,12 +636,15 @@
     ["Whoever is up at this hour, wherever you are, it is an hour, and you are up.", "@glad So am I."]
   ];
   var REMARK_AT = [62, 90, 118, 146];       // seconds after a briefing begins; the longest briefing ends well before the first
+  var LIB = window.KNNScripts;
+  var DEVOTED = 3000, VERSE = 29.8;         // 50:00, when the host turns to the viewer, and the seconds kept for each of ten scripts
+  var MAJOR_AT = [2, 6, 7, 10, 14, 15];     // slots for the long pieces: 7 and 15 give way to the news
 
   var EVERY = 180;        // seconds between the starts of two briefings
   var LEAD = 5;           // a page turned and two notes, then the first line
-  var PER_HOUR = 18;      // 00:00 to 51:00; the holding card takes over at 55:00
+  var PER_HOUR = 18;      // three-minute slots before the holding card at 55:00; the last (51:00) belongs to the devotions
   var BACK = 8;           // the slot in each hour kept for looking back
-  var SINCE = Math.floor(Date.UTC(2026, 11, 22, 16) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
+  var SINCE = Math.floor(Date.UTC(2026, 11, 22, 19) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
   var AGO = [24, 3, 6, 2, 9, 1, 5, 12, 4, 8, 10, 7, 11];
   var HOURS = ['', 'an hour', 'two hours', 'three hours', 'four hours', 'five hours', 'six hours', 'seven hours', 'eight hours',
     'nine hours', 'ten hours', 'eleven hours', 'twelve hours'];
@@ -674,7 +678,7 @@
   }
 
   function onAI(key, hour, slot) {
-    var a = ON_AI[(hour * PER_HOUR / 2 + (slot >> 1)) % ON_AI.length];
+    var a = ON_AI[(hour * 6 + [1, 3, 5, 9, 11, 13].indexOf(slot)) % ON_AI.length];
     return lay(key, slot, a[0], a[1], a[4] ? { outlet: a[2], title: a[3], link: a[4], idea: true } : null);
   }
   function regular(hour, slot) { return BRIEFINGS[(hour * PER_HOUR + slot) % BRIEFINGS.length]; }
@@ -688,7 +692,7 @@
       if (hour - ago < SINCE) continue;
       for (var j = 0; j < PER_HOUR; j += 2) {
         var slot = (hour * 2 + j) % PER_HOUR, title = regular(hour - ago, slot)[0];
-        if (slot === 0 || slot === BACK || !LATER[title] || Object.keys(LATER).indexOf(title) % 2 !== hour % 2) continue;
+        if (slot === 0 || slot === BACK || MAJOR_AT.indexOf(slot) >= 0 || !LATER[title] || Object.keys(LATER).indexOf(title) % 2 !== hour % 2) continue;
         var when = ago === 24 ? 'At about this time yesterday' : 'About ' + HOURS[ago] + ' ago';
         return LATER[title].map(function (t) { return t.replace('{When}', when); });
       }
@@ -703,24 +707,49 @@
     if (cache[key]) return cache[key];
     var fresh = slot % 2 ? news(hour) : [];
     var s = fresh.length ? fresh[(slot >> 1) % fresh.length] : null;
+    var m = MAJOR_AT.indexOf(slot);
+    if (!s && m >= 0) { var long = LIB.major(hour * MAJOR_AT.length + m); return (cache[key] = lay(key, slot, long[0], long[1])); }
     if (!s && slot % 2) return (cache[key] = onAI(key, hour, slot));
     var back = slot === BACK ? lookBack(hour) : null;
     var b = back ? ['On second thoughts', back] : regular(hour, slot);
     return (cache[key] = s ? lay(key, slot, s.title, s.lines, s.source) : lay(key, slot, b[0], b[1]));
   }
 
-  /* The remark being made at a second of the hour, or null. The titles have the first two minutes. */
+  /* Every place in the hour where a remark can be made. The titles have the first two minutes, and the devotions begin at 50:00. */
+  var PLACES = [];
+  for (var p = 2; p * EVERY / 4 < DEVOTED; p++) {
+    if ((p >> 2) * EVERY + REMARK_AT[p % 4] + 25 < DEVOTED) PLACES.push((p >> 2) + ':' + p % 4);
+  }
+  var SINK = PLACES.indexOf('13:2');        // from about 41:00 the host is losing heart, and says so every second time
+  function remarkText(hour, place) {
+    var low = (place - SINK) / 2, n = hour * PLACES.length + place;
+    if (low >= 0 && low % 1 === 0) return LIB.sinking[(hour * Math.ceil((PLACES.length - SINK) / 2) + low) % LIB.sinking.length];
+    return n % 3 === 0 ? REMARKS[(n / 3) % REMARKS.length] : LIB.minor(n - Math.floor(n / 3) - 1);
+  }
+
+  /* What is said to the viewer at a second between 50:00 and 54:59: ten short scripts an hour. */
+  function devotion(hour, sec) {
+    if (sec < DEVOTED) return null;
+    var i = Math.floor((sec - DEVOTED) / VERSE);
+    if (i > 9) return null;
+    var key = 'devotion ' + hour + ':' + i, d = LIB.devotions[(hour * 10 + i) % 100];
+    if (!cache[key]) { cache[key] = lay(key, 0, d.title, d.lines, null, DEVOTED + i * VERSE); cache[key].devotion = d.kind; }
+    return cache[key];
+  }
+
+  /* The remark being made at a second of the hour, or null. */
   function remark(hour, sec) {
     var slot = Math.floor(sec / EVERY), into = sec - slot * EVERY, i = REMARK_AT.length - 1;
     while (i >= 0 && into < REMARK_AT[i]) i--;
-    if (i < 0 || slot >= PER_HOUR || (slot === 0 && i < 2)) return null;
-    var key = 'remark ' + hour + ':' + slot + ':' + i, n = (hour * PER_HOUR + slot) * REMARK_AT.length + i;
-    var r = cache[key] || (cache[key] = lay(key, slot, 'In passing', REMARKS[n % REMARKS.length], null, REMARK_AT[i]));
+    var place = PLACES.indexOf(slot + ':' + i);
+    if (place < 0) return null;
+    var key = 'remark ' + hour + ':' + slot + ':' + i;
+    var r = cache[key] || (cache[key] = lay(key, slot, 'In passing', remarkText(hour, place), null, REMARK_AT[i]));
     return sec < r.end ? r : null;
   }
 
   window.KNNBriefings = {
-    count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing, remark: remark, news: news,
+    count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR - 1, devoted: DEVOTED, briefing: briefing, remark: remark, devotion: devotion, news: news,
     notices: [
       "KNN 24 Opinion is on air",
       "Your host is Folio, who is made of paper",

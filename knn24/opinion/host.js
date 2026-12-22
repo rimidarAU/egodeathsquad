@@ -12,7 +12,7 @@
     set: function (talking, live, soon) { state.talking = talking; state.live = live; state.soon = soon; },
     word: function () { beat = 1; },
     line: function () { point = 1; },
-    mood: function (name) { state.mood = name; },    // glad, unsure, sad, wings, or null
+    mood: function (name) { state.mood = name; },    // glad, unsure, sad, wings, cross, or null
     bell: function () { rungAt = Date.now(); }
   };
 
@@ -134,6 +134,7 @@
     for (var k = 0; k < 8; k++) {
       var a = 2 * Math.PI * (k + 0.5) / 8, x = 0.17 + 0.066 * Math.cos(a), up = Math.sin(a);
       var y = 0.11 - 0.05 * (x - 0.17) + 0.066 * (up > 0 ? up * lids : up * Math.max(0.15, 0.4 + 0.6 * lids));
+      if (up > 0) y -= pose.cross * 0.6 * (0.236 - x) * up;      // cross: the lids come down towards the beak
       pts.push([side * x, y, -0.4 + (x - 0.075) * 0.68]);
     }
     return pts;
@@ -295,7 +296,7 @@
 
   /* ---------- behaviour ---------- */
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pose = { page: 0, turn: 0, wings: 0, tap: 0, crest: 0, lean: 0, open: 0, corner: 0, down: 0, yaw: still ? 0.24 : 0, tilt: 0, hand: 0, look: 0 };
+  var pose = { page: 0, turn: 0, wings: 0, tap: 0, crest: 0, lean: 0, open: 0, corner: 0, down: 0, yaw: still ? 0.24 : 0, tilt: 0, hand: 0, look: 0, cross: 0 };
   var blinkAt = 3;
   function ease(name, to, rate) { pose[name] += (to - pose[name]) * rate; }
   var READ = 32;                                     // seconds in one round of reading
@@ -313,7 +314,8 @@
     ease('turn', me.page ? 1 : 0, 0.2);
     ease('wings', mood === 'wings' || me.stretch ? 1 : 0, 0.13);
     ease('tap', since < 0.55 ? 1 : 0, since < 0.55 ? 0.42 : 0.16);
-    ease('crest', mood === 'unsure' || mood === 'sad' ? 0.72 : mood === 'glad' || me.caught ? -0.3 : 0, 0.14);
+    ease('crest', mood === 'unsure' || mood === 'sad' ? 0.72 : mood === 'glad' || me.caught ? -0.3 : mood === 'cross' ? -0.42 : 0, 0.14);
+    ease('cross', mood === 'cross' ? 1 : 0, 0.3);
     ease('lean', me.caught ? 1 : 0, 0.06);
     beat *= 0.8;
     point *= 0.985;

@@ -178,7 +178,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 @keyframes flare { 0% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); } 13% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) brightness(1.4); } 19% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); } 46% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) hue-rotate(70deg); } 54% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); } 76% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)) brightness(0.65) contrast(1.4); } 84% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); } 100% { filter: saturate(calc(1.15 + var(--vhs, 0) * 0.5)) contrast(calc(1.04 + var(--vhs, 0) * 0.2)) hue-rotate(calc(var(--vhs, 0) * -10deg)); } }
 
 /* ---------- bumper: the last five minutes of the hour, as on /knn24/ ---------- */
-.bumper { display: none; position: absolute; inset: 0; z-index: 15; background: #162350 url("../knn24/bumper.png") center / contain no-repeat; }
+.bumper { display: none; position: absolute; inset: 0; z-index: 15; background: #162350 url("../bumper.png") center / contain no-repeat; }
 .bumper.show { display: block; }
 .set.bumper-on .panels, .set.bumper-on .panel, .set.bumper-on .lower { filter: none; animation: none; }
 .testcard { display: none; position: absolute; inset: 0; z-index: 26; pointer-events: none; background: #000; }
@@ -187,7 +187,7 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 .testcard::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #c0c0c0 0 14.29%, #c0c000 14.29% 28.57%, #00c0c0 28.57% 42.86%, #00c000 42.86% 57.14%, #c000c0 57.14% 71.43%, #c00000 71.43% 85.71%, #0000c0 85.71%); }
 .testcard::after { content: ""; position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 50%; background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 100% no-repeat; }
 @media (max-width: 880px) {
-  .bumper { background: url("../knn24/bumper.png") center / contain no-repeat, linear-gradient(to bottom, rgb(10, 19, 49) 0 50%, #fff 50% 100%); }
+  .bumper { background: url("../bumper.png") center / contain no-repeat, linear-gradient(to bottom, rgb(10, 19, 49) 0 50%, #fff 50% 100%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .vhs-static, .vhs-drop, .vhs-head, .vhs-track, .set::after, .set.rolling .panel canvas, .set.unstable .panel-feed, .set.wrecked, .set.wrecked .panel-feed { animation: none; }

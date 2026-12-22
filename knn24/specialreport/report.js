@@ -315,7 +315,7 @@
     applyVhs(sec);
     setBumper(sec >= 3300);
     setTest(sec >= 3570, now);
-    window.KNNSpeaking = { a: mouth.a, b: mouth.b };   /* the anchors' mouths, read by ../knn24/studio.js */
+    window.KNNSpeaking = { a: mouth.a, b: mouth.b };   /* the anchors' mouths, read by studio.js (../studio.js) */
     if (state.bumperOn) { setUrgency(state.urg); updateTicker(); return; }
 
     if (state.mode === 'break' && now >= state.holdUntil) { state.mode = 'regular'; state.nextBreakAt = now + gapFor(state.urg); state.regAt = 0; }

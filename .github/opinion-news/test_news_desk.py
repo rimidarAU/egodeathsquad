@@ -91,6 +91,11 @@ class Script(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             desk.write_script(FakeClient({"segments": []}, stop="refusal"), "m", self.stories)
 
+    def test_page_script(self):
+        text = desk.page_script(END, [{"title": "A\u2028B"}])
+        data = json.loads(text.split("window.KNNHour = ")[1].rstrip(";\n"))
+        self.assertEqual(data, {"covers": int(START.timestamp()) // 3600, "segments": [{"title": "A B"}]})
+
     def test_report_escapes_feed_text(self):
         bad = dict(story(1), title="<img src=x> [a](b)")
         text = desk.report(START, END, [("Test", [bad], None)], [bad], [segment(1)], [], "ok")

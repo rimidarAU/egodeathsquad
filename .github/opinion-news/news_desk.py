@@ -261,8 +261,16 @@ def report(start, end, feeds, stories, passed, dropped, note):
         newest = f", newest {max(s['published'] for s in found):%d %b %H:%M}" if found else ""
         out.append(f"- {outlet}: " + (f"failed ({md(error)})" if error else f"{len(found)} stories, {fresh} in this period{newest}"))
     out += ["", f"## Headlines left after the subject filter ({len(stories)})", ""]
-    out += [f"- {md(s['outlet'])}: {md(s['title'])}" for s in stories]
+    out += [f"- {md(s['outlet'])}: {md(s['title'])} (<{s['link']}>)" for s in stories]
     return "\n".join(out) + "\n"
+
+
+def page_script(end, segments):
+    """The script as the small file the opinion page loads. `covers` is the hour the news is from, counted from the
+    epoch; the page plays it in the two hours after that and then goes back to its ordinary briefings."""
+    data = json.dumps({"covers": int(end.timestamp()) // 3600 - 1, "segments": segments}, ensure_ascii=False, indent=2)
+    return "/* Written by the news desk. Satire about real news. */\nwindow.KNNHour = " + \
+        data.replace("\u2028", " ").replace("\u2029", " ") + ";\n"
 
 
 def main():
@@ -299,10 +307,9 @@ def main():
     text = report(start, end, feeds, stories, passed, dropped, note)
     (args.out / "draft.md").write_text(text, encoding="utf-8")
     links = {s["id"]: {k: s[k] for k in ("outlet", "title", "link")} for s in stories}
-    (args.out / "draft.json").write_text(json.dumps({
-        "hour": start.isoformat(), "airable": len(passed) >= MIN_SEGMENTS,
-        "segments": [{"title": s["title"], "lines": [s["report"], *s["opinion"]], "source": links[s["story"]]}
-                     for s in passed]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    segments = [{"title": s["title"], "lines": [s["report"], *s["opinion"]], "source": links[s["story"]]} for s in passed]
+    if len(segments) >= MIN_SEGMENTS:
+        (args.out / "hour.js").write_text(page_script(end, segments), encoding="utf-8")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
             summary.write(text)

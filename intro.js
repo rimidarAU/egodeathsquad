@@ -201,7 +201,7 @@
   }
   /* the logo stands up a letter to a beat, in front of the city or on the open book */
   function logo(t, beats, back) {
-    var tall = H > W, z = (paper ? 126 : 92) * (tall ? 1.36 : 1) * (back || 1), a = 0.34 - t * 0.045;
+    var tall = H > W, z = (paper ? 126 : 92) * (tall ? Math.max(1.14, (paper ? 0.62 : 0.78) * H / W) : 1) * (back || 1), a = 0.34 - t * 0.045;
     var drawn = film({ name: 'logo', paper: paper, t: t, beats: beats, eye: [Math.sin(a) * z, (paper ? 34 : 19) + t * 0.3, Math.cos(a) * z], at: [0, paper ? 23 : 21, 0], fov: 44, dof: paper ? 0.5 : 0 });
     if (drawn) return;
     var s = Math.min(u * 4.4, H * 0.36);

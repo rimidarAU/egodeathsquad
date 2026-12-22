@@ -46,6 +46,8 @@ body {
 }
 .status { border-bottom: 1px solid var(--line); }
 footer { border-top: 1px solid var(--line); margin-top: auto; }
+footer a { color: var(--text); }
+footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .live::before {
   content: "";
   display: inline-block;
@@ -435,14 +437,15 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 
 /* ---------- phones and narrow screens: stack the frame ---------- */
 @media (max-width: 880px) {
-  .set { aspect-ratio: auto; display: flex; flex-direction: column; }
+  /* one picture height on every KNN channel page (also set in specialreport.css) */
+  .set { aspect-ratio: auto; height: 640px; display: flex; flex-direction: column; }
   .topbar { position: relative; top: auto; left: auto; padding: 10px 10px 4px; }
-  .panels { position: relative; inset: auto; display: flex; height: 260px; }
+  .panels { position: relative; inset: auto; display: flex; flex: 1 1 0; min-height: 0; }
   .panel { position: relative; top: auto; bottom: auto; left: auto; right: auto; height: 100%; }
   .panel-a { width: 36%; }
   .panel-b { width: 64%; }
-  #canvas-a { width: auto; height: 96%; }
-  #canvas-b { width: auto; height: 96%; }
+  #canvas-a { width: auto; height: 260px; }
+  #canvas-b { width: auto; height: 260px; }
   .bg-logo { font-size: 46px; top: 12%; }
   .weather { padding: 10px; }
   .wx { font-size: 10px; }
@@ -467,6 +470,8 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 
 @media (max-width: 720px) {
   .status, footer, .wrap { padding-left: 16px; padding-right: 16px; }
+  .status, .masthead .mono-label { font-size: 10px; letter-spacing: 0.06em; }
+  footer { font-size: 10px; letter-spacing: 0.06em; }   /* each part on one line, so the picture starts at the same height on every channel */
 }
 
 /* ---------- bumper (last five minutes of the hour) ---------- */
@@ -634,3 +639,8 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 @media (prefers-reduced-motion: reduce) {
   .vhs-static, .vhs-drop, .vhs-head, .set.rolling .panel, .set.unstable .panels, .set.wrecked, .set.wrecked .panels, .set.wrecked .lower { animation: none; }
 }
+
+/* the introduction takes the same room on every channel, however its words wrap */
+@media (max-width: 620px) { .lede { min-height: 4.5em; } .status { flex-direction: column; } }
+@media (max-width: 440px) { .lede { min-height: 6em; } }
+@media (max-width: 340px) { .lede { min-height: 7.5em; } }

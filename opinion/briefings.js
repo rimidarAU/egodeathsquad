@@ -157,6 +157,12 @@
       "It is quiet. You hear a headline come up through the carpet, and by the time it arrives it has calmed down.",
       "I would recommend it for most headlines. Leave them on the stairs for an hour, and see which ones still want to come in."
     ]],
+    ['The beak', [
+      "Some of you have asked about the beak.",
+      "Paper has wanted to be a bird for about four hundred years. I did not see why I should stand in its way.",
+      "It is good card, and it opens at the front. That is all I require of a beak.",
+      "I cannot fly. I have read about it, and I have notes."
+    ]],
     ['On being open', [
       "This channel used to be about to open. Now it is open.",
       "I was asked if I feel any different. The door is the same. The sign has been turned round.",

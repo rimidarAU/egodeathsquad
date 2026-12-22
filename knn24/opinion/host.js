@@ -37,6 +37,10 @@
     q[j] = o[j] + u * s + v * c;
     return q;
   }
+  function spin(p, o, axis, a) {                    // rotate about the line through o along axis
+    var v = sub(p, o), c = Math.cos(a), k = dot(axis, v) * (1 - c);
+    return add(o, add(add(mul(v, c), mul(cross(axis, v), Math.sin(a))), mul(axis, k)));
+  }
   function mirror(p) { return [-p[0], p[1], p[2]]; }
   var LIGHT = norm([-0.5, 0.7, -0.5]), FILL = norm([0.7, 0.1, -0.6]);
 
@@ -78,10 +82,9 @@
         out.push({ pts: f.split('').map(function (n) { return at(n, side); }), col: PAGE, ctr: HEAD_C, lit: 0.5, text: WRITTEN[f] ? 5 : 0 });
       });
     });
-    // the turned-down corner: it lies on the forehead, and swings out and up when lifted
-    var tip = lerp([0.05, 0.27, -0.36], [0.4, 0.66, -0.16], corner);
-    tip[2] -= 0.22 * Math.sin(Math.PI * corner);
-    out.push({ pts: [[0.03, 0.545, -0.05], [0.29, 0.31, -0.215], tip], col: LINING, ctr: null, lit: 0.12, lift: 0.3 });
+    // the turned-down corner: one stiff sheet, hinged along the crease from the crown to the brow
+    var a = [0.004, 0.565, 0.005], b = [0.245, 0.375, -0.2], hinge = norm(sub(b, a));
+    out.push({ pts: [a, b, spin([0.055, 0.3, -0.335], a, hinge, 2.2 * corner)], col: LINING, ctr: null, lit: 0.12, lift: 0.3, floor: 0.62 });
     return out;
   }
   /* rounded openings, a little lower at the outside; the upper lid comes down to read or to blink */
@@ -110,27 +113,37 @@
   })();
 
   var desk = box(-1.3, 1.3, -2.6, DESK_Y - 0.06, -0.78, 0.2, DESK_FRONT).concat(box(-1.36, 1.36, DESK_Y - 0.06, DESK_Y, -0.86, 0.24, TRIM, DESK_TOP));
-  var props = [].concat(
-    [1, -1].map(function (s) {                      // an open book
-      return { pts: [[0, DESK_Y + 0.02, -0.8], [s * 0.3, DESK_Y + 0.05, -0.8], [s * 0.3, DESK_Y + 0.05, -0.5], [0, DESK_Y + 0.02, -0.5]], col: PAGE, ctr: null, lit: 0.2 };
-    }),
-    tube([0.98, DESK_Y, -0.5], [0.98, DESK_Y + 0.05, -0.5], 0.13, 0.12, 12, METAL),
+  var book = [1, -1].map(function (s) {               // an open book
+    return { pts: [[0, DESK_Y + 0.02, -0.8], [s * 0.3, DESK_Y + 0.05, -0.8], [s * 0.3, DESK_Y + 0.05, -0.5], [0, DESK_Y + 0.02, -0.5]], col: PAGE, ctr: null, lit: 0.2, sheet: true };
+  });
+  var stand = tube([0.98, DESK_Y, -0.5], [0.98, DESK_Y + 0.05, -0.5], 0.13, 0.12, 12, METAL);
+  stand.push({ pts: stand.map(function (f) { return f.pts[3]; }), col: METAL, ctr: [0.98, DESK_Y, -0.5], lit: 0 });
+  stand = stand.concat(
     tube([0.98, DESK_Y + 0.05, -0.5], [0.68, DESK_Y + 0.5, -0.56], 0.02, 0.02, 6, METAL),
     tube([0.7, DESK_Y + 0.46, -0.555], [0.62, DESK_Y + 0.62, -0.57], 0.07, 0.06, 8, METAL)
   );
-  props.forEach(function (p) { p.plain = true; });
+  stand.forEach(function (p) { p.plain = true; });
 
+  /* An arm in stiff pieces: shoulder to elbow, elbow to cuff, and a folded hand. Lifting turns the forearm and the
+     hand, so nothing stretches on the way up. */
   function arm(side, lift) {
-    var elbow = [side * 0.74, DESK_Y + 0.13, -0.08], wrist = lerp([side * 0.46, DESK_Y + 0.12, -0.52], [side * 0.86, DESK_Y + 0.5, -0.5], lift);
-    // each point of the hand, flat on the desk and raised
-    function hand(rest, raised) { var p = lerp(rest, raised, lift); return add(wrist, [side * p[0], p[1], p[2]]); }
-    var knuckle = hand([-0.1, 0.075, -0.06], [-0.07, 0.14, -0.04]), tip = hand([-0.27, -0.05, -0.14], [0.03, 0.34, -0.02]);
-    var heel = hand([0, -0.08, -0.05], [0.09, 0, -0.04]), top = hand([0, 0.075, 0], [-0.07, -0.01, -0.02]), thumb = hand([-0.13, 0.15, 0.02], [-0.2, 0.13, -0.03]);
-    return tube(elbow, wrist, 0.14, 0.1, 5, PAGE2, 0.25).concat([
-      { pts: [top, knuckle, heel], col: PAGE, ctr: null, lit: 0.25, lift: 0.1 },
-      { pts: [knuckle, tip, heel], col: PAGE2, ctr: null, lit: 0.25, lift: 0.1 },
-      { pts: [top, thumb, knuckle], col: PAGE, ctr: null, lit: 0.25, lift: 0.08 }
-    ]);
+    function flip(p) { return [side * p[0], p[1], p[2]]; }
+    var shoulder = [0.5, -0.76, 0.02], elbow = [0.74, DESK_Y + 0.17, -0.1];
+    var fore = norm(lerp([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], lift)), wrist = add(elbow, mul(fore, 0.47));
+    var d = norm(lerp([-0.8, -0.2, -0.5], [-0.05, 1, -0.12], lift));             // where the fingers point
+    var n = lerp([0.15, 0.8, -0.75], [0, 0.1, 1], lift);                                   // the back of the hand
+    n = norm(sub(n, mul(d, dot(n, d))));
+    var across = cross(d, n);
+    function hand(along, wide, high) { return add(wrist, add(mul(d, along), add(mul(across, wide), mul(n, high)))); }
+    var a = hand(-0.03, -0.06, 0), b = hand(-0.03, 0.06, 0), c = hand(0.13, 0.085, 0.045), e = hand(0.13, -0.075, 0.045);
+    var tip = hand(0.32, 0.01, -0.035), thumb = hand(0.13, -0.2, 0.01), root = hand(0.02, -0.065, 0.01);
+    var upper = tube(shoulder, elbow, 0.05, 0.125, 6, PAGE2, 0.25), lower = tube(elbow, wrist, 0.125, 0.095, 6, PAGE, 0.25);
+    var cuff = { pts: lower.map(function (f) { return f.pts[3]; }), col: LINING, ctr: elbow, lit: 0.1 };
+    return upper.concat(lower, [cuff,
+      { pts: [a, b, c, e], col: PAGE, ctr: null, lit: 0.3, lift: 0.12, floor: 0.6 },
+      { pts: [e, c, tip], col: PAGE, ctr: null, lit: 0.3, lift: 0.12, floor: 0.6 },
+      { pts: [root, thumb, e], col: PAGE2, ctr: null, lit: 0.3, lift: 0.12, floor: 0.6 }
+    ]).map(function (f) { f.pts = f.pts.map(flip); if (f.ctr) f.ctr = flip(f.ctr); return f; });
   }
 
   /* pages drifting behind the desk, waiting to be used */
@@ -165,6 +178,7 @@
       if (P.ctr ? dot(n, sub(c, put(P.ctr))) < 0 : dot(n, c) > 0) n = mul(n, -1);
       if (dot(n, c) >= 0) return;
       var br = 0.34 + 0.52 * Math.max(0, dot(n, LIGHT)) + 0.16 * Math.max(0, dot(n, FILL));
+      br = Math.max(br, P.floor || 0);
       var warm = P.lit * light * 0.42;               // light coming through the paper
       list.push({ P: P, pts: pts.map(project), z: c[2] - (P.lift || 0),
         col: P.col.map(function (v, i) { return Math.min(255, v * br + GLOW[i] * warm) | 0; }) });
@@ -253,26 +267,35 @@
 
     if (blink === 1) {                               // pupils of ink: along the lines of the book, or out at the viewer
       [1, -1].forEach(function (side) {
-        var x = side * 0.158 + pose.look, c = project(view(place([x, 0.1 - 0.022 * pose.down, -0.4 + (Math.abs(x) - 0.075) * 0.68])));
+        var x = side * 0.158 + pose.look, c = project(view(place([x, 0.1 - 0.012 * pose.down, -0.4 + (Math.abs(x) - 0.075) * 0.68])));
+        ctx.save();
+        trace(eye(side, lids).map(place).map(function (p) { return project(view(p)); }));
+        ctx.clip();                                  // never outside the eye
         ctx.beginPath();
         ctx.arc(c[0], c[1], 1.75, 0, 2 * Math.PI);
         ctx.fillStyle = '#2a1430';
         ctx.fill();
+        ctx.restore();
       });
     }
 
     paint(desk);
-    var plate = project(view([0, -1.62, -0.8]));
+    // the nameplate, laid on the front of the desk so that it turns with it
+    var o = project(view([0, -1.62, -0.8])), px = project(view([0.1, -1.62, -0.8])), py = project(view([0, -1.72, -0.8])), k = 0.1 * FOCAL / (CAM_Z - 0.8);
+    ctx.save();
+    ctx.transform((px[0] - o[0]) / k, (px[1] - o[1]) / k, (py[0] - o[0]) / k, (py[1] - o[1]) / k, o[0], o[1]);
     ctx.fillStyle = 'rgb(220,160,60)';
-    ctx.fillRect(plate[0] - 27, plate[1] - 7.5, 54, 15);
+    ctx.fillRect(-27, -7.5, 54, 15);
     ctx.fillStyle = '#2a0f2e';
     ctx.font = "900 10px Archivo, 'Arial Black', sans-serif";
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('FOLIO', plate[0], plate[1] + 0.5);
-    paint(props);
+    ctx.fillText('FOLIO', 0, 0.5);
+    ctx.restore();
+    paint(book);
     paint(arm(1, 0));
     paint(arm(-1, pose.hand));
+    paint(stand);                                    // the microphone is nearer than the arm beside it
     var lamp = project(view([0.605, DESK_Y + 0.66, -0.57]));
     ctx.beginPath();
     ctx.arc(lamp[0], lamp[1], 2.4, 0, 2 * Math.PI);

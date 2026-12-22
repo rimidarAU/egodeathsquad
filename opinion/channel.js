@@ -256,7 +256,8 @@
     setText(el('next-time'), briefing ? 'LIVE' : pad(Math.floor(next / 60)) + ':' + pad(next % 60));
     setText(el('caption'), line ? line.text : briefing ? 'Stand by for a briefing' :
       B.notices[Math.floor(Date.now() / 12000) % B.notices.length]);
-    var talking = !!utter || (!!line && (!started || !hasSpeech));
+    var ringing = Date.now() - rungAt < 1400;         // nobody talks over the bell
+    var talking = !!utter || (!!line && !ringing && (!started || !hasSpeech));
     set.classList.toggle('speaking', talking);
     if (window.KNNHost) {
       if (line && line !== shown) window.KNNHost.line();

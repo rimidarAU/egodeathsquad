@@ -159,7 +159,7 @@
     if (b.source) {
       var note = document.createElement('p');
       note.className = 'source';
-      note.append('Satire. The story is real; the opinion is the host\u2019s. Source: ', sourceLink(b.source));
+      note.append(b.source.idea ? 'Satire. The idea is real; the opinion is the host\u2019s. Source: ' : 'Satire. The story is real; the opinion is the host\u2019s. Source: ', sourceLink(b.source));
       box.appendChild(note);
     }
   }
@@ -248,7 +248,7 @@
     showStories(n.hour);
     var source = briefing && n.b ? n.b.source : null;
     el('satire').hidden = !source;
-    if (source) setText(el('satire'), 'Satire \u00b7 Real story: ' + source.outlet);
+    if (source) setText(el('satire'), source.idea ? 'Satire \u00b7 Real idea' : 'Satire \u00b7 Real story: ' + source.outlet);
     if (n.b) { showTranscript(n.b); markTranscript(n.b, line); }
     var next = Math.ceil(untilNext(n));
     setText(el('tag'), briefing ? n.b.title : 'KNN Opinion');

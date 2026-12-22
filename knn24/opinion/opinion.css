@@ -57,7 +57,7 @@
 .opinion .chyron { border-top-color: var(--ember); }
 .opinion .chyron-b { border-top-color: var(--gold); }
 
-/* the voice, shown as a level meter, since the stand-in has no mouth */
+/* the voice, shown as a level meter, beside the name */
 .meter { position: absolute; right: 12px; bottom: 9px; height: 22px; display: flex; align-items: flex-end; gap: 3px; }
 .meter i { width: 5px; height: 100%; background: #8c1257; transform: scaleY(0.12); transform-origin: bottom; }
 .speaking .meter i { animation: level 0.55s steps(4, end) infinite alternate; }

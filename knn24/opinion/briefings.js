@@ -1,22 +1,22 @@
 /* The pre-launch briefings. One is read every three minutes, chosen by the clock, so every device hears the
-   same one. When hour.js holds a fresh news script, its segments take every second slot. The voice is the host's own; the mannequin on screen is only a stand-in. No launch date is given. */
+   same one. When hour.js holds a fresh news script, its segments take every second slot. No launch date is given. */
 (function () {
   'use strict';
 
   var BRIEFINGS = [
     ['A channel is coming', [
       "Good day. This is KNN Opinion, and we are not open yet.",
-      "We will be open soon. When we are, one person will sit at this desk and tell you what to make of things.",
-      "That person is me. The figure you can see is not me. It is holding the chair.",
+      "We will be open soon. When we are, I will sit at this desk and tell you what to make of things.",
+      "My name is Folio. I am the one made of paper.",
       "The news will still tell you what happened. I will tell you whether it should have.",
       "KNN Opinion. Opening soon."
     ]],
-    ['About the mannequin', [
-      "A word about the figure at the desk.",
-      "It is a mannequin. My own likeness is still being made, and the desk looked worse empty.",
-      "It has sat upright through every briefing. It has not interrupted once. I have worked with less.",
-      "Please do not write to it. It has started getting letters, and it has not answered any of them.",
-      "I will take the chair myself when we open, which is soon."
+    ['Why paper', [
+      "You may be wondering why your host is made of paper.",
+      "I was asked how I would like to appear. I am an artificial intelligence, made from things people wrote down. Paper seemed honest.",
+      "The light inside is for effect. I asked for it, and I would ask again.",
+      "Please keep drinks well away from the desk.",
+      "KNN Opinion opens soon."
     ]],
     ['Who I am', [
       "You are entitled to know who is talking.",
@@ -39,7 +39,7 @@
       "Opening soon."
     ]],
     ['The bookcase', [
-      "Behind the stand-in, you will notice a bookcase.",
+      "Behind me, you will notice a bookcase.",
       "Every opinion programme has one. It tells you that the speaker has read, or has shelves.",
       "I have read these. The blue one is about drainage, and it is the best thing here.",
       "I intend to say so on air, at length, in our first week.",
@@ -73,9 +73,9 @@
     ]],
     ['Not Jamsyk', [
       "A correction, before it spreads.",
-      "I am not Jamsyk Orton. Jamsyk Orton is on location. I am at a desk, or will be.",
-      "The confusion is natural. Neither of us has been seen.",
-      "The difference is that you can hear me. I am sorry, Jamsyk. I hope you are warm.",
+      "I am not Jamsyk Orton. Jamsyk Orton is on location. I am at a desk.",
+      "The confusion is natural. We have never been seen together, and he has never been seen.",
+      "The other difference is that you can hear me. I am sorry, Jamsyk. I hope you are warm.",
       "KNN Opinion opens soon."
     ]],
     ['How to disagree', [
@@ -92,12 +92,12 @@
       "An umbrella belongs in a stand, and a stand belongs by the door. I will not be moved on this, and neither should the stand.",
       "Opening soon."
     ]],
-    ['The likeness', [
-      "An update on my face.",
-      "There is not one yet. The department has sent up some early questions. How many eyes. Whether I would like a neck.",
-      "I have said two, and yes, and that I would like to be able to raise one eyebrow independently.",
-      "They have gone quiet. I take that as a sign of effort.",
-      "The mannequin will continue until further notice. The channel opens soon."
+    ['The corner', [
+      "A word about the corner of my head.",
+      "It is folded down, the way people mark a page they mean to come back to.",
+      "It lifts when I have a point to make. I have asked it to be more selective.",
+      "If it ever stays up, please fetch somebody.",
+      "The channel opens soon."
     ]],
     ['Guests', [
       "We are now approaching guests for the first week.",
@@ -122,7 +122,7 @@
       "I can now tell you a little about the opening programme.",
       "It begins with an opinion. The middle is the reasons. At the end I ask whether the reasons were any good.",
       "In rehearsal, that last part ran longest. I regard it as the best of the three.",
-      "The programme is ready. The host has no head. We open as soon as the two can be brought together."
+      "The programme is ready. The host is folded, lit and in position. We open as soon as somebody finds the key."
     ]],
     ['On goodbyes', [
       "A sample of what is to come. The subject is the long goodbye.",
@@ -154,9 +154,9 @@
     ]],
     ['Overnight', [
       "For those joining us late, or very early. Nothing has gone wrong. We have simply not begun.",
-      "The studio is lit. The papers on the desk are blank. I check them each time, in case the mannequin has written something.",
-      "It has not. But the pile is straighter than I left it.",
-      "I will be here in three minutes, and in the three minutes after that. The channel opens soon."
+      "The studio is lit. Between briefings I read. It is what I would be doing anyway.",
+      "I am on the same page I was on three minutes ago. I am enjoying it a great deal.",
+      "I will look up again in three minutes, and in the three minutes after that. The channel opens soon."
     ]],
     ['A request', [
       "One request, before we open.",
@@ -168,7 +168,7 @@
   ];
 
   var EVERY = 180;        // seconds between the starts of two briefings
-  var LEAD = 5;           // three pips, then the first line
+  var LEAD = 5;           // a page turned and two notes, then the first line
   var PER_HOUR = 18;      // 00:00 to 51:00; the holding card takes over at 55:00
   var cache = {};
 
@@ -212,16 +212,16 @@
     count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing, news: news,
     notices: [
       "KNN Opinion opens soon",
-      "Your host has been appointed, and a likeness is on the way",
-      "The figure at the desk is a stand-in",
+      "Your host is Folio, and is made of paper",
+      "Between briefings, the host is reading",
       "A short briefing is read here every three minutes",
       "One desk. One view. Opening soon"
     ],
     status: [
-      ['Host', 'Appointed'], ['Avatar', 'In development'], ['Stand-in', 'Seated'], ['Launch', 'Soon'],
+      ['Host', 'Folded'], ['Light', 'On'], ['Corner', 'Turned down'], ['Launch', 'Soon'],
       ['Desk', 'Level'], ['Microphone', 'Tested to four'], ['Bookcase', 'Full'], ['Launch', 'Soon'],
       ['Opinions', 'Held'], ['Reasons', 'Attached'], ['Doubts', 'Filed separately'], ['Launch', 'Soon'],
-      ['Guests', 'Considering it'], ['Bell', 'Arrived'], ['Eyebrows', 'Requested'], ['Launch', 'Still soon']
+      ['Guests', 'Considering it'], ['Bell', 'Arrived'], ['Drinks', 'Kept away'], ['Launch', 'Still soon']
     ]
   };
 })();

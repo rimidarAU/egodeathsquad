@@ -13,6 +13,7 @@
 .opinion .bug-logo { color: #8c1257; }
 
 .opinion .lede { max-width: 72ch; }
+.opinion .lede a { color: var(--cyan); }
 @media (min-width: 881px), (max-height: 500px) and (orientation: landscape) { .start { left: 66%; top: 71%; } }   /* on the front of the desk, in line with the host */
 .opinion .bumper.show ~ .start { left: 50%; top: 74%; }   /* clear of the logo on the holding card */
 

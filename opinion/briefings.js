@@ -637,6 +637,8 @@
   ];
   var REMARK_AT = [62, 90, 118, 146];       // seconds after a briefing begins; the longest briefing ends well before the first
   var LIB = window.KNNScripts;
+  var CHANNEL = window.KNNChannel || { name: 'KNN 24 Opinion', shift: 0 };      // a subchannel gives its own: see penrose/
+  var SHIFT = CHANNEL.shift;
   var DEVOTED = 3000, VERSE = 29.8;         // 50:00, when the host turns to the viewer, and the seconds kept for each of ten scripts
   var MAJOR_AT = [2, 6, 7, 10, 14, 15];     // slots for the long pieces: 7 and 15 give way to the news
 
@@ -644,7 +646,7 @@
   var LEAD = 5;           // a page turned and two notes, then the first line
   var PER_HOUR = 18;      // three-minute slots before the holding card at 55:00; the last (51:00) belongs to the devotions
   var BACK = 8;           // the slot in each hour kept for looking back
-  var SINCE = Math.floor(Date.UTC(2026, 11, 22, 19) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
+  var SINCE = CHANNEL.since || Math.floor(Date.UTC(2026, 11, 22, 19) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
   var AGO = [24, 3, 6, 2, 9, 1, 5, 12, 4, 8, 10, 7, 11];
   var HOURS = ['', 'an hour', 'two hours', 'three hours', 'four hours', 'five hours', 'six hours', 'seven hours', 'eight hours',
     'nine hours', 'ten hours', 'eleven hours', 'twelve hours'];
@@ -654,7 +656,7 @@
   function lay(key, slot, title, texts, source, from) {
     var start = slot * EVERY + (from || 0), at = from ? start : start + LEAD;
     var lines = texts.map(function (raw) {
-      var cue = source && !source.idea ? null : /^@(\w+) /.exec(raw), text = cue ? raw.slice(cue[0].length) : raw;
+      var cue = source && !source.idea ? null : /^@(\w+) /.exec(raw), text = (cue ? raw.slice(cue[0].length) : raw).replace('KNN 24 Opinion', CHANNEL.name);
       var line = { at: at, text: text, cue: cue ? cue[1] : null };
       if (line.cue === 'bell') { line.ring = at; at += 1.6; line.at = at; }      // the bell is given room to be heard
       at += 1.6 + text.length / 11;       // reading time, with a breath after it
@@ -678,10 +680,10 @@
   }
 
   function onAI(key, hour, slot) {
-    var a = ON_AI[(hour * 6 + [1, 3, 5, 9, 11, 13].indexOf(slot)) % ON_AI.length];
+    var a = ON_AI[((hour + SHIFT) * 6 + [1, 3, 5, 9, 11, 13].indexOf(slot)) % ON_AI.length];
     return lay(key, slot, a[0], a[1], a[4] ? { outlet: a[2], title: a[3], link: a[4], idea: true } : null);
   }
-  function regular(hour, slot) { return BRIEFINGS[(hour * PER_HOUR + slot) % BRIEFINGS.length]; }
+  function regular(hour, slot) { return BRIEFINGS[((hour + SHIFT) * PER_HOUR + slot) % BRIEFINGS.length]; }
 
   /* A second thought about something read earlier. Only the slots that always hold an ordinary briefing are looked at.
      The choices are worked out in order from the first hour, so that no subject comes round again within its next three turns. */
@@ -715,7 +717,7 @@
     var fresh = slot % 2 ? news(hour) : [];
     var s = fresh.length ? fresh[(slot >> 1) % fresh.length] : null;
     var m = MAJOR_AT.indexOf(slot);
-    if (!s && m >= 0) { var long = LIB.major(hour * MAJOR_AT.length + m); return (cache[key] = lay(key, slot, long[0], long[1])); }
+    if (!s && m >= 0) { var long = LIB.major((hour + SHIFT) * MAJOR_AT.length + m); return (cache[key] = lay(key, slot, long[0], long[1])); }
     if (!s && slot % 2) return (cache[key] = onAI(key, hour, slot));
     var back = slot === BACK ? lookBack(hour) : null;
     var b = back ? ['On second thoughts', back] : regular(hour, slot);
@@ -729,8 +731,8 @@
   }
   var SINK = PLACES.indexOf('13:2');        // from about 41:00 the host is losing heart, and says so every second time
   function remarkText(hour, place) {
-    var low = (place - SINK) / 2, n = hour * PLACES.length + place;
-    if (low >= 0 && low % 1 === 0) return LIB.sinking[(hour * Math.ceil((PLACES.length - SINK) / 2) + low) % LIB.sinking.length];
+    var low = (place - SINK) / 2, n = (hour + SHIFT) * PLACES.length + place;
+    if (low >= 0 && low % 1 === 0) return LIB.sinking[((hour + SHIFT) * Math.ceil((PLACES.length - SINK) / 2) + low) % LIB.sinking.length];
     return n % 3 === 0 ? REMARKS[(n / 3) % REMARKS.length] : LIB.minor(n - Math.floor(n / 3) - 1);
   }
 
@@ -739,7 +741,7 @@
     if (sec < DEVOTED) return null;
     var i = Math.floor((sec - DEVOTED) / VERSE);
     if (i > 9) return null;
-    var key = 'devotion ' + hour + ':' + i, d = LIB.devotions[(hour * 10 + i) % 100];
+    var key = 'devotion ' + hour + ':' + i, d = LIB.devotions[((hour + SHIFT) * 10 + i) % 100];
     if (!cache[key]) { cache[key] = lay(key, 0, d.title, d.lines, null, DEVOTED + i * VERSE); cache[key].devotion = d.kind; }
     return cache[key];
   }
@@ -758,7 +760,7 @@
   window.KNNBriefings = {
     count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR - 1, devoted: DEVOTED, briefing: briefing, remark: remark, devotion: devotion, news: news,
     notices: [
-      "KNN 24 Opinion is on air",
+      CHANNEL.name + " is on air",
       "Your host is Folio, who is made of paper",
       "Between briefings, the host is reading, and may remark on it",
       "A short briefing is read here every three minutes",

@@ -35,7 +35,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           KNN_MODEL: ${{ vars.KNN_MODEL }}
-        run: python .github/opinion-news/news_desk.py --out trial
+        run: python .github/opinion-news/news_desk.py --out trial --hours ${{ github.event_name == 'schedule' && 1 || 3 }}
       - uses: actions/upload-artifact@v4
         with:
           name: opinion-draft

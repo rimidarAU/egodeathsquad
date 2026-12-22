@@ -245,7 +245,7 @@ def report(start, end, feeds, stories, passed, dropped, note):
     out += ["## Feeds", ""]
     for outlet, found, error in feeds:
         fresh = sum(start <= s["published"] < end for s in found)
-        out.append(f"- {outlet}: " + (f"failed ({md(error)})" if error else f"{len(found)} stories, {fresh} from this hour"))
+        out.append(f"- {outlet}: " + (f"failed ({md(error)})" if error else f"{len(found)} stories, {fresh} in this period"))
     out += ["", f"## Headlines left after the subject filter ({len(stories)})", ""]
     out += [f"- {md(s['outlet'])}: {md(s['title'])}" for s in stories]
     return "\n".join(out) + "\n"
@@ -254,9 +254,10 @@ def report(start, end, feeds, stories, passed, dropped, note):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path("trial"))
+    parser.add_argument("--hours", type=int, default=1, help="how far back to look; more than one is for test runs")
     args = parser.parse_args()
     end = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
-    start = end - timedelta(hours=1)
+    start = end - timedelta(hours=args.hours)
 
     with ThreadPoolExecutor() as pool:
         feeds = list(pool.map(fetch, FEEDS.items()))
@@ -267,7 +268,7 @@ def main():
     if all(error for _, _, error in feeds):
         note, failed = "No script: every feed failed.", True
     elif len(stories) < MIN_SEGMENTS:
-        note = "No script: too few suitable stories this hour. The ordinary briefings would play."
+        note = "No script: too few suitable stories in this period. The ordinary briefings would play."
     elif not os.environ.get("ANTHROPIC_API_KEY") or not model:
         note = "Headlines only: ANTHROPIC_API_KEY or KNN_MODEL is not set, so nothing was written."
     else:

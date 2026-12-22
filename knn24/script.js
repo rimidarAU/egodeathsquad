@@ -4344,7 +4344,7 @@
        day 3  what Folio might know about the two of them (35:00 to 50:00)
        day 4  the viewer is told to go and ask (50:00 on); this is the settled state
      Folio is always 'it'. Lines are 'M: ...' for Margit and 'T: ...' for Teodor. */
-  var FOLIO_FROM = Math.floor(Date.UTC(2026, 11, 23) / 3600000);
+  var FOLIO_FROM = Infinity;      // paused: no hour mentions the channel or its host. It was to be Math.floor(Date.UTC(2026, 11, 23) / 3600000)
   var FOLIO = {
     /* 0:00 to 5:00. A courteous trail, read off a card. */
     trail: [

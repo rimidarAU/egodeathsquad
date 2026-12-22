@@ -216,12 +216,6 @@
       "Between briefings, the host is reading",
       "A short briefing is read here every three minutes",
       "One desk. One view. Opening soon"
-    ],
-    status: [
-      ['Host', 'Folded'], ['Light', 'On'], ['Corner', 'Turned down'], ['Launch', 'Soon'],
-      ['Desk', 'Level'], ['Microphone', 'Tested to four'], ['Bookcase', 'Full'], ['Launch', 'Soon'],
-      ['Opinions', 'Held'], ['Reasons', 'Attached'], ['Doubts', 'Filed separately'], ['Launch', 'Soon'],
-      ['Guests', 'Considering it'], ['Bell', 'Arrived'], ['Drinks', 'Kept away'], ['Launch', 'Still soon']
     ]
   };
 })();

@@ -13,7 +13,8 @@
 .opinion .bug-logo { color: #8c1257; }
 
 .opinion .lede { max-width: 72ch; }
-.opinion .bumper.show ~ .start { top: 74%; }   /* clear of the logo on the holding card */
+@media (min-width: 881px) { .start { left: 66%; top: 71%; } }   /* on the front of the desk, in line with the host */
+.opinion .bumper.show ~ .start { left: 50%; top: 74%; }   /* clear of the logo on the holding card */
 
 /* ---------- panels ---------- */
 .opinion .panels { bottom: 106px; }
@@ -21,12 +22,12 @@
 .opinion .panel-b {
   background: #1c0f1e url("set.svg") center bottom / cover no-repeat;
 }
-#canvas-host { width: auto; height: 94%; left: 36%; bottom: 40px; z-index: 1; }
+#canvas-host { width: auto; height: 94%; left: 50%; bottom: 40px; z-index: 1; }
 .opinion .panel-b::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 36% 42%, rgba(255, 190, 110, 0.16) 0%, rgba(20, 6, 24, 0.5) 85%);
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 190, 110, 0.16) 0%, rgba(20, 6, 24, 0.5) 85%);
 }
 
 .opinion .bg-logo { top: 15%; font-size: 84px; opacity: 0.9; }
@@ -66,11 +67,6 @@
 .speaking .meter i:nth-child(4) { animation-duration: 0.33s; }
 .speaking .meter i:nth-child(5) { animation-duration: 0.61s; }
 @keyframes level { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
-
-.opinion .weather { background: rgba(26, 8, 30, 0.92); border-color: var(--gold); }
-.opinion .weather h2 { color: var(--gold); }
-.opinion .wx th, .opinion .wx td { border-bottom-color: #4a2350; }
-.opinion .wx td { color: var(--gold); }
 
 /* ---------- lower third: the headline bar carries the spoken line, so it has room for two ---------- */
 .opinion .lower { height: 106px; }
@@ -140,22 +136,19 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .panels { bottom: auto; height: 280px; }
   .opinion .panel-a { width: 38%; }
   .opinion .panel-b { width: 62%; }
-  #canvas-host { width: auto; height: 88%; left: 50%; bottom: 34px; }
-  .opinion .panel-b::after { background: radial-gradient(ellipse at 50% 42%, rgba(255, 190, 110, 0.16) 0%, rgba(20, 6, 24, 0.5) 85%); }
+  #canvas-host { width: auto; height: 88%; bottom: 34px; }
   .opinion .bg-logo { font-size: clamp(32px, 10vw, 72px); }
   .next-label { font-size: 10px; letter-spacing: 0.04em; }
   .next-time { font-size: clamp(32px, 9vw, 60px); }
   .meter { height: 16px; right: 6px; bottom: 8px; gap: 2px; }
   .meter i { width: 3px; }
-  .opinion .weather { background: #1a081e; }
-  .opinion .wx { font-size: 12px; }
   .opinion .lower { height: auto; }
   .opinion .tag-row { height: auto; flex-wrap: wrap; align-content: flex-end; min-height: 46px; padding-right: 10px; }
   .opinion .tag.satire { margin-left: 0; font-size: 11px; }
   .opinion .headline { height: 104px; font-size: 15px; }
   .opinion .news-badge { font-size: 11px; padding: 0 8px; }
   .transcript { min-height: 340px; }
-  .start { white-space: nowrap; top: 64%; }
+  .start { white-space: nowrap; top: 256px; }   /* on the front of the desk, below the countdown */
 }
 
 @media (prefers-reduced-motion: reduce) {

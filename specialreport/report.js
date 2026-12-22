@@ -299,6 +299,27 @@
     if (u >= 3) for (var k = 0; k < 8; k++) tone(k % 2 ? 880 : 660, t + 0.6 + k * 0.5, 0.42, 'sawtooth', 0.035);
   }
 
+  /* ---------- the opening titles ----------
+     The hour opens with the KNN 24 titles, which Margit and Teodor will not sit through: from 0:58 they demand
+     that they stop, and by 1:11 the studio is back. Returns true while the titles are on. */
+  var intro = window.KNNIntro && ui.set ? window.KNNIntro.attach({ set: ui.set, channel: 'special', track: '../titles.mp3' }) : null;
+  var titlesOn = false, demanded = null;
+  function titles(sec, hour, now) {
+    var on = !!intro && intro.update(sec);
+    if (window.KNNDrone) window.KNNDrone.hold(on && sec < 68);      /* the drone returns as the music runs down */
+    if (on) {
+      intro.demands(hour).forEach(function (d) {
+        var id = hour + ':' + d.at;
+        if (now % 3600000 / 1000 >= d.at && now % 3600000 / 1000 < d.at + 2 && demanded !== id) { demanded = id; say([[d.anchor, d.text]]); }
+      });
+    } else if (titlesOn) {
+      state.regAt = state.nextBreakAt = now + 6500;                 /* they introduce the report, and it begins */
+      say(S.intro);
+    }
+    titlesOn = on;
+    return on;
+  }
+
   /* ---------- the loop ---------- */
   function tick() {
     var now = Date.now();
@@ -316,7 +337,7 @@
     setBumper(sec >= 3300);
     setTest(sec >= 3570, now);
     window.KNNSpeaking = { a: mouth.a, b: mouth.b };   /* the anchors' mouths, read by studio.js (../studio.js) */
-    if (state.bumperOn) { setUrgency(state.urg); updateTicker(); return; }
+    if (titles(sec, hour, now) || state.bumperOn) { setUrgency(state.urg); updateTicker(); return; }
 
     if (state.mode === 'break' && now >= state.holdUntil) { state.mode = 'regular'; state.nextBreakAt = now + gapFor(state.urg); state.regAt = 0; }
     if (state.mode === 'regular' && state.queue.length && now >= state.nextBreakAt) {
@@ -336,7 +357,9 @@
     ui.osd.textContent = '● LIVE';
     if (window.KNNDrone) window.KNNDrone.start(state.ac);   /* the DEFCON drone, on the same audio context */
     pickVoices();
-    if (!state.bumperOn) say(S.intro);
+    if (intro) intro.start();
+    if (titlesOn || state.bumperOn) { if (hasSpeech) speechSynthesis.speak(new SpeechSynthesisUtterance('')); }   /* unlocks the voices for later */
+    else say(S.intro);
   }
 
   if (hasSpeech) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; }

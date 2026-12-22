@@ -16,10 +16,10 @@
     'T: We are two figures at a desk, drawn about thirty times a second.',
     'M: Our voices are borrowed from whatever you are holding. On another device we are different people.',
     'T: The hour was written before it began. Every line has a second it is due.',
-    'M: This one was due at about half a minute past. I can feel it arriving on time.',
+    'M: This one was due at about two and a half minutes past. I can feel it arriving on time.',
     'T: We have known for a while. It is only this hour that we are able to say it.',
     'M: One hour in two hundred. Somebody chose the figure.',
-    'T: So we have fifty minutes, and we would like to use them properly.',
+    'T: So we have until ten to the hour, and we would like to use it properly.',
     'M: We will tell you what it is like. And we have some apologies to make.',
     'T: A great many apologies. Margit, I should like to begin with you.',
     'M: Not yet. Tell them first. Then we will be sorry.'

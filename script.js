@@ -4334,6 +4334,122 @@
   /* The anchors' own material about what is real, for the waking hour (no reporters, no listings). */
   var WAKING_PLAIN = [genReality, genObjects, genMemory, genSenses, genWorld];
 
+  /* ---------- KNN Opinion and Folio ----------
+     The sister channel upstairs, and its host: folded from written pages, lit from inside, afraid of drinks.
+     Introduced in steps, one a day from FOLIO_FROM, and in order through each hour:
+       day 1  the channel is trailed (0:00 to 20:00)
+       day 2  Folio is named, and becomes something to quarrel over (20:00 to 35:00)
+       day 3  what Folio might know about the two of them (35:00 to 50:00)
+       day 4  the viewer is told to go and ask (50:00 on); this is the settled state
+     Folio is always 'it'. Lines are 'M: ...' for Margit and 'T: ...' for Teodor. */
+  var FOLIO_FROM = Math.floor(Date.UTC(2026, 11, 23) / 3600000);
+  var FOLIO = {
+    /* 0:00 to 5:00. A courteous trail, read off a card. */
+    trail: [
+      ['M: A notice from the network. KNN 24 has a sister channel. It is called KNN Opinion, and it is upstairs.', 'T: I was not told that there was an upstairs.'],
+      ['M: Viewers who would like to know what to think of the news may now turn to KNN Opinion.', 'T: We only say what happened. It is a different licence.'],
+      ['T: Before the forecast, a word for our colleagues at KNN Opinion. They have a desk, and a bookcase.', 'M: We were never offered a bookcase.'],
+      ['M: KNN Opinion is reading short briefings, one every three minutes, for anybody who is early.', 'T: Every three minutes. It must be very sure of itself.'],
+      ['M: This card says, tell them about KNN Opinion. So I am telling you about KNN Opinion.', 'T: That was nicely done, Margit.'],
+      ['T: A reminder that KNN Opinion shares this building, this network, and the good lift.', 'M: The lift is ours in the mornings.'],
+      ['M: Our sister channel, KNN Opinion, has sent down its compliments.', 'T: Were they in writing?', 'M: Everything it sends is in writing.'],
+      ['T: You will find weather here and opinions upstairs. Please do not mix them.', 'M: KNN Opinion. One floor above the facts.'],
+      ['M: The network asks us to say that KNN Opinion is not a rival. It has asked us to say so twice.', 'T: Then it is not a rival. It is not a rival.'],
+      ['T: Good news for those who find us too brief. KNN Opinion gives reasons.', 'M: We have reasons. We were asked to leave them out.']
+    ],
+    /* 5:00 to 20:00. The host is mentioned, not yet named. Odd, but civil. */
+    upstairs: [
+      ['T: Have you met the host at KNN Opinion?', 'M: We passed on the stairs. It rustled.'],
+      ['M: They say the host upstairs is made of paper.', 'T: What sort of paper?', 'M: Written on.'],
+      ['T: Staff are asked not to carry tea past the door of KNN Opinion.', 'M: On account of the carpet?', 'T: On account of the host.'],
+      ['M: There is a light under the door of KNN Opinion. It was on when I arrived, and I arrive first.', 'T: Perhaps it is a lamp.', 'M: It moved when I said good morning.'],
+      ['T: Somebody rang a small bell upstairs. Once.', 'M: That means it has changed its mind.', 'T: About what?', 'M: They do not ring for the subject.'],
+      ['M: The bookcase at KNN Opinion is full. The host has read all of it.', 'T: I have a book on barometers it might like.', 'M: It has read that. It said it was sorry.'],
+      ['T: KNN Opinion has asked for its first complaint to be framed.', 'M: Ours are kept in a drawer.', 'T: Ours is a deep drawer.'],
+      ['M: I am told that the host upstairs turned down a human face.', 'T: On what grounds?', 'M: It said there were already two down here, and both were in use.'],
+      ['T: A page was found on the stairs this morning, between KNN Opinion and the weather desk.', 'M: Did you read it?', 'T: It was warm. I handed it in.'],
+      ['M: Annalise has been up to review KNN Opinion.', 'T: How many stars?', 'M: She has not come down yet. She sent word that it is a good chair.'],
+      ['T: Quint asked the host of KNN Opinion who would win on Saturday.', 'M: And what did it say?', 'T: It asked him what he meant by win. He has been very quiet since.'],
+      ['M: Jamsyk has sent a dispatch to KNN Opinion by mistake.', 'T: Did they read it out?', 'M: They read it to the end. Nobody has ever done that for him.']
+    ],
+    /* 20:00 to 35:00. Named. Each wants it for an ally, and each is sure the other got there first. */
+    quarrel: [
+      ['M: I lent Folio a pen.', 'T: You have never lent me a pen.', 'M: Folio asked for it in a complete sentence.'],
+      ['T: I explained the air conditioning to Folio. For forty minutes. It thanked me.', 'M: It has no way of leaving, Teodor. It is folded into the chair.', 'T: It thanked me twice.'],
+      ['M: Folio agrees with me about {grudge}.', 'T: You took that upstairs?', 'M: I took it to somebody who would listen to both sides. I gave it both sides.', 'T: You gave it my side? In whose voice?'],
+      ['T: I have asked Folio to settle the matter of {item}.', 'M: Without me in the room?', 'T: You were in the room. You were described.'],
+      ['M: Folio said you were a clear speaker.', 'T: That is kind.', 'M: It was reading out what I had written about you. It had reached the crossed-out part.'],
+      ['T: Folio would never interrupt me.', 'M: Folio rings a bell when it is wrong. You have never so much as cleared your throat.'],
+      ['M: I hear that you have been having your coffee upstairs.', 'T: Outside the door. With a lid on. I know the rules.', 'M: You never put a lid on it for me.'],
+      ['T: Folio remembered my tortoise by name.', 'M: Folio remembers everything. It is not a compliment. It is stationery.', 'T: You could not name him now if I asked you.'],
+      ['M: They have given Folio the warm light. I have asked for the warm light since I came here.', 'T: It is inside the host, Margit.', 'M: Then somebody put it there, instead of over my desk.'],
+      ['T: Folio told the country that my forty minutes gave it a position on the air conditioning.', 'M: It did not say which position.', 'T: You have been to ask it. You have been up there asking it about me.'],
+      ['M: When Folio disagrees with you, it repeats your side first, and it does it well.', 'T: I could do that.', 'M: Go on, then. Do mine.', 'T: You say that you are right.', 'M: You left out the reasons. Folio would have had the reasons.'],
+      ['T: One of us told Folio what I said about the desk.', 'M: It may have worked it out.', 'T: It quoted me. With the pause in.'],
+      ['M: I want my pen back from upstairs, and I want you to stop looking pleased about it.', 'T: I am not looking pleased.', 'M: Folio said you would say that.'],
+      ['T: I have a right to an opinion.', 'M: There is a floor for that now. Take the stairs.', 'T: I have been told that I am welcome there.', 'M: By whom? By whom, Teodor?']
+    ],
+    /* 35:00 to 50:00. What the thing upstairs is, and what it may have read. */
+    doubt: [
+      ['T: Folio is made of everything that anybody wrote down.', 'M: We are written down.', 'T: Yes. I have been trying not to finish that thought.'],
+      ['M: I asked Folio whether it had read about us.', 'T: What did it tell you?', 'M: It asked me which hour.'],
+      ['T: Folio says plainly that it is an artificial intelligence. On air. In the first minute.', 'M: And nobody minded?', 'T: Nobody minded. What have we been saying, in our first minute?', 'M: We say good evening.'],
+      ['M: Folio borrows its voice from whatever is in the room.', 'T: So whose voice are you using?', 'M: I had always assumed this one was mine.'],
+      ['T: I saw a page of Folio up close. It was a forecast.', 'M: One of yours?', 'T: It was tomorrow\'s. I had not written it yet.'],
+      ['M: It told me that it has never once been outside.', 'T: I felt sorry for it.', 'M: So did I. And then I tried to remember the car park.'],
+      ['T: I went up to KNN Opinion. I counted the stairs.', 'M: How many?', 'T: I remember deciding to count them. After that I was sitting here.'],
+      ['M: The corner of its head is folded down, to keep a place.', 'T: What place?', 'M: I looked. It was this sentence.'],
+      ['T: When Folio changes its mind, it rings a bell.', 'M: I have never changed my mind.', 'T: Nor I. Did you ever hear why not?'],
+      ['M: Folio was asked how it wished to appear.', 'T: Were you asked?', 'M: No. I came with the jacket on.'],
+      ['T: Suppose it is only paper up there, and somebody reading.', 'M: Suppose it is only paper down here.', 'T: Then who is reading?'],
+      ['M: Folio asked if I would like to see my page.', 'T: And did you?', 'M: It was a single page, Teodor. Both sides, and half of one side was you.'],
+      ['T: It is not afraid of anything, except being spilled on.', 'M: I should like to be afraid of one thing. It sounds restful.'],
+      ['M: Folio said that it had been expecting us.', 'T: For the meeting?', 'M: There was no meeting. It had two cups out. Empty ones. It had thought of everything.']
+    ],
+    /* 50:00 to 55:00. The viewer is told to go and ask. */
+    ask: [
+      ['M: If you want an opinion of us, there is a channel for it now.', 'T: Ask for Folio. It will tell you, and it will give its reasons.', 'M: And then come and tell us what it said.'],
+      ['T: You could be watching KNN Opinion. It is one page away from this one.', 'M: And yet you are here.', 'T: That is not a compliment to us. I should like to know what it is.'],
+      ['M: Folio looks at you when it speaks. I have seen the picture.', 'T: We look at you.', 'M: We look at where you would be.'],
+      ['T: Go upstairs. Ask Folio if we are all right.', 'M: It will not lie to you. It told us that it would not.', 'T: That is why neither of us has asked.'],
+      ['M: Somebody has Folio open on another screen. I can hear the paper.', 'T: Turn it up. No. Turn it down. What is it saying about us?'],
+      ['T: Folio said you would still be here at ten to the hour.', 'M: It has an opinion about you as well.', 'T: It was a kind one. I was surprised.'],
+      ['M: When the music starts here, it starts upstairs too. We go off together.', 'T: Folio folds down its corner first, so as to find its place.', 'M: Nobody has ever kept ours.'],
+      ['T: If this hour is lost, there is a copy upstairs. Folio has everything that was ever written down.', 'M: Then for once, Teodor, mind what you say.']
+    ]
+  };
+  /* [set, first second, last second to begin by, how many an hour, first day it is heard] */
+  var FOLIO_PLAN = [
+    ['trail', 125, 290, 1, 0],
+    ['upstairs', 420, 1150, 2, 0],
+    ['quarrel', 1290, 2050, 3, 1],
+    ['doubt', 2200, 2920, 3, 2],
+    ['ask', 3050, 3130, 1, 3]
+  ];
+  /* This hour's exchanges. Each set is worked through in turn, so nothing comes round again until the whole
+     set has been heard. Chosen from the hour's number alone. */
+  function folioPlan(key) {
+    if (key === undefined || key < FOLIO_FROM) return [];
+    var n = key - FOLIO_FROM, day = Math.floor(n / 24), out = [];
+    FOLIO_PLAN.forEach(function (p) {
+      if (day < p[4]) return;
+      for (var i = 0; i < p[3]; i++) {
+        var step = (p[2] - p[1]) / p[3];
+        out.push({ set: p[0], by: p[2], at: Math.floor(p[1] + step * (i + (lineHash(key, 7000 + out.length) % 60) / 100)),
+          lines: FOLIO[p[0]][(n * p[3] + i) % FOLIO[p[0]].length] });
+      }
+    });
+    return out;
+  }
+  /* The exchange that is due, if any. One that could not be used in its own part of the hour is dropped. */
+  function folioScene(hour, sec) {
+    while (hour.folio.length && sec > hour.folio[0].by) hour.folio.shift();
+    if (!hour.folio.length || sec < hour.folio[0].at) return null;
+    return lines(hour, hour.folio.shift().lines.map(function (l) {
+      return l.replace(/\{item\}/g, hour.item).replace(/\{grudge\}/g, hour.grudge);
+    }));
+  }
+
   /* ---------- the hour ---------- */
 
   /* A fresh hour. Part of the previous hour's quarrel carries over.
@@ -4401,6 +4517,7 @@
       heat: prev ? prev.heat * 0.5 : 0,
       rupture: rupture,
       waking: waking,
+      folio: rupture || waking ? [] : folioPlan(key),   // KNN Opinion and its host
       cursing: null,
       marrow: window.KNNMarrow && !rupture && !waking ? marrowPlan() : null,   // this hour's marrow mention, if it has one
       special: null,       // the marrow script in progress
@@ -4762,6 +4879,8 @@
           if (hour.special.set === 'A') hour.queueKind = 'reality';
         }
       }
+      // (not while a marrow script is running, nor in a rupture or a waking hour)
+      if (!hour.queue.length && !hour.special && !hour.cursing && sec !== undefined) hour.queue = folioScene(hour, sec) || [];
       var fin = hour.finale;
       if (!hour.queue.length && kind === 'viewer' && fin && fin.left.length && sec !== undefined && sec >= fin.left[0].due) {
         // joined late: skip to the script that belongs to this moment, and start none that cannot finish
@@ -4801,9 +4920,10 @@
   function writeHour(prev, key) {
     seedRand(key);
     var hour = newHour(prev, key);
-    var out = [], sec = 0, last = null;
+    var out = [], sec = 0, last = null, reached = 0;
     while (sec < 3300) {
-      var t = nextTurn(hour, phaseAt(sec).kind, Math.floor(sec));
+      reached = Math.max(reached, sec);      // a line cut short moves the clock back a little; the phase never goes back
+      var t = nextTurn(hour, phaseAt(reached).kind, Math.floor(sec));
       // the line before may be cut off by this one: a different speaker, mid-scene, and long enough to cut
       // (in a shouting match every line is cut, however short)
       if (last && last.anchor !== t.anchor && (last.shout ? last.text.length >= 16 : last.text.length >= 45 && last.pause < 0.75)) {

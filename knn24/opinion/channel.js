@@ -1,5 +1,5 @@
-/* KNN Opinion: the channel clock. Reads a briefing every three minutes with the browser's voice and stands by
-   in between. Like KNN 24 it runs on one clock for everybody (seconds of the UTC hour), and shows a holding
+/* KNN Opinion: the channel clock. Reads a briefing every three minutes with the browser's voice, and the host
+   goes back to its book in between. Like KNN 24 it runs on one clock for everybody (seconds of the UTC hour), and shows a holding
    card with the track for the last five minutes. Nothing sounds until the viewer presses Start. */
 (function () {
   'use strict';
@@ -226,11 +226,9 @@
     if (source) setText(el('satire'), 'Satire \u00b7 Real story: ' + source.outlet);
     if (n.b) { showTranscript(n.b); markTranscript(n.b, line); }
     var next = Math.ceil(untilNext(n));
-    setText(el('air'), briefing ? 'Briefing' : 'Standing by');
-    setText(el('osd'), briefing ? '▶ PLAY' : '■ STANDBY');
-    setText(el('tag'), briefing ? n.b.title : 'Opening soon');
-    setText(el('next-label'), briefing ? 'Briefing' : 'Next briefing');
-    setText(el('next-time'), briefing ? 'NOW' : pad(Math.floor(next / 60)) + ':' + pad(next % 60));
+    setText(el('tag'), briefing ? n.b.title : 'KNN Opinion');
+    setText(el('next-label'), briefing ? 'On now' : 'Next briefing');
+    setText(el('next-time'), briefing ? 'LIVE' : pad(Math.floor(next / 60)) + ':' + pad(next % 60));
     setText(el('caption'), line ? line.text : briefing ? 'Stand by for a briefing' :
       B.notices[Math.floor(Date.now() / 12000) % B.notices.length]);
     var talking = !!utter || (!!line && (!started || !hasSpeech));
@@ -245,7 +243,7 @@
   function welcome(n) {
     var s = untilNext(n), when = s < 20 ? 'in a moment' : s < 90 ? 'in about a minute' : s < 150 ? 'in about two minutes' :
       s < 210 ? 'in about three minutes' : 'at the top of the hour';
-    return 'You are through to KNN Opinion. We are not open yet. The next briefing is ' + when + '.';
+    return 'You are through to KNN Opinion. The next briefing is ' + when + '.';
   }
 
   startBtn.addEventListener('click', function () {

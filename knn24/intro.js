@@ -1,7 +1,8 @@
 /* KNN: the hourly opening titles, drawn live on a canvas and timed to a track of 116 seconds. The pictures are the
    3D footage of footage.js; this file cuts it to the music and sets the lettering over it.
-   The quiet opening is eight phrases of 6.2 seconds: the republic from the air, and then its seven landmarks, which
-   all get the same time. In the fast half they come round again, a beat each. No stories are told here: that is what
+   The quiet opening is the same on both channels, eight phrases of 6.2 seconds: the republic from the air, and then
+   its seven regions, the capital last. Each gets the same time, half for the country and half for the landmark that
+   stands in it. In the fast half they come round again, a beat each. No stories are told here: that is what
    the programme is for.
    Shared by /knn24/ ('news'), /knn24/tv/ ('news'), /knn24/opinion/ ('opinion') and /knn24/specialreport/
    ('special': the news titles, until the anchors insist that they stop halfway through).
@@ -104,9 +105,9 @@
   }
   function flash(t, at, a) { if (!still && t >= at && t < at + 0.35) { g.globalAlpha = (a || 0.55) * (1 - (t - at) / 0.35); rect(0, 0, W, H, '#fff'); g.globalAlpha = 1; } }
   /* ---------- the footage ---------- */
-  var paper = false;                            // the Opinion channel sees everything as a pop-up book
+  var paper = false;                            // on the Opinion channel the logo stands on an open book
   function film(o) {
-    o.paper = o.paper === undefined ? paper : o.paper;
+    o.paper = !!o.paper;
     var c = window.KNNFootage ? window.KNNFootage.draw(o, W, H) : null;
     if (c) { g.drawImage(c, 0, 0, W, H); return true; }
     sky(paper ? '#1a0720' : '#0a1230', paper ? '#5a1744' : '#22306a');       // no WebGL: a quiet backdrop, and the lettering
@@ -143,46 +144,38 @@
     text(badge, W - side - w / 2, y + h * 0.52, u * 0.46, 0, '#fff', 'center');
   }
 
-  /* the seven landmarks: model, what it is, where it is. Both channels use the same names. */
+  /* the seven regions: the landmark, what it is, where it is, and the country around it. */
   var MARKS = {
-    lighthouse: ['Orrin Bay Light', 'Orrin Bay', CYAN], harbour: ['The Customs House', 'Pale Harbour', '#5cb8ff'], bridge: ['The Viaduct', 'Dunlow Cross', LIME],
-    library: ['The Library', 'Harrowmere', YELLOW], observatory: ['The Observatory', 'Tessing Heights', RED], fountain: ['The Fountain', 'Castermouth', PINK], tower: ['The Bell Tower', 'Quillmarsh', EMBER]
+    lighthouse: ['Orrin Bay Light', 'Orrin Bay', CYAN, 'coast', 'The sea cliffs'], harbour: ['The Customs House', 'Pale Harbour', '#5cb8ff', 'islands', 'The western islands'],
+    bridge: ['The Viaduct', 'Dunlow Cross', LIME, 'valley', 'The river valley'], library: ['The Library', 'Harrowmere', YELLOW, 'fields', 'The farmland'],
+    observatory: ['The Observatory', 'Tessing Heights', RED, 'lake', 'The high lake'], fountain: ['The Fountain', 'Castermouth', PINK, 'terraces', 'The southern shore'],
+    tower: ['The Bell Tower', 'Quillmarsh', EMBER, 'capital', 'The capital']
   };
-  var NEWS_ORDER = ['lighthouse', 'harbour', 'bridge', 'library', 'observatory', 'fountain', 'tower'];
-  var OPINION_ORDER = ['library', 'fountain', 'bridge', 'observatory', 'harbour', 'lighthouse', 'tower'];
-  /* a landmark as a place: one shot from a distance, one from close by */
-  function visit(name) {
+  var ORDER = ['lighthouse', 'harbour', 'bridge', 'library', 'observatory', 'fountain', 'tower'];
+  var NOWHERE = [[0, 0, 1], [0, 0, 1], [0, 0, 0], [0, 0, 0], 40];
+  function vista(name, t, k, env) { film(path({ name: name, t: t, env: env }, ...(window.KNNFootage ? window.KNNFootage.vistas[name] : NOWHERE), k)); }
+  function landmark(name, n, t, k) { film(path({ name: name, t: t }, ...(window.KNNFootage ? window.KNNFootage.shots[name][n] : NOWHERE), k)); }
+  /* four beats of country, four of the landmark */
+  function visit(name, i) {
+    var m = MARKS[name];
     return function (t, k) {
-      var n = k < 0.5 ? 0 : 1, s = window.KNNFootage ? window.KNNFootage.shots[name][n] : [[0, 0, 1], [0, 0, 1], [0, 0, 0], [0, 0, 0], 40];
-      film(path({ name: name, t: t }, s[0], s[1], s[2], s[3], s[4], k * 2 - n));
-      place(MARKS[name][0], MARKS[name][1], k, MARKS[name][2]);
-    };
-  }
-  /* a landmark in the book: the page turns, it stands up, and it lies down again before the next page */
-  function page(name, n) {
-    return function (t, k) {
-      var o = window.KNNFootage ? window.KNNFootage.paperShot(n, k, false, name === 'tower') : {};
-      o.name = name; o.t = t; o.turn = t / 1.1; o.pop = smooth(ramp(t, 0.35, 1.9)) * (1 - smooth(ramp(t, PHRASE - 0.55, PHRASE - 0.05)));
-      film(o);
-      place(MARKS[name][0], MARKS[name][1], k, MARKS[name][2]);
+      var near = k >= 0.5, q = near ? k * 2 - 1 : k * 2;
+      if (near) landmark(name, i % 2, t, q); else vista(m[3], t, q);
+      place(near ? m[0] : m[1], near ? m[1] : m[4], near ? 0.12 + q * 0.88 : q * 0.88, m[2]);
     };
   }
   /* the fast half: every landmark again, a beat each, and then all of them together */
-  function rollCall(order) {
-    return function (t) {
-      var i = Math.min(7, Math.floor(t / BEAT + 0.001)), q = clamp((t - i * BEAT) / BEAT, 0, 1), name = order[i], o;
-      if (i === 7) { overhead(6 + q, 0.55 + q * 0.1, {}); title('KESSARI REPUBLIC', q); return; }
-      if (paper) { o = window.KNNFootage ? window.KNNFootage.paperShot(i, q, true, name === 'tower') : {}; o.name = name; o.t = i + 2 + q; }
-      else { var s = window.KNNFootage ? window.KNNFootage.shots[name][2] : [[0, 0, 1], [0, 0, 1], [0, 0, 0], [0, 0, 0], 40]; o = path({ name: name, t: i + 5 + q }, s[0], s[1], s[2], s[3], s[4], q); }
-      film(o);
-      if (!still) { g.globalAlpha = 0.5 * (1 - ramp(q, 0, 0.3)); rect(0, 0, W, H, paper ? '#ffe2b0' : '#fff'); g.globalAlpha = 1; }
-      title(MARKS[name][1].toUpperCase(), q);
-    };
+  function rollCall(t) {
+    var i = Math.min(7, Math.floor(t / BEAT + 0.001)), q = clamp((t - i * BEAT) / BEAT, 0, 1), name = ORDER[i];
+    if (i === 7) { overhead(6 + q, 0.55 + q * 0.1, {}); title('KESSARI REPUBLIC', q); return; }
+    landmark(name, 2, i + 5 + q, q);
+    if (!still) { g.globalAlpha = 0.5 * (1 - ramp(q, 0, 0.3)); rect(0, 0, W, H, '#fff'); g.globalAlpha = 1; }
+    title(MARKS[name][1].toUpperCase(), q);
   }
   function title(str, q) { foot(0.6, 0.75); text(str, W / 2, H - u * 1.35, u * 1.25 * (1.12 - 0.12 * ease(q / 0.3)), u * 14, '#fff', 'center'); }
   /* the whole republic from the air: k goes once along the coast */
   function overhead(t, k, more) {
-    var a = -0.75 + k * 1.3, wide = H > W ? 1.4 : 1, r = (paper ? 150 - k * 34 : 262 - k * 74) * wide, y = (paper ? 84 - k * 22 : 132 - k * 46) * wide, o = { name: 'republic', t: t, eye: [Math.sin(a) * r, y, Math.cos(a) * r], at: [0, 0, paper ? 2 : 6], fov: 42 };
+    var a = -0.75 + k * 1.3, wide = H > W ? 1.65 : 1, r = (232 - k * 66) * wide, y = (112 - k * 44) * wide, o = { name: 'republic', t: t, eye: [Math.sin(a) * r, y, Math.cos(a) * r], at: [0, 0, 6], fov: 42 };
     for (var n in more) o[n] = more[n];
     film(o);
   }
@@ -209,7 +202,7 @@
   /* the logo stands up a letter to a beat, in front of the city or on the open book */
   function logo(t, beats, back) {
     var tall = H > W, z = (paper ? 126 : 92) * (tall ? 1.36 : 1) * (back || 1), a = 0.34 - t * 0.045;
-    var drawn = film({ name: 'logo', t: t, beats: beats, eye: [Math.sin(a) * z, (paper ? 34 : 19) + t * 0.3, Math.cos(a) * z], at: [0, paper ? 23 : 21, 0], fov: 44, dof: paper ? 0.5 : 0 });
+    var drawn = film({ name: 'logo', paper: paper, t: t, beats: beats, eye: [Math.sin(a) * z, (paper ? 34 : 19) + t * 0.3, Math.cos(a) * z], at: [0, paper ? 23 : 21, 0], fov: 44, dof: paper ? 0.5 : 0 });
     if (drawn) return;
     var s = Math.min(u * 4.4, H * 0.36);
     if (beats >= 2) outline('KNN', W / 2, H * 0.46 - s * 0.44, s, YELLOW, 0.03);
@@ -235,7 +228,7 @@
 
   function portrait(t, id, name, notes, stripe, right, wide) {
     var sway = (right ? -1 : 1) * (6 - t * 1.6);
-    if (paper) film({ name: 'stacks', paper: false, t: t, eye: [sway * 0.6, 17, 38 - t * 1.4], at: [0, 21, -40], fov: 52 });
+    if (paper) film({ name: 'stacks', t: t, eye: [sway * 0.6, 17, 38 - t * 1.4], at: [0, 21, -40], fov: 52 });
     else film({ name: 'room', t: t, eye: [sway * 2, 17, 48], at: [sway * -0.6, 20, 0], fov: 50, dof: 0.8 });
     var tall = H > W, h = tall ? H * 0.62 : H * 0.96, side = right ? 1 : -1, slide = (1 - ease(t / 0.5)) * u * 8;
     glow(W / 2 + side * u * 3.4, H * 0.5, u * 6, stripe, 0.4);
@@ -256,7 +249,7 @@
   /* one thing on a stand, and whose it is */
   function exhibit(name, title, sub, eye, at, t) {
     var a = -0.35 + t * 0.16, c = Math.cos(a), s = Math.sin(a);
-    film({ name: name, paper: false, t: t, eye: [eye[0] * c + eye[2] * s, eye[1], eye[2] * c - eye[0] * s], at: at, fov: 42, dof: 0.7 });
+    film({ name: name, t: t, eye: [eye[0] * c + eye[2] * s, eye[1], eye[2] * c - eye[0] * s], at: at, fov: 42, dof: 0.7 });
     foot(0.5, 0.85);
     var k = ease(t / 0.3);
     text(title, W / 2 + (1 - k) * u * 5, H - u * 2.15, u * 1.15, u * 14, '#fff', 'center');
@@ -270,18 +263,20 @@
   function words(list, each, cols) {
     return function (t, k) {
       var i = Math.min(list.length - 1, Math.floor(t / each)), s = t - i * each;
-      overhead(10 + t, k, { env: paper || !window.KNNFootage ? {} : window.KNNFootage.daylight(17.2 + k * 1.6) });
-      rect(0, 0, W, H, paper ? 'rgba(30,8,32,0.45)' : 'rgba(6,10,34,0.35)');
+      // the country again behind the lettering, two beats to a view
+      var v = Math.floor(t / BEAT / 2 + 0.001), q = t / BEAT / 2 - v;
+      vista(MARKS[ORDER[v % 6]][3], 4 + t, clamp(0.35 + q * 0.3, 0, 1));
+      rect(0, 0, W, H, paper ? 'rgba(30,8,32,0.4)' : 'rgba(6,10,34,0.35)');
       list.slice(0, i + 1).forEach(function (w, n) {
         var a = n === i ? ease(s / 0.28) : 1;
         outline(w, W / 2, H * 0.48 + (n - (list.length - 1) / 2) * u * 2.7, u * 2.7 * (1.5 - 0.5 * a), cols[n], 0.032, u * 14);
       });
     };
   }
-  /* a whole day over the republic in eight beats */
+  /* a whole day over the capital in eight beats */
   function dayClock(t) {
     var turn = smooth(t / (BEAT * 7)), hour = turn * 24, i;
-    overhead(t * 3, 0.2 + t * 0.05, { env: window.KNNFootage ? window.KNNFootage.daylight(hour) : {} });
+    vista('capital', t * 3, 0.2 + t * 0.09, window.KNNFootage ? window.KNNFootage.daylight(hour) : {});
     foot(0.6, 0.8);
     var R = u * 1.5, cx = Math.max(u * 2.1, W / 2 - u * 5.9), cy = u * 2.1;
     g.beginPath(); g.arc(cx, cy, R * 1.12, 0, 7); g.fillStyle = 'rgba(8,14,40,0.72)'; g.fill();
@@ -291,23 +286,18 @@
   }
 
   /* each: [first second, how to draw it]. A scene is given its own seconds and its own progress. */
-  function tour(first, order, how) { return [[0, first]].concat(order.map(function (name, i) { return [phrase(i + 1), how(name, i)]; })); }
-  var NEWS = tour(opening, NEWS_ORDER, visit).concat([
+  var TOUR = [[0, opening]].concat(ORDER.map(function (name, i) { return [phrase(i + 1), visit(name, i)]; }));
+  var NEWS = TOUR.concat([
     [DROP, slam], [beat(8), liveFrom], [beat(12), margit], [beat(20), teodor], [beat(28), reporters],
-    [beat(36), rollCall(NEWS_ORDER)], [beat(44), words(['REAL PEOPLE', 'REAL DEBATE'], BEAT * 4, [YELLOW, PINK])],
+    [beat(36), rollCall], [beat(44), words(['REAL PEOPLE', 'REAL DEBATE'], BEAT * 4, [YELLOW, PINK])],
     [beat(52), dayClock], [beat(60), finale]
   ]);
 
   /* ---------- KNN Opinion ---------- */
-  /* the book is opened, and the republic stands up in it */
-  function openBook(t, k) {
-    overhead(t, k * 0.8, { pop: smooth(ramp(t, 0.9, 2.9)) * (1 - smooth(ramp(t, 5.1, 5.65))), turn: t / 1.8 });
-    place('Somebody wrote this down', 'Somebody else kept it', k, EMBER);
-  }
   /* a square of paper folds itself up, one crease to a beat */
   function folding(t) {
     var b = t / BEAT, n = Math.min(4, Math.floor(b + 0.001)), a = 0.5 - t * 0.16;
-    film({ name: 'folding', paper: false, t: t, beats: b, eye: [Math.sin(a) * 34, 36 - t * 1.4, Math.cos(a) * 34], at: [0, 0, 4], fov: 42, dof: 0.7 });
+    film({ name: 'folding', t: t, beats: b, eye: [Math.sin(a) * 34, 36 - t * 1.4, Math.cos(a) * 34], at: [0, 0, 4], fov: 42, dof: 0.7 });
     foot(0.6, 0.8);
     text(['FOLD.', 'FOLD.', 'FOLD.', 'FOLD.', 'THERE.'][n], W / 2, H - u * 1.5, u * 1.4, 0, YELLOW, 'center');
   }
@@ -315,7 +305,7 @@
     if (t < BEAT * 8) portrait(t, 'canvas-host', 'FOLIO', ['HOST, OPINION DESK', 'MADE OF PAPER', 'LIT FROM INSIDE'], YELLOW, true, 0.86);
     else {
       var s = t - BEAT * 8, n = Math.min(2, Math.floor(s / (BEAT * 2.667))), q = s - n * BEAT * 2.667, z = [1.5, 1.95, 1.15][n];
-      film({ name: 'stacks', paper: false, t: t, eye: [[-8, 9, 0][n], [14, 30, 20][n], 30 - n * 26 - q * 3], at: [[6, -8, 0][n], 22, -70], fov: 54, dof: 0.6 });
+      film({ name: 'stacks', t: t, eye: [[-8, 9, 0][n], [14, 30, 20][n], 30 - n * 26 - q * 3], at: [[6, -8, 0][n], 22, -70], fov: 54, dof: 0.6 });
       var fh = u * 9 * (H > W ? [2, 2.6, 1.7][n] : z) * (1 + q * 0.02);
       figure('canvas-host', W / 2, H * (H > W ? 0.42 : 0.39) + fh * 0.66, fh);          // its face, whatever the shape of the picture
       var a = ease(q / 0.25), y = H - u * 1.8;
@@ -329,16 +319,14 @@
     else if (t < BEAT * 6) exhibit('mug', 'THE CUP', 'Not past this point', [-4, 17, 28], [0, 2, 0], t - BEAT * 3);
     else exhibit('corner', 'THE CORNER', 'It is keeping your place', [22, 24, 34], [2, -4, 5], t - BEAT * 6);
   }
-  var OPINION = tour(openBook, OPINION_ORDER, page).concat([
+  var OPINION = TOUR.concat([
     [DROP, slam], [beat(8), folding], [beat(13), folio], [beat(28), rules],
-    [beat(36), rollCall(OPINION_ORDER)], [beat(44), words(['VOX FOLIO', 'VOX POPULI', 'VOX UNUM'], BEAT * 4, [YELLOW, PINK, EMBER])],
+    [beat(36), rollCall], [beat(44), words(['VOX FOLIO', 'VOX POPULI', 'VOX UNUM'], BEAT * 4, [YELLOW, PINK, EMBER])],
     [beat(60), finale]
   ]);
   /* everything each channel needs, in the order it is needed */
-  var REELS = {
-    news: ['republic'].concat(NEWS_ORDER, ['logo', 'studios', 'room', 'mic', 'cup', 'stage']),
-    book: ['book', 'republic'].concat(OPINION_ORDER, ['logo']), desk: ['folding', 'stacks', 'bell', 'mug', 'corner']
-  };
+  var LAND = ['republic']; ORDER.forEach(function (n) { LAND.push(MARKS[n][3], n); });
+  var REELS = { news: LAND.concat(['studios', 'room', 'mic', 'cup', 'stage', 'logo']), opinion: LAND.concat(['folding', 'stacks', 'bell', 'mug', 'corner']), book: ['book', 'logo'] };
 
   /* ---------- the special report: the news titles, until the anchors have had enough ----------
      Seconds are from the top of the hour. One set is used each hour, in turn. a: Margit, b: Teodor. */
@@ -402,7 +390,7 @@
     list[i][1](t, t / (end - list[i][0]), at);
     g.restore();
     if (at < 1.6) { g.globalAlpha = 1 - at / 1.6; rect(0, 0, W, H, '#000'); g.globalAlpha = 1; }
-    if (!paper) for (var c = 1; c < 8; c++) { var d = Math.abs(at - phrase(c)); if (d < 0.25) { g.globalAlpha = 1 - d / 0.25; rect(0, 0, W, H, '#000'); g.globalAlpha = 1; } }
+    for (var c = 1; c < 8; c++) { var d = Math.abs(at - phrase(c)); if (d < 0.25) { g.globalAlpha = 1 - d / 0.25; rect(0, 0, W, H, '#000'); g.globalAlpha = 1; } }
     flash(at, DROP, 0.8); flash(at, beat(8), 0.4); flash(at, HIT, 0.6);
     if (channel === 'special') { redGrade(whole); if (whole >= BREAK) { if (!still) breakUp(whole, spare); caption(whole, hour); } }
   }
@@ -413,7 +401,7 @@
   function attach(options) {
     var set = options.set, channel = options.channel, end = channel === 'special' ? SPECIAL_END : LENGTH;
     var canvas = document.createElement('canvas'), spare = document.createElement('canvas'), audio = document.createElement('audio');
-    var on = false, started = false, clock = null, last = 0, lost = false, setAt = 0;
+    var on = false, started = false, clock = null, last = 0, rest = 0, lost = false, setAt = 0;
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', 'Opening titles');
     canvas.hidden = true;
@@ -452,12 +440,15 @@
       clock = null;
       if (!on) return;
       clock = requestAnimationFrame(draw);
-      if (stamp - last < (still ? 400 : 30)) return;  // about thirty frames a second
+      if (stamp - last < (still ? 400 : 30) || performance.now() < rest) return;  // about thirty frames a second
       last = stamp;
       if (now() >= end) return;
       var t = Math.min(shown(), end - 0.01);
       size();
+      var began = performance.now();
       frame(canvas, channel, t, Math.floor(Date.now() / 3600000), spare);
+      var took = performance.now() - began;
+      rest = took > 120 ? began + took + Math.min(took, 500) : 0;      // a picture that was hard work: let the page answer a tap before the next
       s.opacity = channel === 'special' ? '1' : String(1 - ramp(t, LENGTH - 2.4, LENGTH));
       if (channel === 'special' && t > BREAK) {   // the music is talked over, then runs down like a stopped tape
         var down = ramp(t, 68.4, 70.6);
@@ -476,7 +467,7 @@
           if (on) { sound(); if (clock === null) clock = requestAnimationFrame(draw); } else { audio.pause(); if (window.KNNFootage) window.KNNFootage.stop(); }
         }
         // in the last seconds of the hour the scenery is built, a piece at a time, so that the titles start smoothly
-        if (!on && sec > 3565 && window.KNNFootage && !document.hidden) { window.KNNFootage.prepare(channel === 'opinion' ? REELS.book : REELS.news, channel === 'opinion'); if (channel === 'opinion') window.KNNFootage.prepare(REELS.desk, false); }
+        if (!on && sec > 3565 && window.KNNFootage && !document.hidden) { window.KNNFootage.prepare(channel === 'opinion' ? REELS.opinion : REELS.news, false); if (channel === 'opinion') window.KNNFootage.prepare(REELS.book, true); }
         // A slow start or a sleeping tab can leave the music well behind the clock, and a phone call can stop it.
         // Put that right, but not more than once in five seconds: every correction is itself a small gap.
         if (on && started && !lost && Date.now() - setAt > 5000 && !(channel === 'special' && sec > BREAK)) {

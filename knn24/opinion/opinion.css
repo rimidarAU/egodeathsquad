@@ -137,7 +137,7 @@ footer a { color: var(--text); }
 a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
 @media (max-width: 880px) {
-  .opinion .panels { bottom: auto; height: 280px; }
+  .opinion .panels { bottom: auto; }
   .opinion .panel-a { width: 38%; }
   .opinion .panel-b { width: 62%; }
   #canvas-host { width: auto; height: 88%; left: 50%; bottom: 34px; }
@@ -156,6 +156,10 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .news-badge { font-size: 11px; padding: 0 8px; }
   .transcript { min-height: 340px; }
   .start { white-space: nowrap; top: 64%; }
+}
+
+@media (max-width: 720px) {
+  .opinion .masthead h1 { font-size: 10px; letter-spacing: 0.06em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

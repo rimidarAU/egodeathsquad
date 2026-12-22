@@ -1,5 +1,5 @@
 /* The pre-launch briefings. One is read every three minutes, chosen by the clock, so every device hears the
-   same one. The voice is the host's own; the mannequin on screen is only a stand-in. No launch date is given. */
+   same one. When hour.js holds a fresh news script, its segments take every second slot. The voice is the host's own; the mannequin on screen is only a stand-in. No launch date is given. */
 (function () {
   'use strict';
 
@@ -172,23 +172,44 @@
   var PER_HOUR = 18;      // 00:00 to 51:00; the holding card takes over at 55:00
   var cache = {};
 
-  /* The briefing for a slot (0 to 17) of an hour counted from the epoch, with the second of the hour for each line. */
-  function briefing(hour, slot) {
-    var i = (hour * PER_HOUR + slot) % BRIEFINGS.length;
-    var key = i + ':' + slot;
-    if (cache[key]) return cache[key];
+  /* Gives each line its second of the hour. */
+  function lay(key, slot, title, texts, source) {
     var at = slot * EVERY + LEAD;
-    var lines = BRIEFINGS[i][1].map(function (text) {
+    var lines = texts.map(function (text) {
       var line = { at: at, text: text };
       at += 1.6 + text.length / 11;       // reading time, with a breath after it
       line.end = at;
       return line;
     });
-    return (cache[key] = { key: key, title: BRIEFINGS[i][0], start: slot * EVERY, end: at, lines: lines });
+    return { key: key, title: title, start: slot * EVERY, end: at, lines: lines, source: source || null };
+  }
+
+  /* The news script in hour.js, if it is fresh: it plays in the two hours after the hour it covers.
+     Anything malformed is ignored, and the ordinary briefings play. */
+  function news(hour) {
+    var h = window.KNNHour;
+    if (!h || !Array.isArray(h.segments) || !(hour === h.covers + 1 || hour === h.covers + 2)) return [];
+    return h.segments.filter(function (s) {
+      return s && typeof s.title === 'string' && Array.isArray(s.lines) && s.lines.length > 0 && s.lines.length < 7 &&
+        s.lines.every(function (t) { return typeof t === 'string' && t.length > 0 && t.length <= 180; }) &&
+        s.source && typeof s.source.outlet === 'string' && typeof s.source.title === 'string' &&
+        /^https:\/\//.test(s.source.link);
+    });
+  }
+
+  /* What is read in a slot (0 to 17) of an hour counted from the epoch. Every second slot is news when there is
+     any. The choice is kept once made, so a script that arrives mid-briefing waits for the next one. */
+  function briefing(hour, slot) {
+    var key = hour + ':' + slot;
+    if (cache[key]) return cache[key];
+    var fresh = slot % 2 ? news(hour) : [];
+    var s = fresh.length ? fresh[(slot >> 1) % fresh.length] : null;
+    var b = BRIEFINGS[(hour * PER_HOUR + slot) % BRIEFINGS.length];
+    return (cache[key] = s ? lay(key, slot, s.title, s.lines, s.source) : lay(key, slot, b[0], b[1]));
   }
 
   window.KNNBriefings = {
-    count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing,
+    count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing, news: news,
     notices: [
       "KNN Opinion opens soon",
       "Your host has been appointed, and a likeness is on the way",

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="../studio.css?v=20261203n">
-<link rel="stylesheet" href="opinion.css?v=20261222a">
+<link rel="stylesheet" href="opinion.css?v=20261222b">
 </head>
 <body class="opinion">
 <svg class="defs" aria-hidden="true" focusable="false">
@@ -78,7 +78,7 @@
         </aside>
 
         <div class="lower">
-          <div class="tag-row"><span class="tag" id="tag">Opening soon</span></div>
+          <div class="tag-row"><span class="tag" id="tag">Opening soon</span><span class="tag satire" id="satire" hidden></span></div>
           <div class="headline">
             <span id="caption">KNN Opinion opens soon</span>
             <span class="news-badge">Opinion</span>
@@ -123,6 +123,10 @@
         <h3 class="bio-name" id="brief-title">Stand by</h3>
         <div id="brief-text"><p>The briefing appears here in writing.</p></div>
       </div>
+      <div id="stories" hidden>
+        <h2 class="mono-label team-title">Real stories in this hour's programme</h2>
+        <ul id="story-list" class="stories"></ul>
+      </div>
 
       <h2 id="desk-title" class="mono-label team-title">Who is at the desk</h2>
       <div class="bio-grid" aria-labelledby="desk-title">
@@ -138,6 +142,7 @@
         </details>
       </div>
       <p class="note">Note that any representation of these characters being real is intended for satirical purposes and should not be interpreted as otherwise suggesting the views presented on this website are real or otherwise endorsed.</p>
+      <p class="note">When the host comments on the news, the stories are real and are linked to where they were reported. The commentary is satire written by an artificial intelligence, not reporting, and is not connected with or endorsed by the outlets or people named.</p>
     </section>
   </main>
 
@@ -146,8 +151,9 @@
 
 <audio id="track" src="../waiting-theme.mp3" preload="none"></audio>
 
-<script src="mannequin.js?v=20261222a"></script>
-<script src="briefings.js?v=20261222a"></script>
-<script src="channel.js?v=20261222a"></script>
+<script src="mannequin.js?v=20261222b"></script>
+<script src="briefings.js?v=20261222b"></script>
+<script src="hour.js?v=20261222b"></script>
+<script src="channel.js?v=20261222b"></script>
 </body>
 </html>

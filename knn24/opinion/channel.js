@@ -5,7 +5,6 @@
 (function () {
   'use strict';
 
-  var CHANNEL = window.KNNChannel || { name: 'KNN 24 Opinion', base: '' };
   var B = window.KNNBriefings, BUMPER_AT = 3300, RATE = 0.95;
   function el(id) { return document.getElementById(id); }
   var set = el('set'), track = el('track'), bumper = el('bumper'), startBtn = el('start');
@@ -200,7 +199,7 @@
   /* looks for a new hour's script every five minutes, so a page left open keeps up */
   function refreshNews() {
     var s = document.createElement('script');
-    s.src = CHANNEL.base + 'hour.js?t=' + Math.floor(Date.now() / 300000);
+    s.src = 'hour.js?t=' + Math.floor(Date.now() / 300000);
     s.onload = s.onerror = function () { s.remove(); };
     document.body.appendChild(s);
   }
@@ -217,11 +216,11 @@
   /* ---------- the clock ---------- */
   function now() {
     var ms = Date.now(), sec = (ms % 3600000) / 1000, hour = Math.floor(ms / 3600000);
-    var slot = Math.floor(sec / B.every), b = sec >= B.devoted ? B.devotion(hour, sec) : (slot > 0 || !intro) && slot < B.perHour ? B.briefing(hour, slot) : null;
+    var slot = Math.floor(sec / B.every), b = sec >= B.devoted ? B.devotion(hour, sec) : slot > 0 && slot < B.perHour ? B.briefing(hour, slot) : null;
     var live = !!b && sec < b.end;
     return { sec: sec, hour: hour, slot: slot, b: b, live: live, on: live ? b : B.remark(hour, sec) };   // on: whatever is being said
   }
-  function untilNext(n) { return n.slot + 1 < B.perHour ? (n.slot + 1) * B.every - n.sec : 3600 + (intro ? B.every : 0) - n.sec; }
+  function untilNext(n) { return n.slot + 1 < B.perHour ? (n.slot + 1) * B.every - n.sec : 3600 + B.every - n.sec; }
 
   function tick() {
     var n = now(), d = new Date();
@@ -267,7 +266,7 @@
     if (source) setText(el('satire'), source.idea ? 'Satire \u00b7 Real idea' : 'Satire \u00b7 Real story: ' + source.outlet);
     if (n.b) { showTranscript(n.b); markTranscript(n.b, line); }
     var next = Math.ceil(untilNext(n));
-    setText(el('tag'), on ? on.title : CHANNEL.name);
+    setText(el('tag'), on ? on.title : 'KNN 24 Opinion');
     setText(el('next-label'), briefing ? 'On now' : 'Next briefing');
     setText(el('next-time'), briefing ? 'LIVE' : pad(Math.floor(next / 60)) + ':' + pad(next % 60));
     setText(el('caption'), line ? line.text : service ? 'The host is looking at you' : briefing ? 'Stand by for a briefing' :
@@ -291,7 +290,7 @@
   function welcome(n) {
     var s = untilNext(n), when = s < 20 ? 'in a moment' : s < 90 ? 'in about a minute' : s < 150 ? 'in about two minutes' :
       s < 210 ? 'in about three minutes' : 'just after the hour';
-    return 'You are through to ' + CHANNEL.name + '. The next briefing is ' + when + '.';
+    return 'You are through to KNN 24 Opinion. The next briefing is ' + when + '.';
   }
 
   startBtn.addEventListener('click', function () {
@@ -316,7 +315,7 @@
         spoken = n.on ? lineAt(n.on, n.sec) : null;
         from = spoken && n.on;
         rung = spoken;
-        speak(spoken ? spoken.text : n.live ? 'You are through to ' + CHANNEL.name + '.' : welcome(n), delivery(spoken, from));
+        speak(spoken ? spoken.text : n.live ? 'You are through to KNN 24 Opinion.' : welcome(n), delivery(spoken, from));
       }
     }
     tick();

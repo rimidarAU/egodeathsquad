@@ -283,6 +283,21 @@
   function hourKey(d) { return Math.floor(d.getTime() / 3600000); }
   function secOfHour(d) { return Math.floor((d.getTime() % 3600000) / 1000); }
 
+  /* the opening titles: the first 1:56 of every hour. The TV view loads this file but not intro.js, so it is
+     fetched from here when it is missing. */
+  var intro = null, home = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
+  function addIntro() {
+    var picture = document.querySelector('.set');
+    if (!intro && window.KNNIntro && picture) intro = window.KNNIntro.attach({ set: picture, channel: 'news', track: home + 'titles.mp3' });
+  }
+  addIntro();
+  if (!intro) {
+    var more = document.createElement('script');
+    more.src = home + 'intro.js';
+    more.onload = function () { addIntro(); if (intro && state.started) intro.start(); };
+    document.body.appendChild(more);
+  }
+
   function tick() {
     var d = new Date();
     var sec = secOfHour(d);
@@ -302,6 +317,7 @@
     // safety: the track may only play inside the bumper window
     if (!inBumper && track && !track.paused) forceEndOfBumper();
     if (inBumper) { stopSpeech(); return; }
+    if (intro && intro.update(sec)) return;       // the script begins when the titles are over
     trySpeak(sec);
   }
 
@@ -309,6 +325,7 @@
     startBtn.addEventListener('click', function () {
       state.started = true;
       initHum();
+      if (intro) intro.start();
       var d = new Date();
       var sec = secOfHour(d);
       if (track && sec >= BUMPER_AT) {
@@ -329,8 +346,8 @@
       if (hasSpeech) {
         speechSynthesis.getVoices();
         chosen = null;
-        if (sec >= BUMPER_AT) {
-          // nothing to say during the bumper, but speech must still be unlocked by this tap for later
+        if (sec >= BUMPER_AT || (intro && sec < intro.end)) {
+          // nothing to say during the bumper or the titles, but speech must still be unlocked by this tap for later
           try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* ignore */ }
         } else {
           trySpeak(sec, true);         // the first line starts inside the tap itself

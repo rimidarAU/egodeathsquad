@@ -221,7 +221,7 @@
   window.DEFCON_AUDIO = { bus: bus, engine: engine, step: step, loadCuts: loadCuts, cutPlan: cutPlan, at: at, SCORE: SCORE, PIANO: PIANO };
 
   /* ---- playback for /knn24/specialreport/: started by the Start button on the page's own audio context ---- */
-  var ctx = null, B = null, E = null, timer = null, fresh = true, lastW = 0, lastC = 0;
+  var held = false, ctx = null, B = null, E = null, timer = null, fresh = true, lastW = 0, lastC = 0;
   function tick() {
     if (!ctx || ctx.state !== 'running') return;
     var w = Date.now(), c = ctx.currentTime;
@@ -230,10 +230,16 @@
     try { step(E, Date.now(), fresh); fresh = false; } catch (e) { /* keep the timer alive */ }
   }
   window.KNNDrone = {
+    /* on: silent, while the opening titles have the sound. off: fades back in. */
+    hold: function (on) {
+      if (on === held) return;
+      held = on;
+      if (B) B.vol.gain.setTargetAtTime(on ? 0 : 0.9, ctx.currentTime, 0.6);
+    },
     start: function (audioCtx) {
       if (ctx || !audioCtx) return;
       ctx = audioCtx; B = bus(ctx); E = engine(ctx, B);
-      B.vol.gain.setTargetAtTime(0.9, ctx.currentTime, 0.6);
+      if (!held) B.vol.gain.setTargetAtTime(0.9, ctx.currentTime, 0.6);
       timer = setInterval(tick, 500); tick();
     }
   };

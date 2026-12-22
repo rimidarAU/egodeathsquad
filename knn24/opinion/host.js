@@ -1,15 +1,19 @@
 /* The host: a bird folded from written pages, with a light inside. Drawn as flat-shaded polygons like the news
    anchors. It reads between briefings, looks up just before one, and brightens as it speaks. The folded corner of
-   its head is its crest, and lifts when it has a point to make. channel.js tells it what is happening through window.KNNHost. */
+   its head is its crest, and lifts when it has a point to make. channel.js tells it what is happening through window.KNNHost.
+   Left alone it reads: it turns the pages, gets caught up, looks to see if you are still there, and now and then stretches. */
 (function () {
   'use strict';
 
-  var state = { talking: false, live: false, soon: false };
+  var state = { talking: false, live: false, soon: false, mood: null };
+  var rungAt = -9999;                               // when the bell was last rung, in ms
   var beat = 0, point = 0;                          // set by a spoken word, and by the start of a line
   window.KNNHost = {
     set: function (talking, live, soon) { state.talking = talking; state.live = live; state.soon = soon; },
     word: function () { beat = 1; },
-    line: function () { point = 1; }
+    line: function () { point = 1; },
+    mood: function (name) { state.mood = name; },    // glad, unsure, sad, wings, or null
+    bell: function () { rungAt = Date.now(); }
   };
 
   var canvas = document.getElementById('canvas-host');
@@ -20,7 +24,7 @@
   canvas.height = RH * SCALE;
 
   var PAGE = [236, 228, 208], PAGE2 = [214, 204, 184], LINING = [178, 74, 84], GLOW = [255, 168, 74], CARD = [232, 160, 58], CARD2 = [204, 126, 44];
-  var DESK_TOP = [104, 58, 44], DESK_FRONT = [70, 34, 34], TRIM = [220, 160, 60], METAL = [70, 70, 78];
+  var DESK_TOP = [104, 58, 44], DESK_FRONT = [70, 34, 34], BRASS = [236, 184, 84], TRIM = [220, 160, 60], METAL = [70, 70, 78];
   var DESK_Y = -1.27, NECK = [0, -0.45, 0.02];
 
   function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
@@ -83,11 +87,21 @@
     out.push({ pts: [a, b, spin([0.055, 0.3, -0.335], a, hinge, 2.2 * corner)], col: LINING, ctr: null, lit: 0.12, lift: 0.3, floor: 0.62 });
     return out;
   }
-  /* crest feathers: three, fanned behind the crown */
-  var crest = [0, 0.62, -0.62].map(function (lean, i) {
+  /* crest feathers: three, fanned behind the crown. They stand up when it is pleased and lie back when it is unsure. */
+  function crest(back) { return feathersUp.map(function (f) { return { pts: f.pts.map(function (p) { return turn(p, [0, 0.4, 0.14], back, 1, 2); }), col: f.col, ctr: null, lit: 0.4, floor: 0.55, lift: f.lift }; }); }
+  var feathersUp = [0, 0.62, -0.62].map(function (lean, i) {
     var o = [0, 0.4, 0.14], len = i ? 0.33 : 0.42;
     function at(along, wide) { return add(o, add(mul([Math.sin(lean), Math.cos(lean), 0.35], along * len), mul([Math.cos(lean), -Math.sin(lean), 0], wide))); }
     return { pts: [at(0, -0.04), at(0.62, -0.075), at(1, 0.01), at(0.62, 0.075), at(0, 0.04)], col: i ? PAGE2 : PAGE, ctr: null, lit: 0.4, floor: 0.55, lift: i ? 0 : 0.1 };
+  });
+  /* a ruff of short feathers round the back of the head, lying down the neck */
+  var ruff = [];
+  [1, -1].forEach(function (side) {
+    [[0.3, 0.2, 0.17, 0.36, 0.05], [0.29, 0.04, 0.17, 0.42, -0.17], [0.23, -0.1, 0.17, 0.36, -0.36], [0.12, -0.18, 0.2, 0.21, -0.47]].forEach(function (f, i) {
+      var a = [f[0], f[1], f[2]], tip = [f[3], f[4], 0.24], d = norm(sub(tip, a)), across = mul(norm(cross(d, [0, 0, 1])), 0.075), mid = lerp(a, tip, 0.45);
+      var pts = [sub(a, mul(across, 0.7)), add(mid, mul(across, -1)), tip, add(mid, across), add(a, mul(across, 0.7))];
+      ruff.push({ pts: side < 0 ? pts.map(mirror) : pts, col: i % 2 ? PAGE : PAGE2, ctr: null, lit: 0.35, floor: 0.5 });
+    });
   });
   /* the beak: stiff card in two halves. The lower one is hinged where it meets the face. */
   var UPPER = { r: [0, 0.07, -0.41], w: [0.135, -0.07, -0.35], b: [0, 0.02, -0.68], x: [0, -0.2, -0.84] };
@@ -108,8 +122,15 @@
   function gape(open) { return function (p) { return turn(p, [0, LOWER.w[1], LOWER.w[2]], -open * 0.62, 1, 2); }; }
   function beakLower(open) { return beakHalf(LOWER, [['wyv', CARD2]], gape(open)); }
   /* rounded openings, a little lower at the outside; the upper lid comes down to read or to blink */
-  function eye(side, lids) {
+  function eye(side, lids, glad) {
     var pts = [];
+    if (glad) {                                      // closed, and curved upwards
+      for (var j = 0; j < 16; j++) {
+        var outer = j < 8, u = (outer ? j : 15 - j) / 7, gx = 0.17 + (u * 2 - 1) * (outer ? 0.07 : 0.05);
+        pts.push([side * gx, 0.075 + Math.sin(Math.PI * u) * (outer ? 0.078 : 0.043) - (outer ? 0 : 0.004), -0.4 + (gx - 0.075) * 0.68]);
+      }
+      return pts;
+    }
     for (var k = 0; k < 8; k++) {
       var a = 2 * Math.PI * (k + 0.5) / 8, x = 0.17 + 0.066 * Math.cos(a), up = Math.sin(a);
       var y = 0.11 - 0.05 * (x - 0.17) + 0.066 * (up > 0 ? up * lids : up * Math.max(0.15, 0.4 + 0.6 * lids));
@@ -136,6 +157,20 @@
   var book = [1, -1].map(function (s) {               // an open book
     return { pts: [[0, DESK_Y + 0.02, -0.8], [s * 0.3, DESK_Y + 0.05, -0.8], [s * 0.3, DESK_Y + 0.05, -0.5], [0, DESK_Y + 0.02, -0.5]], col: PAGE, ctr: null, lit: 0.2, sheet: true };
   });
+  /* a page on its way across, bending a little behind itself */
+  function leaf(k) {
+    var a = Math.PI * k, b = a - 0.75 * Math.sin(a), y = DESK_Y + 0.03, m = [0.15 * Math.cos(a), 0.15 * Math.sin(a)], e = [m[0] + 0.15 * Math.cos(b), m[1] + 0.15 * Math.sin(b)];
+    function half(p, q) { return { pts: [[p[0], y + p[1], -0.8], [q[0], y + q[1], -0.8], [q[0], y + q[1], -0.5], [p[0], y + p[1], -0.5]], col: PAGE, ctr: null, lit: 0.3, floor: 0.6, sheet: true }; }
+    return [half([0, 0], m), half(m, e)];
+  }
+  /* the bell, for changes of mind */
+  var BELL = [-0.8, DESK_Y, -0.7];
+  function bell(shake) {
+    var o = add(BELL, [0, 0.035, 0]), b = add(BELL, [0, 0.085, 0]), c = add(BELL, [0, 0.12, 0]);
+    var dome = tube(o, b, 0.088, 0.066, 10, BRASS).concat(tube(b, c, 0.066, 0.02, 10, BRASS), tube(c, add(c, [0, 0.03, 0]), 0.016, 0.016, 6, METAL));
+    dome.forEach(function (f) { f.floor = 0.5; f.pts = f.pts.map(function (p) { return turn(p, o, shake, 0, 1); }); f.ctr = turn(f.ctr, o, shake, 0, 1); });
+    return tube(BELL, o, 0.1, 0.1, 10, METAL).concat(dome).map(function (f) { f.plain = true; return f; });
+  }
   var stand = tube([0.98, DESK_Y, -0.5], [0.98, DESK_Y + 0.05, -0.5], 0.13, 0.12, 12, METAL);
   stand.push({ pts: stand.map(function (f) { return f.pts[3]; }), col: METAL, ctr: [0.98, DESK_Y, -0.5], lit: 0 });
   stand = stand.concat(
@@ -144,14 +179,16 @@
   );
   stand.forEach(function (p) { p.plain = true; });
 
-  /* An arm in stiff pieces: shoulder to elbow, elbow to cuff, and a wing-tip. Lifting turns the forearm and the
-     wing-tip, so nothing stretches on the way up. */
-  function arm(side, lift) {
+  /* An arm in stiff pieces: shoulder to elbow, elbow to cuff, and a wing-tip. Every movement is a turn at a
+     joint, so nothing stretches. The long feathers lie folded back along the forearm, and fan out as the wing opens. */
+  function arm(side, lift, spread, tap) {
     function flip(p) { return [side * p[0], p[1], p[2]]; }
-    var shoulder = [0.5, -0.76, 0.02], elbow = [0.74, DESK_Y + 0.17, -0.1];
-    var fore = norm(lerp([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], lift)), wrist = add(elbow, mul(fore, 0.47));
-    var d = norm(lerp([-0.8, -0.2, -0.5], [-0.05, 1, -0.12], lift));             // where the feathers point
-    var n = lerp([0.15, 0.8, -0.75], [0, 0.1, 1], lift);                                   // the back of the wing-tip
+    var shoulder = [0.5, -0.76, 0.02], rest = sub([0.74, DESK_Y + 0.17, -0.1], shoulder);
+    var elbow = add(shoulder, mul(norm(lerp(rest, [0.4, 0.02, 0.06], spread)), Math.hypot(rest[0], rest[1], rest[2])));
+    function aim(low, high, press, open) { return lerp(lerp(lerp(low, high, lift), press, tap), open, spread); }
+    var fore = norm(aim([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], [0.04, 0.16, -0.95], [0.82, 0.55, -0.12])), wrist = add(elbow, mul(fore, 0.47));
+    var d = norm(aim([-0.8, -0.2, -0.5], [-0.05, 1, -0.12], [0.1, -0.3, -0.9], [0.8, 0.6, -0.05]));             // where the feathers point
+    var n = aim([0.15, 0.8, -0.75], [0, 0.1, 1], [0, 0.9, -0.3], [0, 0.1, -1]);                                   // the back of the wing-tip
     n = norm(sub(n, mul(d, dot(n, d))));
     var across = cross(d, n);
     function hand(along, wide, high) { return add(wrist, add(mul(d, along), add(mul(across, wide), mul(n, high)))); }
@@ -161,9 +198,17 @@
         hand(f[1], w, f[2] - 0.03), hand(f[1] * 0.6, w * 0.8 - 0.06, f[2] + 0.03)];
       return { pts: q, col: i === 2 ? PAGE : PAGE2, ctr: null, lit: 0.3, lift: i === 2 ? 0.16 : 0.12, floor: 0.6 };
     });
+    var down = [0, -1, 0.12], trail = norm(sub(down, mul(fore, dot(down, fore))));
+    var fan = Math.max(0, (spread - 0.4) / 0.6);     // once the arm is clear of the desk
+    var long = [[0.95, 0.58, 0.45], [0.8, 0.56, 0.78], [0.64, 0.5, 1.08], [0.48, 0.43, 1.36], [0.32, 0.36, 1.62]].map(function (f, i) {
+      var root = add(add(elbow, mul(fore, 0.47 * f[0])), [0, 0, 0.05 + i * 0.012]), a = Math.PI * 0.97 + (f[2] - Math.PI * 0.97) * fan;
+      var out = add(mul(fore, Math.cos(a)), mul(trail, Math.sin(a))), wide = mul(norm(cross(out, [0, 0, 1])), 0.066);
+      function at(k, w) { return add(add(root, mul(out, f[1] * k)), mul(wide, w)); }
+      return { pts: [at(0, -0.6), at(0.65, -1), at(1, 0), at(0.65, 1), at(0, 0.6)], col: i % 2 ? PAGE2 : PAGE, ctr: null, lit: 0.35, lift: -0.25, floor: 0.5, text: 0 };
+    });
     var upper = tube(shoulder, elbow, 0.05, 0.125, 6, PAGE2, 0.25), lower = tube(elbow, wrist, 0.125, 0.095, 6, PAGE, 0.25);
     var cuff = { pts: lower.map(function (f) { return f.pts[3]; }), col: LINING, ctr: elbow, lit: 0.1 };
-    return upper.concat(lower, [cuff], feathers).map(function (f) { f.pts = f.pts.map(flip); if (f.ctr) f.ctr = flip(f.ctr); return f; });
+    return long.concat(upper, lower, [cuff], feathers).map(function (f) { f.pts = f.pts.map(flip); if (f.ctr) f.ctr = flip(f.ctr); return f; });
   }
 
   /* pages drifting behind the desk, waiting to be used */
@@ -248,24 +293,39 @@
 
   /* ---------- behaviour ---------- */
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pose = { open: 0, corner: 0, down: 0, yaw: still ? 0.24 : 0, tilt: 0, hand: 0, look: 0 };
+  var pose = { page: 0, turn: 0, wings: 0, tap: 0, crest: 0, lean: 0, open: 0, corner: 0, down: 0, yaw: still ? 0.24 : 0, tilt: 0, hand: 0, look: 0 };
   var blinkAt = 3;
   function ease(name, to, rate) { pose[name] += (to - pose[name]) * rate; }
+  var READ = 32;                                     // seconds in one round of reading
+  /* What it does while nobody is asking it anything, by the clock, so every screen shows the same. */
+  function idle() {
+    var s = Date.now() / 1000, round = Math.floor(s / READ), at = s % READ;
+    function during(a, b) { return at >= a && at < b; }
+    function sweep(a) { return during(a, a + 1.3) ? (1 - Math.cos(Math.PI * (at - a) / 1.3)) / 2 : 0; }
+    return { page: sweep(7) || sweep(19), caught: during(12, 18.5), glance: during(24, 26.6), smile: round % 3 === 0 && during(25, 26.4), stretch: round % 4 === 2 && during(28.5, 31) };
+  }
   function step(t) {
-    var up = state.live || state.soon || state.talking;
+    var up = state.live || state.soon || state.talking, mood = state.mood, me = up ? {} : idle(), since = (Date.now() - rungAt) / 1000;
+    pose.page = me.page || 0;
+    pose.glad = mood === 'glad' || !!me.smile;
+    ease('turn', me.page ? 1 : 0, 0.2);
+    ease('wings', mood === 'wings' || me.stretch ? 1 : 0, 0.13);
+    ease('tap', since < 0.55 ? 1 : 0, since < 0.55 ? 0.42 : 0.16);
+    ease('crest', mood === 'unsure' || mood === 'sad' ? 0.72 : mood === 'glad' || me.caught ? -0.3 : 0, 0.14);
+    ease('lean', me.caught ? 1 : 0, 0.06);
     beat *= 0.8;
     point *= 0.985;
     var chatter = state.talking ? Math.max(beat, 0.5 + 0.5 * Math.sin(t * 17) * Math.sin(t * 7.3 + 1)) : 0;
     ease('open', chatter, 0.45);
-    ease('corner', state.talking && point > 0.45 ? 1 : 0, 0.13);
-    ease('down', up ? 0 : 1, 0.07);
+    ease('corner', state.talking && point > 0.45 && mood !== 'sad' && mood !== 'unsure' ? 1 : 0, 0.13);
+    ease('down', mood === 'sad' ? 0.35 : up ? 0 : me.glance ? 0.05 : 1, me.glance ? 0.2 : 0.07);
     // a bird holds its head still, then turns it all at once
     var k = Math.floor(t / 1.7 + 0.3 * Math.sin(t * 0.6)), a = Math.sin(k * 12.9), b = Math.sin(k * 7.7 + 2);
     ease('yaw', (a < 0 ? -1 : 1) * (up ? 0.14 + 0.2 * Math.abs(a) : 0.1), up ? 0.24 : 0.12);
     ease('tilt', up ? 0.15 * b : 0.05 * b, up ? 0.24 : 0.12);
-    ease('hand', state.talking && point > 0.3 ? 0.75 + 0.25 * Math.sin(t * 2.2) : 0, 0.08);
-    ease('look', up ? -0.08 * pose.yaw + 0.008 * Math.sin(t * 0.7) : -0.016 + 0.032 * (t * 0.35 % 1), 0.2);
-    light += ((state.talking ? 0.72 + 0.28 * pose.open : up ? 0.55 : 0.28 + 0.06 * Math.sin(t * 0.9)) - light) * 0.12;
+    ease('hand', state.talking && since > 1.5 && mood !== 'sad' && point > 0.3 ? 0.75 + 0.25 * Math.sin(t * 2.2) : 0, 0.08);
+    ease('look', up ? -0.08 * pose.yaw + 0.008 * Math.sin(t * 0.7) : -0.016 + 0.032 * (t * (me.caught ? 0.8 : 0.35) % 1), 0.2);
+    light += ((mood === 'sad' ? 0.16 + 0.1 * pose.open : mood === 'glad' ? 1 : state.talking ? 0.72 + 0.28 * pose.open : up ? 0.55 : 0.28 + 0.06 * Math.sin(t * 0.9)) - light) * 0.12;
     if (t > blinkAt + 0.2) blinkAt = t + 2.5 + 3 * Math.random();
   }
 
@@ -273,21 +333,22 @@
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.clearRect(0, 0, RW, RH);
     function place(p) {
-      p = turn(p, NECK, -pose.down * 0.3, 1, 2);     // nods towards the book
+      p = turn(p, NECK, -pose.down * 0.3 - pose.lean * 0.09, 1, 2);     // nods towards the book
       p = turn(p, NECK, pose.yaw, 0, 2);
       return turn(p, NECK, pose.tilt, 0, 1);
     }
     paint(leaves(still ? 2 : t));
     paint(coat);
-    paint(crest, place);
+    paint(ruff, place);
+    paint(crest(pose.crest), place);
     // the eyes are gaps in the paper, so the light shows through them
     paint(headPolys(pose.corner), place);
     var blink = !still && t > blinkAt && t < blinkAt + 0.2 ? 0.1 : 1;
-    var lids = blink * (1 - 0.45 * pose.down);
-    shine(eye(1, lids).map(place), 0.3 + 0.7 * light);
-    shine(eye(-1, lids).map(place), 0.3 + 0.7 * light);
+    var lids = blink * (1 - 0.45 * pose.down + 0.35 * pose.lean), glad = still ? state.mood === 'glad' : pose.glad;
+    shine(eye(1, lids, glad).map(place), 0.3 + 0.7 * light);
+    shine(eye(-1, lids, glad).map(place), 0.3 + 0.7 * light);
 
-    if (blink === 1) {                               // pupils of ink: along the lines of the book, or out at the viewer
+    if (blink === 1 && !glad) {                               // pupils of ink: along the lines of the book, or out at the viewer
       [1, -1].forEach(function (side) {
         var x = side * 0.163 + pose.look, c = project(view(place([x, 0.11 - 0.012 * pose.down, -0.4 + (Math.abs(x) - 0.075) * 0.68])));
         ctx.save();
@@ -324,8 +385,11 @@
     ctx.fillText('FOLIO', 0, 0.5);
     ctx.restore();
     paint(book);
-    paint(arm(1, 0));
-    paint(arm(-1, pose.hand));
+    if (pose.page > 0 && pose.page < 1) paint(leaf(pose.page));
+    var ago = still ? 9 : (Date.now() - rungAt) / 1000 - 0.25;
+    paint(bell(ago > 0 && ago < 1.2 ? 0.13 * Math.sin(ago * 42) * (1 - ago / 1.2) : 0));
+    paint(arm(1, 0.16 * pose.turn, pose.wings, 0));
+    paint(arm(-1, pose.hand, pose.wings, pose.tap));
     paint(stand);                                    // the microphone is nearer than the arm beside it
     var lamp = project(view([0.605, DESK_Y + 0.66, -0.57]));
     ctx.beginPath();

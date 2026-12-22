@@ -54,6 +54,15 @@ class Feeds(unittest.TestCase):
                    story(6, title="320 days in a bunker on Ukraine's frontline")]
         self.assertEqual([s["link"] for s in desk.suitable(stories, START, END)], ["https://example.com/1"])
 
+    def test_world_news_off_limits(self):
+        for title in ("Iran warns of revenge after attacks", "Migrant recounts ordeal at camp", "Winter storm threatens travel",
+                      "Tribunal quashes vilification decision", "Leader detained after coup"):
+            with self.subTest(title):
+                self.assertTrue(desk.OFF_LIMITS.search(title))
+        for title in ("Senate passes farm bill", "Ben Stokes named captain", "Museum reopens after repairs"):
+            with self.subTest(title):
+                self.assertFalse(desk.OFF_LIMITS.search(title))
+
 
 class Rules(unittest.TestCase):
     def test_good(self):

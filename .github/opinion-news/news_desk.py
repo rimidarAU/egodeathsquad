@@ -21,10 +21,12 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 FEEDS = {
-    "ABC News": "https://www.abc.net.au/news/feed/45910/rss.xml",
+    "ABC News": "https://www.abc.net.au/news/feed/51120/rss.xml",
     "BBC News": "https://feeds.bbci.co.uk/news/rss.xml",
     "The Guardian": "https://www.theguardian.com/au/rss",
-    "SBS News": "https://www.sbs.com.au/news/feed",
+    "Al Jazeera": "https://www.aljazeera.com/xml/rss/all.xml",
+    "NPR": "https://feeds.npr.org/1001/rss.xml",
+    "The New York Times": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
 }
 MIN_SEGMENTS, MAX_SEGMENTS = 3, 5
 MAX_LINE = 170              # characters; longer lines do not fit the caption bar
@@ -36,9 +38,12 @@ OFF_LIMITS = re.compile(
     r"bod(?:y|ies) found|funeral\w*|mourn\w*|tribute\w*|obituar\w*|grie(?:f|ving)|victims?|surviv\w+|injur\w*|wounded|"
     r"hospitali[sz]ed|cancer|terminal(?:ly)? ill|stab\w*|shoot\w*|shot|gunm[ae]n|massacre\w*|terror\w*|bomb\w*|"
     r"missiles?|air ?strikes?|war|wars|warfare|troops|ceasefire|invasion|front ?lines?|bunkers?|soldiers?|military|drones?|ukrain\w*|gaza\w*|hostages?|genocide|famine|refugees?|asylum|"
+    r"attack\w*|strikes on|revenge|militants?|insurgen\w*|rebels?|coups?|execut(?:ed|ions?)|nuclear|israel\w*|palestin\w*|"
+    r"iran\w*|hamas|hezbollah|houthis?|deport\w*|detain\w*|detention|migrants?|immigra\w*|smuggl\w*|illegal aliens?|"
+    r"vilif\w*|paedophil\w*|pedophil\w*|abortions?|storms?|blizzards?|tornado\w*|"
     r"rap(?:e|es|ed|ist)|sexual\w*|assault\w*|abus\w+|violen\w+|traffick\w+|kidnap\w*|abduct\w*|missing|"
     r"court\w*|trial|trials|charged|accused|alleg\w*|jury|jail\w*|prison\w*|sentenc\w*|convict\w*|inquest|lawsuit|sued|"
-    r"hearings?|tribunal\w*|stole|stolen|theft\w*|robb\w+|burgl\w+|fraud\w*|heartbroken|"
+    r"hearings?|tribunal\w*|stole|stolen|steal\w*|inmates?|pardon\w*|theft\w*|robb\w+|burgl\w+|fraud\w*|heartbroken|"
     r"arrest\w*|police|child|children|kids?|bab(?:y|ies)|toddlers?|teen\w*|schoolgirls?|schoolboys?|pupils?|"
     r"crash\w*|collision|derail\w*|earthquakes?|tsunami|cyclones?|hurricanes?|typhoons?|floods?|flooding|bushfires?|"
     r"wildfires?|landslides?|disasters?|outbreaks?|evacuat\w*)\b", re.I)
@@ -128,7 +133,8 @@ def parse_feed(outlet, data):
 def fetch(feed):
     outlet, url = feed
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": "knn-opinion-feed-reader/1.0"})
+        request = urllib.request.Request(url, headers={"User-Agent": "knn-opinion-feed-reader/1.0",
+                                                     "Accept": "application/rss+xml, application/xml, */*"})
         with urllib.request.urlopen(request, timeout=20) as reply:
             data = reply.read(MAX_FEED_BYTES + 1)
         if len(data) > MAX_FEED_BYTES:

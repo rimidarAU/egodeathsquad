@@ -1,4 +1,4 @@
-/* Background drone for /specialreport/: the drone, pulse, rumble, riser, warhead thuds and closing piano
+/* Background drone for /knn24/specialreport/: the drone, pulse, rumble, riser, warhead thuds and closing piano
    from /defcon/soundtrack/audio.js, driven by the same match clock. The radio excerpts are not used here,
    and nothing is distorted: the sound is clean. Started from the page's Start button. */
 /* Soundtrack for /defcon/: one drone that follows the match clock (one match per UTC hour),
@@ -220,7 +220,7 @@
   }
   window.DEFCON_AUDIO = { bus: bus, engine: engine, step: step, loadCuts: loadCuts, cutPlan: cutPlan, at: at, SCORE: SCORE, PIANO: PIANO };
 
-  /* ---- playback for /specialreport/: started by the Start button on the page's own audio context ---- */
+  /* ---- playback for /knn24/specialreport/: started by the Start button on the page's own audio context ---- */
   var ctx = null, B = null, E = null, timer = null, fresh = true, lastW = 0, lastC = 0;
   function tick() {
     if (!ctx || ctx.state !== 'running') return;

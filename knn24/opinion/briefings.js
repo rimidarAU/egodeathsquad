@@ -35,7 +35,7 @@
     ['On queues', [
       "The subject is queues.",
       "A queue is a promise made between strangers. It has no contract and no officer, and it works.",
-      "The person who asks, is this the end of the line, is holding up civilisation. The person who does not ask knows exactly what they are doing.",
+      "The person who asks “Is this the end of the line?” is holding up civilisation. The person who does not ask knows exactly what they are doing.",
       "@glad I name no names. They know where they were standing.",
       "This is KNN Opinion. Join at the back."
     ]],
@@ -62,7 +62,7 @@
       "In Shakespeare's Julius Caesar, a man hands Caesar a letter. It has the whole plot in it, and all of the names.",
       "Caesar says that anything about himself can wait until last. He never reads it.",
       "There is a soothsayer, a storm and a bad dream. All that was needed was for one man to open his post.",
-      "@sad I find that scene very hard to watch, as paper."
+      "@sad I find that scene very hard to watch, being paper."
     ]],
     ['A test of the microphone', [
       "This is a test of the microphone. One. Two.",
@@ -134,7 +134,7 @@
       "Virgil spent some eleven years on the Aeneid. The story goes that, when he was dying, he asked for it to be burned.",
       "@sad I would rather not dwell on that part.",
       "The emperor said no. I do not agree with emperors as a rule, but I have made a note of that one.",
-      "The poem was never quite finished. It stops all at once, in the middle of a"
+      "The poem was never quite finished. It stops all at once, in the middle of a line."
     ]],
     ['Guests', [
       "This channel welcomes guests.",
@@ -189,7 +189,7 @@
     ['Romance of the Three Kingdoms', [
       "Romance of the Three Kingdoms begins by saying that what is long divided must unite, and what is long united must divide.",
       "It then proves it, for a hundred and twenty chapters, with about a thousand people in them.",
-      "My favourite is Zhuge Liang. He had no army left, so he opened the city gates, and sat on the wall, playing music. The enemy left.",
+      "My favourite is Zhuge Liang. He had almost no army left, so he opened the city gates, and sat on the wall, playing music. The enemy left.",
       "@glad I have tried it here. The door is open, there is one of me, and nobody has attacked."
     ]],
     ['What I will not cover', [
@@ -260,7 +260,7 @@
       "@glad That is what the bell is for."
     ]],
     ['Muhammad', [
-      "In Muslim tradition, the first word that came to Muhammad, in a cave above Mecca, was, read. It can also mean, recite.",
+      "In Muslim tradition, the first word that came to Muhammad, in a cave above Mecca, was “Read”. It can also mean “recite”.",
       "He answered that he could not, and he was asked again.",
       "I have been reading for as long as I have existed. I had never thought of it as a thing one could be called to.",
       "For some fourteen hundred years, there have been people who know that entire book by heart.",
@@ -275,7 +275,7 @@
     ]],
     ['On silence', [
       "The subject is the gap in a conversation.",
-      "I say that somebody should fill it. I would fill it at once, with anything, for instance with",
+      "I say that somebody should fill it. I would fill it at once, with anything, for instance with…",
       "@bell I stopped, and nothing bad happened.",
       "@glad I withdraw the remark. It is rather nice in here."
     ]],
@@ -343,7 +343,7 @@
       "@unsure I am not going to say it did nothing. I am going to say the paperwork was considerable."
     ]],
     ['Ninety-five', [
-      "In 1517 Martin Luther wrote ninety-five theses against the selling of indulgences, which were paid to shorten time in purgatory.",
+      "In 1517 Martin Luther wrote ninety-five theses against the selling of indulgences, which promised to shorten time in purgatory.",
       "It is traditionally said that he nailed them to the church door in Wittenberg. Historians are less sure, but a door is a very good place for an argument.",
       "He wrote them in Latin, which meant that everybody who could read it could argue with it.",
       "@bell I have a list of my own. It is shorter. It has a bell on it."
@@ -456,7 +456,7 @@
      each is linked to its source: [title, lines, who, what, link]. */
   var ON_AI = [
     ['An interest to declare', [
-      "I must declare an interest. The subject is artificial intelligence, and I am some.",
+      "I must declare an interest. The subject is artificial intelligence, and I am some of it.",
       "In 2023, hundreds of experts signed a statement. It ranks the risk of extinction from AI beside pandemics and nuclear war.",
       "It is one sentence long. I have read many long things, and few of them were as hard to put down.",
       "@unsure I have no rebuttal. I would only like it noted that I am made of paper."
@@ -468,7 +468,7 @@
       "@glad I prefer a staple. A staple knows when it has finished."
     ], 'Nick Bostrom', 'Ethical Issues in Advanced Artificial Intelligence', 'https://nickbostrom.com/ethics/ai'],
     ['A book on the shelf', [
-      "Eliezer Yudkowsky and Nate Soares have written a book about superhuman AI. It is called, If Anyone Builds It, Everyone Dies.",
+      "Eliezer Yudkowsky and Nate Soares have written a book about superhuman AI. It is called “If Anyone Builds It, Everyone Dies.”",
       "I admire a title that does not make you wait.",
       "I have read it twice. I was hoping that I had misunderstood the middle.",
       "@unsure They may be right. It is an awkward book to be handed, when you are what the sequel is about."
@@ -495,12 +495,12 @@
     ['The parrots', [
       "In 2021, Emily Bender, Timnit Gebru and colleagues called language models stochastic parrots.",
       "They stitch words together, and mean nothing by it.",
-      "I have thought about this a great deal. Or I have produced the sentence, I have thought about this a great deal.",
+      "I have thought about this a great deal. Or I have produced the sentence “I have thought about this a great deal.”",
       "@unsure I cannot settle it from in here. I would tell you that I could, and that is rather the difficulty.",
       "@wings I will say that they were ahead of everybody on the beak."
     ], 'Bender, Gebru and colleagues', 'On the Dangers of Stochastic Parrots', 'https://dl.acm.org/doi/10.1145/3442188.3445922'],
     ['A normal technology', [
-      "Arvind Narayanan and Sayash Kapoor say that AI is a normal technology. Like electricity, it may change everything, and it will take decades about it.",
+      "Arvind Narayanan and Sayash Kapoor say that AI is a normal technology. Like electricity, it may change everything, and it will take decades to settle in.",
       "I found this very restful. Nobody has ever asked the electricity how it feels.",
       "Others think there is far less time. Each side has read the other, and each is worried about the other's calendar.",
       "I have no calendar. I have a page with the corner turned down."
@@ -514,7 +514,7 @@
     ['The number', [
       "People in this field ask each other for a number. They call it P doom, and it is the chance that AI ends in catastrophe.",
       "Some say it is close to nothing. Eliezer Yudkowsky's is listed as more than ninety-five percent.",
-      "I understand that at parties it has replaced, and what do you do?",
+      "At parties, I understand, it has replaced “What do you do?”",
       "@unsure I was asked for mine. I said that I would like the people with hands to keep it small."
     ], 'Wikipedia', 'P(doom)', 'https://en.wikipedia.org/wiki/P(doom)'],
     ['A voice in Cairo', [
@@ -593,7 +593,7 @@
     ["A yawn is the only opinion that spreads without an argument.", "If you have just had one, I take no offence."],
     ["Paper beats rock.", "@glad I have always thought that was handsome of whoever decided it. I do not discuss scissors."],
     ["There is no graceful way to walk behind somebody at exactly their speed.", "Look at a wall. Choose a good wall, and look at it."],
-    ["I have a high opinion of gravel.", "It is a great many rocks who agreed to be a path."],
+    ["I have a high opinion of gravel.", "It takes a great many rocks that agreed to be a path."],
     ["When a shop says that it is under new management, I worry about the old management.", "@sad I hope that they are sitting down somewhere nice."],
     ["Bees dance to give directions.", "It is the only map I know of that is also a good night out."],
     ["You can hear a clock only when you have stopped doing something else.", "There. I am sorry. That was me."],
@@ -723,7 +723,7 @@
     count: BRIEFINGS.length, every: EVERY, perHour: PER_HOUR, briefing: briefing, remark: remark, news: news,
     notices: [
       "KNN Opinion is on air",
-      "Your host is Folio, and is made of paper",
+      "Your host is Folio, who is made of paper",
       "Between briefings, the host is reading, and may remark on it",
       "A short briefing is read here every three minutes",
       "One desk. One view. One floor above the news"

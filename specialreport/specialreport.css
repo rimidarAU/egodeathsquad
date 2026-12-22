@@ -17,6 +17,8 @@ a { color: var(--cyan); }
 .status, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 12px 24px; color: var(--dim); }
 .status { border-bottom: 1px solid var(--line); }
 footer { border-top: 1px solid var(--line); margin-top: auto; }
+footer a { color: var(--text); }
+footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--pink); animation: blink 1.2s steps(2, start) infinite; }
 @keyframes blink { to { visibility: hidden; } }
 .wrap { padding: 24px; }

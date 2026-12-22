@@ -46,6 +46,8 @@ body {
 }
 .status { border-bottom: 1px solid var(--line); }
 footer { border-top: 1px solid var(--line); margin-top: auto; }
+footer a { color: var(--text); }
+footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .live::before {
   content: "";
   display: inline-block;

@@ -178,32 +178,8 @@
     for (i = 0; i < 8; i++) { a = i / 8 * Math.PI * 2; m.box(Math.cos(a) * 2.2, 35.5, Math.sin(a) * 2.2, 0.22, 3.4, 0.22, '#2a3040', 0); }
     m.turn(0, 38.9, 0, [[3, 0], [2.6, 0.8], [1.3, 2.3], [0.4, 2.8], [0.3, 4], [0, 4.4]], 12, RED, 4);
   }
-  function cottage(m, x, y, z, r) { m.push(chain(move(x, y, z), rotY(r))); m.box(0, 0, 0, 9, 4, 6, '#ece5d6', 2, 0, 3, 4); m.gable(0, 4, 0, 10, 3.4, 7, '#7d3b2c', '#ece5d6'); m.box(3, 5, 0, 1.2, 4, 1.2, '#8a6a58', 0); m.pop(); }
 
-  function bellTower(m) {
-    var b = '#a9805f', d = '#8d6748', i, j;
-    m.box(0, 0, 0, 17, 3, 17, STONE, 5); m.box(0, 3, 0, 12, 40, 12, b, 5);
-    for (i = 0; i < 4; i++) {
-      m.push(rotY(i * Math.PI / 2));
-      for (j = -1; j < 2; j += 2) { m.box(j * 6, 3, 6, 2.4, 41, 2.4, d, 5); m.spire(j * 6, 44, 6, 2.6, 6, SLATE); }
-      for (j = 0; j < 4; j++) { m.box(0, 9 + j * 5.4, 6.05, 1.5, 3.6, 0.3, '#2a2430', 0); m.box(0, 9 + j * 5.4, 6.1, 0.9, 3, 0.3, j % 2 ? '#ffb45a' : '#241f30', j % 2 ? 1 : 0); }
-      m.push(move(0, 37, 6.2)); m.push(rotX(Math.PI / 2)); m.drum(0, 0, 0, 4.6, 4.6, 0.5, 24, GOLD, 4); m.drum(0, 0.5, 0, 4, 4, 0.12, 24, '#fff0c0', 1, '#fff0c0'); m.pop();
-      for (j = 0; j < 12; j++) { m.push(rotZ(j * Math.PI / 6)); m.box(0, 3, 0.7, j % 3 ? 0.22 : 0.45, 0.75, 0.12, '#2a2430', 0); m.pop(); }
-      m.pop();
-      m.box(-4.7, 45, 4.7, 2.2, 9, 2.2, b, 5); m.box(0, 45, 5, 0.8, 7, 0.8, PALE, 5);
-      m.push(move(0, 51.5, 5)); for (j = 0; j < 6; j++) { var a0 = j / 6 * Math.PI, a1 = (j + 1) / 6 * Math.PI, R = 3.7; m.quad([Math.cos(a0) * R, Math.sin(a0) * 2, 0.6], [Math.cos(a1) * R, Math.sin(a1) * 2, 0.6], [Math.cos(a1) * R, 2.6, 0.6], [Math.cos(a0) * R, 2.6, 0.6], b, 5); } m.pop();
-      m.pop();
-    }
-    m.box(0, 43, 0, 14, 2, 14, STONE, 5); m.box(0, 54, 0, 13.4, 1.6, 13.4, STONE, 5);
-    m.turn(0, 55.6, 0, [[8.4, 0], [6.4, 3], [2.4, 14], [0, 24]], 4, SLATE, 0, 0.5); m.turn(0, 78, 0, [[0.2, 0], [0.9, 1], [0, 2]], 6, GOLD, 4); m.box(0, 79, 0, 0.2, 4, 0.2, GOLD, 4); m.box(0, 81, 0, 1.8, 0.25, 0.25, GOLD, 4);
-  }
   function bell() { var m = new Model(); m.turn(0, 0, 0, [[0.3, 0], [1.2, -0.4], [1.7, -1.8], [2, -3.6], [2.9, -5], [2.7, -5.2], [0, -4]], 16, '#c08a2e', 4); m.turn(0, -5, 0, [[0.2, 1], [0.6, -0.6], [0, -1.2]], 8, '#5a3d14', 4); m.box(0, 0, 0, 7, 0.6, 0.6, '#3a2618', 0); return m; }
-  function hand(l, w) { var m = new Model(); m.box(0, -0.5, 0, w, l, 0.12, '#1b1a26', 0); return m; }
-  function clockHands() {
-    var parts = [];
-    [[3.2, 0.32, 1], [2.2, 0.5, 1 / 12]].forEach(function (h) { for (var i = 0; i < 4; i++) (function (i) { parts.push([hand(h[0], h[1]), function (t) { return chain(rotY(i * Math.PI / 2), move(0, 37, 7), rotZ(-(t * 0.5 + 11 * Math.PI * 2 - 0.4) * h[2])); }]); })(i); });
-    return parts;
-  }
 
   function observatory(m) {
     var i, a;
@@ -215,57 +191,9 @@
     m.push(move(23, -3, -3)); m.drum(0, 0, 0, 1.6, 1.1, 8, 8, '#cfd4da', 0); m.push(chain(move(0, 9.5, 0), rotZ(-0.6), rotX(0.5))); m.turn(0, 0, 0, [[0.6, 0], [4.5, 1.2], [7.4, 3.6]], 18, '#eef0ee', 0); m.drum(0, 0, 0, 0.18, 0.18, 6, 5, '#cfd4da', 0); m.drum(0, 6, 0, 0.7, 0.7, 0.8, 6, RED, 0); m.pop(); m.pop();
     for (i = 0; i < 6; i++) m.box(0, -4 + i * 0.8, 21 - i * 0.9, 8, 0.8, 1.4, PALE, 0);
   }
-  function observatoryDome() {
-    var m = new Model(), n = 24, k = 8, i, j;
-    for (i = 0; i < n; i++) if (i !== 0 && i !== n - 1) for (j = 0; j < k; j++) {
-      var a = i / n * 6.2832, b = (i + 1) / n * 6.2832, p = j / k * 1.5708, q = (j + 1) / k * 1.5708, R = 10.8, c = i % 2 ? '#6f9c90' : '#7eaa9c';
-      m.quad([Math.cos(a) * Math.cos(p) * R, Math.sin(p) * R, Math.sin(a) * Math.cos(p) * R], [Math.cos(b) * Math.cos(p) * R, Math.sin(p) * R, Math.sin(b) * Math.cos(p) * R], [Math.cos(b) * Math.cos(q) * R, Math.sin(q) * R, Math.sin(b) * Math.cos(q) * R], [Math.cos(a) * Math.cos(q) * R, Math.sin(q) * R, Math.sin(a) * Math.cos(q) * R], c, 4);
-    }
-    m.drum(0, 0, 0, 10, 10, 0.3, 20, '#ffb866', 1); m.drum(0, 0.3, 0, 9.8, 9.8, 0.2, 20, '#3a2a22', 0);
-    m.push(chain(move(0, 3, 0), rotZ(-0.95))); m.drum(0, -3, 0, 1.5, 1.7, 9, 12, '#e8e2d2', 4); m.drum(0, 6, 0, 2, 2, 6.2, 12, '#33405e', 4); m.drum(0, 12.2, 0, 1.8, 1.8, 0.1, 12, '#8fd0ff', 1); m.pop();
-    return m;
-  }
-  function balloon() {
-    var m = new Model(); m.turn(0, 0, 0, [[0.8, 0], [3.8, 5], [5.6, 10], [5.2, 14.5], [3, 17.6], [0, 18.6]], 12, function (j, i) { return i % 2 ? '#f4efe2' : j > 1 && j < 4 ? RED : '#e2dbc9'; }, 0);
-    m.box(0, -5, 0, 2, 1.6, 2, '#8a5a34', 0); for (var i = 0; i < 4; i++) m.box(i % 2 ? 0.8 : -0.8, -3.4, i > 1 ? 0.8 : -0.8, 0.12, 3.6, 0.12, '#3a2a22', 0); return m;
-  }
 
   var DECK = 26, SPAN = 21;
-  function arch(x) { var f = Math.abs(((x + 1050) % SPAN) - SPAN / 2) / (SPAN / 2 - 2.6); return f >= 1 ? 0 : 6 + Math.sqrt(1 - f * f) * 14; }
-  function viaduct(m, from, to, floor) {
-    var step = 1.3125, W = 4.6;
-    for (var x = from; x < to - 0.01; x += step) {
-      var a = arch(x + 0.001), b = arch(x + step - 0.001); a = a || floor(x); b = b || floor(x + step);
-      m.quad([x, a, W], [x + step, b, W], [x + step, DECK, W], [x, DECK, W], '#b8a588', 5); m.quad([x + step, b, -W], [x, a, -W], [x, DECK, -W], [x + step, DECK, -W], '#b8a588', 5);
-      if (arch(x + step / 2)) m.quad([x, a, W], [x + step, b, W], [x + step, b, -W], [x, a, -W], '#8f7d66', 5);
-      else if (arch(x - step / 2) || arch(x + step * 1.5)) { var e = arch(x - step / 2) ? x : x + step; m.quad([e, floor(e), W], [e, floor(e), -W], [e, 8, -W], [e, 8, W], '#a39078', 5); }
-    }
-    for (x = Math.ceil(from / SPAN) * SPAN; x <= to; x += SPAN) { m.box(x, -3, 0, 6.4, 8, 12, '#9d8b72', 5); m.box(x, 5, W + 0.4, 3, DECK - 4, 1.2, '#c4b295', 5); m.box(x, 5, -W - 0.4, 3, DECK - 4, 1.2, '#c4b295', 5); }
-    var L = to - from, c = (from + to) / 2;
-    m.box(c, DECK, 0, L, 0.8, 10.6, '#c4b295', 5); m.box(c, DECK + 0.8, 5, L, 1.7, 0.6, '#c4b295', 5); m.box(c, DECK + 0.8, -5, L, 1.7, 0.6, '#c4b295', 5);
-    m.box(c, DECK + 0.8, 1, L, 0.25, 0.2, '#5a5a60', 4); m.box(c, DECK + 0.8, -1, L, 0.25, 0.2, '#5a5a60', 4);
-  }
-  function train() {
-    var m = new Model();
-    for (var i = 0; i < 5; i++) { var x = -i * 11.6; m.box(x, 1, 0, 11, 1.2, 3.4, '#1c2436', 0); m.box(x, 2.2, 0, 11, 3, 3.6, i ? '#1f5a4a' : '#8c1f22', i ? 2 : 0, '#e6dfcc', 1.8, 3); m.box(x, 5.2, 0, 10.6, 0.7, 2.8, '#e6dfcc', 0); }
-    m.drum(4.2, 5, 0, 0.6, 0.8, 2, 8, '#1c2436', 0); m.box(5.6, 2.8, 0, 0.3, 1, 1.2, '#fff0c0', 1); m.box(-1, 5, 0, 5, 1.6, 3.2, '#8c1f22', 0); return m;
-  }
 
-  function customsHouse(m) {
-    m.box(0, 0, 0, 34, 14, 14, '#d9b98c', 2, SLATE, 3.2, 4.4); m.box(0, 14, 0, 36, 1.2, 16, CREAM, 0); m.turn(0, 15.2, 0, [[1, 0], [1, 0]], 4, SLATE); m.push(size(1, 1, 0.42)); m.turn(0, 15.2, 0, [[24, 0], [16, 5], [0, 5]], 4, SLATE, 0, 0.5); m.pop();
-    for (var i = 0; i < 6; i++) m.drum(-6.5 + i * 2.6, 2, 9, 0.6, 0.5, 8.4, 8, CREAM, 0);
-    m.box(0, 0, 9, 17, 2, 4, STONE, 5); m.box(0, 10.4, 8.6, 17, 1.4, 4, CREAM, 0); m.gable(0, 11.8, 8.6, 3.4, 4, 17.4, CREAM); m.push(rotY(Math.PI / 2)); m.gable(-8.7, 11.8, 0, 4, 4, 17, SLATE, CREAM); m.pop();
-    m.box(0, 19, 0, 7, 6, 7, '#d9b98c', 2, 0, 2.4, 6); m.turn(0, 25, 0, [[4.6, 0], [4.2, 2], [1, 4], [0.9, 6], [0, 9]], 8, BRONZE, 4);
-  }
-  function ferry() {
-    var m = new Model(), n = 16, L = 17, i;
-    function half(x, y) { var f = Math.max(0, x / L); return (4.6 - y * -0.12) * (1 - Math.pow(f, 3)) * (x < -L * 0.8 ? 0.94 : 1) * (y < 0.5 ? 0.86 : 1); }
-    for (i = 0; i < n; i++) { var a = -L + i * 2 * L / n, b = a + 2 * L / n; [1, -1].forEach(function (s) { m.quad([a, -0.6, half(a, 0) * s], [b, -0.6, half(b, 0) * s], [b, 1.6, half(b, 1.6) * s], [a, 1.6, half(a, 1.6) * s], RED, 0); m.quad([a, 1.6, half(a, 1.6) * s], [b, 1.6, half(b, 1.6) * s], [b, 4.2 + Math.max(0, b - 9) * 0.16, half(b, 4) * s], [a, 4.2 + Math.max(0, a - 9) * 0.16, half(a, 4) * s], '#16264e', 0); }); m.quad([a, 4, half(a, 4)], [b, 4, half(b, 4)], [b, 4, -half(b, 4)], [a, 4, -half(a, 4)], '#b08a5a', 0); }
-    m.quad([-L, -0.6, 4], [-L, -0.6, -4], [-L, 4.2, -4.6], [-L, 4.2, 4.6], '#16264e', 0);
-    m.box(-2, 4, 0, 24, 3, 7.4, '#f4f0e6', 2, '#e8e2d4', 1.7, 3); m.box(-3, 7, 0, 19, 2.8, 6, '#f4f0e6', 2, '#e8e2d4', 1.7, 2.8); m.box(4.4, 9.8, 0, 4, 2.6, 6.8, '#f4f0e6', 2, RED, 1.3, 2.6);
-    m.drum(-4, 9.8, 0, 1.6, 1.4, 5, 12, RED, 0, '#1a1a22'); m.turn(-4, 13.4, 0, [[1.52, 0], [1.45, 1.4]], 12, '#16264e', 0); m.box(6.5, 12.4, 0, 0.2, 5, 0.2, '#e6e2d8', 0); m.box(-10, 9.8, 2.4, 3.4, 0.9, 1.2, '#e8762c', 0); m.box(-10, 9.8, -2.4, 3.4, 0.9, 1.2, '#e8762c', 0); return m;
-  }
-  function boat(m, x, z, r, c) { m.push(chain(move(x, 0, z), rotY(r))); m.turn(0, 0, 0, [[1, 0]], 3, c); m.quad([-3, 0, 1], [2, 0, 1], [2.2, 1.2, 1.3], [-3, 1.2, 1.3], c, 0); m.quad([2, 0, -1], [-3, 0, -1], [-3, 1.2, -1.3], [2.2, 1.2, -1.3], c, 0); m.tri([2, 0, 1], [4.6, 1.5, 0], [2.2, 1.2, 1.3], c, 0); m.tri([2, 0, -1], [2.2, 1.2, -1.3], [4.6, 1.5, 0], c, 0); m.tri([2.2, 1.2, 1.3], [4.6, 1.5, 0], [2.2, 1.2, -1.3], '#a07c50', 0); m.quad([-3, 1.2, 1.3], [2.2, 1.2, 1.3], [2.2, 1.2, -1.3], [-3, 1.2, -1.3], '#a07c50', 0); m.box(0.4, 1, 0, 0.2, 8, 0.2, '#6d5236', 0); m.tri([0.3, 2, 0], [-2.8, 2.2, 0.3], [0.3, 8.6, 0], '#f0e6d0', 0); m.box(-1.6, 1.2, 0, 1.6, 1.4, 1.5, '#f0ece2', 0); m.pop(); }
 
   function library(m) {
     var i, a;
@@ -294,14 +222,6 @@
       for (var j = 0; j < 6; j++) { var a = j / 6 * 1.9, b = (j + 1) / 6 * 1.9, r = [0.35, 1, 1.15, 1, 0.8, 0.5, 0.25][j], r2 = [0.35, 1, 1.15, 1, 0.8, 0.5, 0.25][j + 1], R = 3; for (var k = 0; k < 6; k++) { var u = k / 6 * 6.2832, w = (k + 1) / 6 * 6.2832; var P = function (g, rr, h) { return [Math.cos(g) * (R + Math.cos(h) * rr) - R, 2 + Math.sin(g) * (R + Math.cos(h) * rr), Math.sin(h) * rr]; }; m.quad(P(a, r, u), P(b, r2, u), P(b, r2, w), P(a, r, w), BRONZE, 4); } }
       m.pop();
     }
-  }
-  function jets(list, cols) {                        // [height, radius, outward, upward, how many streams, drops in each]
-    var out = [], g = -26;
-    list.forEach(function (j, n) { for (var i = 0; i < j[4]; i++) for (var d = 0; d < j[5]; d++) {
-      var a = (i + (n % 2) * 0.5) / j[4] * 6.2832 + (hash(i * 97 + d) - 0.5) * 0.05, s = 0.95 + hash(d * 7 + i) * 0.1, life = (j[3] + Math.sqrt(j[3] * j[3] + 2 * -g * (j[0] - 1.6))) / -g;
-      out.push(Math.cos(a) * j[1], j[0], Math.sin(a) * j[1], d / j[5] + hash(i * 31 + d) * 0.03, Math.cos(a) * j[2] * s, j[3] * s, Math.sin(a) * j[2] * s, life, cols[0], cols[1], cols[2], g);
-    } });
-    return out;
   }
   function motes(n, box, vel, life, col, seed) { var o = []; for (var i = 0; i < n; i++) o.push((hash(i * 3 + seed) - 0.5) * box[0] * 2, hash(i * 3 + 1 + seed) * box[1], (hash(i * 3 + 2 + seed) - 0.5) * box[2] * 2, hash(i + 900 + seed), vel[0] * (0.6 + hash(i) * 0.8), vel[1] * (0.6 + hash(i + 5) * 0.8), vel[2] * (hash(i + 9) - 0.5) * 2, life, col[0], col[1], col[2], 0); return o; }
   function halo(x, y, z, r, c, a) { c = hex(c); return [x, y, z, r, 0, 0, 0, 0, c[0] * a, c[1] * a, c[2] * a, 0]; }
@@ -333,201 +253,14 @@
   function plain(m, r, col, mat) { var a = m.limit ? m.limit[0] : r, b = m.limit ? m.limit[1] : r; m.quad([-a, 0, b], [a, 0, b], [a, 0, -b], [-a, 0, -b], col, mat || 0); }
   function sheetOfWater(m, y) { var a = m.limit ? m.limit[0] : 900, b = m.limit ? m.limit[1] : 900; m.quad([-a, y, b], [a, y, b], [a, y, -b], [-a, y, -b], '#12506a', 6); }
   function edge(m, f) { if (!m.limit) return f; var L = m.limit; return function (x, z) { var y = f(x, z); return y < -4 ? -0.4 : Math.max(0.05, y) * smooth(0, 9, L[0] + 0.5 - Math.abs(x)) * smooth(0, 7, L[1] + 0.5 - Math.abs(z)); }; }
-  function gulls(n, x, y, z, r) {
-    var parts = [];
-    for (var i = 0; i < n; i++) [1, -1].forEach(function (s) { var m = new Model(); m.tri([0.5, 0, 0], [-0.5, 0, 0], [0, 0.1, 1.9 * s], '#f2f2ee', 0); m.tri([1, 0, 0], [-1.1, 0.1, 0], [0, 0.25, 0.2 * s], '#ffffff', 0); (function (i) { parts.push([m, function (t) { var a = t * (0.28 + hash(i) * 0.12) + i * 2.1, R = r * (0.6 + hash(i + 4) * 0.7); return chain(move(x + Math.cos(a) * R, y + hash(i + 8) * r * 0.5 + Math.sin(t + i) * 1.4, z + Math.sin(a) * R), rotY(-a - 1.57), rotX(s * Math.sin(t * 6 + i * 1.7) * 0.5)); }]); })(i); });
-    return parts;
-  }
 
   var SCENES = {
-    lighthouse: function (paper) {
-      var m = new Model(paper ? PAGE : null), beam = new Model(), i;
-      sheetOfWater(m, 0);
-      var f = edge(m, function (x, z) { var r = Math.sqrt(x * x + z * z * 1.4), c = fbm(x * 0.07 + 3, z * 0.07), up = 7.6 * smooth(34 + c * 14, 11, r) + (c - 0.45) * 9 * smooth(8, 20, r) * smooth(46, 24, r); return r > 46 ? -6 : up - smooth(30, 46, r) * 5; });
-      m.land(-48, -48, 48, 48, 44, 44, f, function (x, y, z, s) { return y > 4.4 && s > 0.8 ? '#6d8a48' : y > 1.2 ? (s > 0.75 ? '#8d8272' : '#6b6259') : '#4b4642'; });
-      if (!paper) m.land(-420, -330, 420, -190, 70, 16, function (x, z) { return fbm(x * 0.011 + 5, z * 0.02) * 64 * smooth(-190, -250, z) - 6; }, function (x, y, z, s) { return y > 20 ? '#5b6a58' : '#6f7a52'; });
-      m.push(move(0, 6.4, 0)); lighthouse(m); m.pop();
-      cottage(m, -14, 6.2, 5, 0.5); m.box(12, 0, 24, 3, 1.8, 22, '#6d5236', 7); for (i = 0; i < 5; i++) { m.drum(10.6, -3, 15 + i * 4.6, 0.35, 0.35, 6, 6, '#4a3626', 0); m.drum(13.4, -3, 15 + i * 4.6, 0.35, 0.35, 6, 6, '#4a3626', 0); }
-      for (i = 0; i < 12; i++) m.box(4 + i * 0.75, 7 - i * 0.48, 9 + i * 0.6, 2.4, 0.4, 1, PALE, 0);
-      boat(m, 19, 27, 0.6, '#2c6a8a'); boat(m, 24, 14, 2.4, RED);
-      for (i = 0; i < 24; i++) { var a = hash(i) * 6.28, r = 32 + hash(i + 50) * 14, s = 0.8 + hash(i + 80) * 2.4; m.turn(Math.cos(a) * r, -1, Math.sin(a) * r * 0.85, [[s * 1.2, 0], [s, s * 0.8], [0, s * 1.3]], 6, '#544d48', 0, hash(i)); }
-      for (i = 0; i < 2; i++) { beam.push(rotY(i * Math.PI)); for (var j = 0; j < 14; j++) { var A = j / 14 * 6.2832, B = (j + 1) / 14 * 6.2832; for (var k = 0; k < 6; k++) { var x0 = 2 + k * k * 7, x1 = 2 + (k + 1) * (k + 1) * 7, c0 = [0.62, 0.42, 0.24, 0.12, 0.05, 0.015][k], r0 = 1 + x0 * 0.06, r1 = 1 + x1 * 0.06, col = [c0, c0 * 0.86, c0 * 0.55]; beam.quad([x0, Math.cos(A) * r0, Math.sin(A) * r0], [x1, Math.cos(A) * r1, Math.sin(A) * r1], [x1, Math.cos(B) * r1, Math.sin(B) * r1], [x0, Math.cos(B) * r0, Math.sin(B) * r0], col, 0); } } beam.pop(); }
-      return { model: m, water: true, reach: 70, parts: gulls(paper ? 3 : 7, 0, 34, 0, 26), beam: [beam, function (t) { return chain(move(0, 43.6, 0), rotY(t * 0.8)); }], points: halo(0, 43.6, 0, 13, '#ffdf9a', 1.1),
-        lights: function (t) { return [[0, 44, 0, 26, '#ffd890', 1.6], [-14, 10, 10, 9, '#ffa850', 1.4]]; },
-        env: { zen: '#101c4a', hor: '#f08a5a', sun: [-0.97, 0.15, -0.34], sunC: '#ff8a4a', power: 2.3, amb: '#6d7cc0', ground: '#4a3a50', ambient: 0.62, fog: 0.0013, lit: 0.9, stars: 0.35, clouds: 0.7, water: '#12395c', wave: 0.6 } };
-    },
-    tower: function (paper) {
-      var m = new Model(paper ? PAGE : null), i, a;
-      plain(m, 620, '#4a4650'); m.turn(0, 0.06, 0, [[31, 0], [0, 0.02]], 36, '#a08f7c', 9);
-      bellTower(m);
-      city(m, 11, [[0, 0, 35, 35], [0, 130, 9, 130], [130, 0, 130, 7]], paper ? 5 : 15, 17, 1);
-      for (i = 0; i < 14; i++) { a = i / 14 * 6.2832; m.lamp(Math.cos(a) * 25, 0, Math.sin(a) * 25, 5); if (i % 2) m.tree(Math.cos(a + 0.2) * 28, 0, Math.sin(a + 0.2) * 28, 8); }
-      for (i = 2; i < 14; i++) { m.lamp(-7, 0, 24 + i * 12, 5); m.lamp(7, 0, 24 + i * 12, 5); }
-      return { model: m, reach: paper ? 90 : 120, parts: clockHands().concat([[bell(), function (t) { return chain(move(0, 53, 0), rotX(Math.sin(t * 2.9) * 0.55)); }]]),
-        points: [].concat(halo(0, 37, 8.5, 9, '#ffd58a', 0.35), halo(8.5, 37, 0, 9, '#ffd58a', 0.35), halo(0, 50, 0, 10, '#ff9a40', 0.5), motes(120, [40, 30, 40], [0.5, 0.4, 0.6], 7, [0.10, 0.07, 0.04], 3)),
-        lights: function () { return [[0, 7, 14, 17, '#ffa04a', 3], [14, 7, 0, 17, '#ffa04a', 2.4], [0, 49, 0, 9, '#ffb050', 5], [0, 37, 13, 9, '#ffdca0', 1.5]]; },
-        env: { zen: '#070d2a', hor: '#33406f', sun: [-0.5, 0.55, 0.5], sunC: '#8fa8e8', power: 0.85, amb: '#5a6cb8', ground: '#4a3850', ambient: 0.42, fog: 0.0022, lit: 0.55, stars: 1, clouds: 0.45 } };
-    },
-    observatory: function (paper) {
-      var m = new Model(paper ? PAGE : null), i, TOP = paper ? 14 : 40;
-      var f = edge(m, paper ? function (x, z) { var r = Math.sqrt(x * x * 0.7 + z * z); return TOP * smooth(58, 25, r) + (fbm(x * 0.06, z * 0.06) - 0.4) * 22 * smooth(26, 40, r); } :
-        function (x, z) { var r = Math.sqrt(x * x * 0.8 + z * z); return TOP * smooth(150, 27, r) + (ridge(x * 0.0062 + 2, z * 0.0062 + 9) * 210 - 34) * smooth(80, 270, r) + (fbm(x * 0.05, z * 0.05) - 0.45) * 20 * smooth(26, 60, r); });
-      var sz = paper ? [77, 49, 44, 30] : [460, 460, 150, 150]; m.snow = paper ? 9999 : 88;
-      m.land(-sz[0], -sz[1], sz[0], sz[1], sz[2], sz[3], f, function (x, y, z, s) { return y > 50 ? '#6f7f4c' : GRASS; });
-      m.push(move(0, TOP + 3.4, 0)); observatory(m); m.pop();
-      for (i = 0; i < (paper ? 90 : 2600); i++) { var x = (hash(i) - 0.5) * (paper ? 150 : 700), z = (hash(i + 1000) - 0.5) * (paper ? 96 : 700), r = Math.sqrt(x * x + z * z); if (r < 31 || r < 95 && hash(i + 77) > 0.3) continue; var y = f(x, z), e = f(x + 2, z) - y, g = f(x, z + 2) - y; if (y < 74 && y > -40 && e * e + g * g < 5) m.tree(x, y, z, 6 + hash(i + 7) * 7, true); }
-      return { model: m, reach: paper ? 90 : 130, mid: [0, TOP, 0], parts: [[observatoryDome(), function (t) { return chain(move(0, TOP + 16.4, 0), rotY(-1.1 + t * 0.16)); }], [balloon(), function (t) { return move((paper ? 40 : 46) + Math.sin(t * 0.4) * 3, TOP + (paper ? 14 : 12) + t * (paper ? 1.4 : 2.6), paper ? -14 : -20); }]].concat(paper ? [] : gulls(6, 0, 70, 0, 34)),
-        points: motes(160, [80, 60, 80], [1.2, -1, 1], 9, [0.10, 0.11, 0.13], 5).map(function (v, i) { return i % 12 === 1 ? v + TOP : v; }),
-        lights: function () { return [[0, TOP + 18, 0, 10, '#ffb060', 2]]; },
-        env: { zen: '#3566b8', hor: '#f3c7a2', sun: [0.75, 0.27, 0.5], sunC: '#ffc890', power: 3, amb: '#8fa8e0', ground: '#6a6058', ambient: 0.75, fog: 0.0017, lit: 0.2, clouds: 0.85 } };
-    },
-    bridge: function (paper) {
-      var m = new Model(paper ? PAGE : null), i, wide = paper ? 74 : 189;
-      sheetOfWater(m, 0);
-      var bank = function (x, z) { var c = x - Math.sin(z * 0.018) * (paper ? 6 : 22), d = Math.abs(c) - 30; return (paper ? 22 : 33) * smooth(0, paper ? 42 : 125, d) + (fbm(x * 0.035, z * 0.035) - 0.42) * (paper ? 7 : 24) * smooth(-2, 50, d) + (d > -4 ? 1.2 : -7) * 1; };
-      var f = edge(m, bank), sz = paper ? [77, 49, 50, 32] : [420, 420, 100, 100];
-      m.land(-sz[0], -sz[1], sz[0], sz[1], sz[2], sz[3], function (x, z) { var y = f(x, z); return Math.abs(z) < 9 && y > 21 ? Math.min(y, 25.5) : paper && Math.abs(x) < 26 ? -0.4 : y; }, function (x, y, z, s) { return y < 1.8 ? '#b5a27c' : s < 0.72 ? '#8a7a66' : hash2(x * 0.03, z * 0.03) > 0.6 ? '#8fa04a' : hash2(x * 0.03, z * 0.03) > 0.3 ? GRASS : '#a8a552'; });
-      viaduct(m, -wide, wide, function (x) { return Math.min(-1, bank(x, 0) - 6); });
-      for (i = 0; i < (paper ? 110 : 2600); i++) { var x = (hash(i + 20) - 0.5) * (paper ? 150 : 720), z = (hash(i + 2000) - 0.5) * (paper ? 94 : 720); if (Math.abs(z) < 13 || bank(x, z) < 2.5 || near(x, z, [[-56, 30, 9, 8], [50, 32, 9, 8], [-80, 60, 9, 9], [78, 58, 9, 9]])) continue; if (!paper && fbm(x * 0.02, z * 0.02) < 0.47 && hash(i + 9) > 0.06) continue; m.tree(x, f(x, z), z, 5 + hash(i) * 6, hash(i + 5) > 0.72); }
-      if (m.fits(50, 32, 9)) cottage(m, 50, f(50, 32), 32, -0.6); cottage(m, -56, f(-56, 30), 30, 0.7); if (!paper) { cottage(m, -80, f(-80, 60), 60, 1.7); cottage(m, 78, f(78, 58), 58, 0.3); }
-      boat(m, 4, paper ? 32 : 52, 1.5, '#8c2f28');
-      return { model: m, water: true, reach: paper ? 90 : 130, mid: [0, 10, 0], parts: [[train(), function (t) { var x = paper ? -74 + ((t * 13) % 148) : -104 + ((t * 21) % 420); return paper && (x > 70 || x < -26) ? (x > 70 ? null : null) : move(x, DECK + 0.6, 0); }]].concat(gulls(4, 10, 40, 30, 24)),
-        points: motes(140, [90, 24, 60], [1.4, 0.3, 1], 8, [0.12, 0.10, 0.06], 8),
-        env: { zen: '#3f74bd', hor: '#dfd6c0', sun: [0.5, 0.36, 0.66], sunC: '#ffd8a0', power: 3.1, amb: '#93b0dc', ground: '#6f6a48', ambient: 0.75, fog: 0.0016, lit: 0.3, clouds: 0.8, water: '#1a4f4c', wave: 0.35 } };
-    },
-    harbour: function (paper) {
-      var m = new Model(paper ? PAGE : null), i, q = paper ? -8 : -14, cols = ['#d98a6a', '#e3c078', '#7fb0a8', '#d9d2c0', '#c86a5a', '#8fa6c8', '#e0a890'];
-      sheetOfWater(m, 0);
-      var wide = paper ? 77 : 260, back = paper ? 49 : 330; m.box(0, paper ? 0 : -4, (q - back) / 2, wide * 2, paper ? 2.6 : 6.6, back + q, '#9d9080', 5, '#8d8474');
-      m.push(move(0, 2.6, q - 13)); customsHouse(m); m.pop();
-      for (i = -14; i <= 14; i++) { if (Math.abs(i) < 3) continue; var x = i * 9.6 + (i > 0 ? -6 : 6), h = 10 + hash(i + 30) * 8; if (!m.fits(x, q - 13, 5)) continue; m.box(x, 2.6, q - 13, 8.8, h, 11, cols[(i + 21) % 7], 2, 0, 2.8, 3.6); m.push(chain(move(x, 2.6 + h, q - 13), rotY(Math.PI / 2))); m.gable(0, 0, 0, 11.6, 5, 9.2, i % 2 ? TILE : SLATE, cols[(i + 21) % 7]); m.pop(); }
-      if (!paper) { m.push(move(0, 2.6, q - 130)); city(m, 5, [[0, 115, 400, 26], [0, 200, 400, 60]], 13, 17, 1.1); m.pop(); m.land(-420, -420, 420, -170, 70, 24, function (x, z) { return fbm(x * 0.009 + 1, z * 0.012) * 120 * smooth(-170, -330, z) - 2; }, function () { return '#6f8a58'; }); }
-      for (i = -8; i <= 8; i++) { m.lamp(i * 14 + 7, 2.6, q - 2, 5.5); m.fits(i * 14, q, 2) && m.drum(i * 14, 2.6, q - 1, 0.6, 0.5, 1.3, 7, '#2a2c34', 0); }
-      [[-34, 0], [34, 0.2]].forEach(function (c) { if (paper) c[0] *= 1.05; m.push(chain(move(c[0], 2.6, q - 4), rotY(c[1]))); [[-3, -2], [3, -2], [3, 2], [-3, 2]].forEach(function (l) { m.box(l[0], 0, l[1], 0.7, 11, 0.7, '#3d6a8a', 0); }); m.box(0, 11, 0, 8, 1, 6, '#3d6a8a', 0); m.box(0, 12, 0, 4, 4, 4, '#e3c078', 2, 0, 2, 4); m.push(chain(move(0, 14, 0), rotX(0.85))); m.box(0, 0, 0, 0.8, 20, 0.8, '#e8762c', 0); m.pop(); m.box(0, 12, 13, 0.12, 15, 0.12, '#20242e', 0); m.box(0, 9.5, 13, 3.4, 2.6, 2.6, RED, 0); m.pop(); });
-      // the breakwater and its small green light
-      var bz = paper ? 34 : 58; m.box(paper ? 54 : 70, -3, bz, paper ? 30 : 84, 5.4, 6, '#8f8474', 5); m.push(move(paper ? 42 : 30, 2.4, bz)); m.drum(0, 0, 0, 2, 1.4, 9, 10, '#f0ece2', 0); m.drum(0, 9, 0, 1.1, 1.1, 1.8, 8, '#58ffa0', 1); m.turn(0, 10.8, 0, [[1.8, 0], [0, 1.4]], 10, BRONZE, 4); m.pop();
-      var b = paper ? [[-30, 4, 1], [-44, 12, 0.6], [30, 3, 2], [-58, 22, 1.2]] : [[-30, 0, 1], [-42, 6, 0.6], [-55, 2, 1.4], [38, -2, 2], [50, 6, 2.6], [62, 0, 1.8], [-68, 16, 0.4]]; b.forEach(function (v, i) { boat(m, v[0], v[1], v[2], cols[(i * 3) % 7]); });
-      return { model: m, water: true, reach: paper ? 90 : 115, mid: [0, 0, paper ? 0 : 10], parts: [[ferry(), function (t) { return paper ? chain(move(-30 + (t % 14) * 3.4, 0.4 + Math.sin(t * 1.3) * 0.15, 21), rotZ(Math.sin(t * 1.1) * 0.012)) : chain(move(-46 + t * 6, Math.sin(t * 1.3) * 0.25, 30 - t * 0.7), rotY(0.12), rotZ(Math.sin(t * 1.1) * 0.014)); }]].concat(gulls(paper ? 4 : 9, 0, 26, 18, 24)), points: halo(paper ? 42 : 30, 12.3, bz, 5, '#40ff90', 0.6),
-        env: { zen: '#2d69bd', hor: '#cfe2ee', sun: [0.42, 0.62, 0.55], sunC: '#fff2da', power: 2.9, amb: '#a4c2ec', ground: '#6f7a78', ambient: 0.85, fog: 0.0021, lit: 0.04, clouds: 0.8, water: '#0d5468', wave: 0.5 } };
-    },
-    library: function (paper) {
-      var m = new Model(paper ? PAGE : null), i, s;
-      plain(m, 600, '#76984c', 3); m.box(0, 0, 34, 16, 0.2, paper ? 28 : 92, '#d0c2a4', 9); m.box(0, 0, 22, 74, 0.15, 11, '#d0c2a4', 9);
-      m.push(move(0, 0, paper ? -14 : -8)); library(m); m.pop();
-      var pool = paper ? [27, 12, 34] : [22, 40, 58]; if (!paper) { m.box(0, 0, 58, 15, 0.8, 44, '#dcd3c0', 0); m.quad([-6.4, 0.95, 79], [6.4, 0.95, 79], [6.4, 0.95, 37], [-6.4, 0.95, 37], '#2f6a78', 4); }
-      for (i = 0; i < (paper ? 5 : 10); i++) for (s = -1; s < 2; s += 2) { m.tree(s * (paper ? 14 : 16), 0, (paper ? 24 : 32) + i * 8.6, 9); m.lamp(s * 10, 0, 26 + i * 8.6, 4.6); if (!paper) m.tree(s * 26, 0, 32 + i * 8.6, 10); }
-      for (i = 0; i < (paper ? 70 : 380); i++) { var x = (hash(i + 60) - 0.5) * (paper ? 148 : 520), z = (hash(i + 700) - 0.5) * (paper ? 92 : 520); if (Math.abs(x) < 42 && z > -34 || Math.abs(x) < 46 && Math.abs(z) < 34) continue; m.tree(x, 0, z, 8 + hash(i) * 6, hash(i + 3) > 0.8); }
-      if (!paper) { m.push(move(0, 0, -190)); city(m, 21, [[0, 160, 500, 110]], 14, 19, 1); m.pop(); m.land(-500, -520, 500, -330, 60, 16, function (x, z) { return fbm(x * 0.008 + 4, z * 0.01) * 110 * smooth(-330, -420, z) - 2; }, function () { return '#7a8f68'; }); }
-      m.push(move(0, 0, paper ? 21 : 24)); m.box(0, 0.2, 0, 4, 3.6, 4, STONE, 5); m.turn(0, 3.8, 0, [[1.5, 0], [1.1, 2.4], [0.7, 4], [1, 5.4], [0.3, 6], [0.6, 6.8], [0, 7.5]], 9, BRONZE, 4); m.box(0, 7.6, 1, 2.2, 0.25, 1.4, '#e9e1cf', 0); m.pop();
-      return { model: m, reach: paper ? 90 : 110, mid: [0, 0, 10], parts: gulls(5, 0, 42, 0, 26), points: motes(120, [50, 26, 60], [0.8, 0.5, 0.8], 8, [0.14, 0.10, 0.05], 13),
-        env: { zen: '#4a72b8', hor: '#ecd2ae', sun: [-0.62, 0.34, 0.55], sunC: '#ffc690', power: 2.5, amb: '#98a6d4', ground: '#7a6f4a', ambient: 0.72, fog: 0.0016, lit: 0.18, clouds: 0.75 } };
-    },
-    fountain: function (paper) {
-      var m = new Model(paper ? PAGE : null), i, a, R = paper ? 38 : 56;
-      plain(m, 600, '#54505a'); m.turn(0, 0.05, 0, [[R - 3, 0], [0, 0.02]], 48, '#b8a78f', 9); fountain(m); m.turn(0, 1.9, 0, [[15.6, 0], [0, 0]], 32, '#2a7f94', paper ? 6 : 4); m.turn(0, 12.9, 0, [[8.9, 0], [0, 0]], 20, '#2a7f94', 4);
-      // a crescent of arcades around the square
-      var n = paper ? 13 : 22; for (i = 0; i < n; i++) { a = Math.PI + (i + 0.5) / n * Math.PI * 1 * (paper ? 1 : 1.24) - (paper ? 0 : 0.12 * Math.PI); var x = Math.cos(a) * (paper ? 62 : R + 9), z = Math.sin(a) * (paper ? 36 : R + 9), c = ['#d8b48a', '#cfa27c', '#dcc39c'][i % 3]; m.push(chain(move(x, 0, z), rotY(-a - Math.PI / 2))); var w = paper ? 9.4 : 12.4; m.box(0, 5.5, -3, w, 12, 9, c, 2, 0, 3, 4); m.box(0, 0, -5, w, 5.5, 5, '#6d5a50', 0); for (var j = -1; j < 2; j++) m.box(j * w / 2.2, 0, 1.2, 1, 5.5, 1, '#e6dcc6', 0); m.box(0, 5, 1, w, 0.9, 1.4, '#e6dcc6', 0); m.gable(0, 17.5, -3, w + 0.2, 4.4, 10, TILE, c); m.pop(); }
-      for (i = 0; i < 12; i++) { a = i / 12 * 6.2832; m.lamp(Math.cos(a) * (paper ? 26 : 30), 0, Math.sin(a) * (paper ? 26 : 30), 5.5); if (i % 2) m.tree(Math.cos(a + 0.26) * (paper ? 30 : 38), 0, Math.sin(a + 0.26) * (paper ? 30 : 38), 9); }
-      if (!paper) city(m, 33, [[0, 0, 86, 86], [0, 150, 26, 140]], 13, 18, 1);
-      return { model: m, reach: paper ? 90 : 95, parts: gulls(4, 0, 34, 0, 22), points: jets([[25, 0.4, 1.6, 9, 8, 30], [21, 5.4, 2.6, 2, 24, 12], [13.2, 9.6, 2.4, 2, 36, 12], [5, 11, -5, 13, 6, 60], [3, 14.6, -6.4, 15, 18, 26]], paper ? [0.10, 0.15, 0.17] : [0.17, 0.24, 0.29]).concat(halo(3, 34.3, 0, 7, '#ffc870', 0.6)),
-        lights: function () { return [[0, 4, 13, 13, '#5ac8ff', 2], [0, 15, 7, 11, '#ffb860', 3], [-24, 7, -34, 18, '#ff9a48', 2.6], [26, 7, -30, 18, '#ff9a48', 2.6]]; },
-        env: { zen: '#1a2a68', hor: '#c98aa0', sun: [0.7, 0.3, 0.42], sunC: '#ffa878', power: 1.5, amb: '#7484d0', ground: '#6a4a58', ambient: 0.62, fog: 0.0022, lit: 0.55, stars: 0.25, clouds: 0.7 } };
-    },
     studios: function (paper) {
       var m = new Model(), i; plain(m, 620, '#494753'); m.box(0, 0, 34, 60, 0.15, 36, '#8f8a88', 9); studios(m); city(m, 77, [[0, 6, 40, 40], [0, 130, 62, 124]], 14, 18, 1.1);
       for (i = 0; i < 10; i++) { m.lamp(-11, 0, 24 + i * 11, 5.5); m.lamp(11, 0, 24 + i * 11, 5.5); if (i < 3) { m.tree(-20, 0, 26 + i * 9, 8); m.tree(20, 0, 26 + i * 9, 8); } }
       return { model: m, reach: 100, points: [].concat(halo(-6, 86, -6, 8, '#ff3a2a', 0.9), halo(-6, 46, 10, 24, '#ffc23a', 0.14), halo(12, 30, 11, 15, '#ff2d95', 0.16)), lights: function () { return [[0, 5, 22, 18, '#ffb060', 3], [-6, 44, 14, 14, '#ffd23a', 1.4], [12, 28, 14, 10, '#ff2d95', 1.8]]; }, env: { zen: '#070d2a', hor: '#4a3f78', sun: [0.6, 0.5, 0.5], sunC: '#8fa0e8', power: 0.9, amb: '#5a6cb8', ground: '#4a3850', ambient: 0.45, fog: 0.0022, lit: 0.6, stars: 1, clouds: 0.45 } };
     },
     /* ---------- the country itself: one landscape for each region ---------- */
-    /* Orrin Bay: chalk cliffs and sea stacks at first light */
-    coast: function () {
-      var m = new Model(), i, stacks = [[34, -30, 11, 40], [52, -74, 8, 30], [22, 36, 7, 22], [70, -150, 13, 46], [46, 6, 4.5, 13]];
-      sheetOfWater(m, 0);
-      var line = function (z) { return -22 + 24 * Math.sin(z * 0.017 + 1) + (fbm(z * 0.03, 4) - 0.5) * 46; };
-      var f = function (x, z) { var d = line(z) - x, h = (34 + (fbm(x * 0.014, z * 0.014) - 0.4) * 34) * smooth(-3, 8, d + (fbm(x * 0.12, z * 0.12) - 0.5) * 9) + smooth(20, 200, d) * 26, y = d > -4 ? h - 3 : -3 - Math.min(9, -d * 0.14); stacks.forEach(function (s) { var q = Math.hypot(x - s[0], (z - s[1]) * 0.8) + (fbm(x * 0.21, z * 0.21) - 0.5) * s[2] * 1.5; y = Math.max(y, s[3] * (0.72 + 0.5 * fbm(x * 0.16 + 5, z * 0.16)) * smooth(s[2], s[2] * 0.7, q) - 4); }); return y; };
-      m.land(-300, -400, 110, 150, 190, 220, f, function (x, y) { return y > 20 ? '#6f9440' : '#7a8a50'; });
-      m.push(move(line(-172) - 26, f(line(-172) - 26, -172) - 1, -172)); m.push(size(0.85)); lighthouse(m); m.pop(); m.pop(); cottage(m, line(-150) - 34, f(line(-150) - 34, -150) - 0.4, -150, 0.5);
-      for (i = 0; i < 700; i++) { var z = -400 + hash(i) * 560, x = line(z) - 24 - hash(i + 900) * 240; if (fbm(x * 0.03, z * 0.03) > 0.52) m.tree(x, f(x, z), z, 6 + hash(i + 3) * 6, hash(i + 5) > 0.7); }
-      boat(m, 78, 20, 1.9, RED); boat(m, 92, -40, 1.4, '#2c6a8a');
-      return { model: m, water: true, reach: 130, mid: [20, 10, -40], parts: gulls(9, 34, 44, -20, 34), env: { zen: '#33569c', hor: '#ffc9a0', sun: [0.62, 0.2, -0.7], sunC: '#ffb27a', power: 3, amb: '#8f9fd8', ground: '#5a5560', ambient: 0.68, fog: 0.0013, clouds: 0.8, water: '#0f5066', wave: 0.6, mist: 0.1, rays: 1 } };
-    },
-    /* Pale Harbour: the islands off the west coast */
-    islands: function () {
-      var m = new Model(), i; sheetOfWater(m, 0);
-      var f = function (x, z) { var n = ridge(x * 0.0052 + 1.7, z * 0.0052 + 4.2) * 0.6 + fbm(x * 0.012, z * 0.012) * 0.5, c = smooth(26, 92, Math.abs(x - Math.sin(z * 0.012) * 24)); return (n * c - 0.33) * (84 + 34 * smooth(-60, -260, z)) * (0.7 + smooth(0, -300, z)); };
-      m.land(-420, -560, 420, 130, 190, 160, f, function (x, y) { return y > 40 ? '#7c9a50' : '#5f8c3e'; });
-      for (i = 0; i < 3600; i++) { var x = (hash(i) - 0.5) * 800, z = -540 + hash(i + 4000) * 650, y = f(x, z); if (y > 3 && y < 62 && fbm(x * 0.03, z * 0.03) > 0.4) m.tree(x, y, z, 5 + hash(i + 8) * 6, hash(i + 2) > 0.45); }
-      [[-14, 40, 1.2], [12, 6, 1.7], [-22, -34, 1.4], [20, -70, 1.9], [-6, -110, 1.5], [26, 62, 2]].forEach(function (b, i) { m.push(size(1.25)); boat(m, b[0], b[1], b[2], ['#c8261d', '#1f5a8a', '#e3c078', '#2f7a5a'][i % 4]); m.pop(); });
-      return { model: m, water: true, reach: 130, mid: [0, 0, -20], parts: [[ferry(), function (t) { return chain(move(16 - t * 1.4, Math.sin(t * 1.3) * 0.2, -30 + t * 5), rotY(-1.45), rotZ(Math.sin(t) * 0.012)); }]].concat(gulls(9, 0, 22, 40, 26)), env: { zen: '#1f5fb8', hor: '#cfe4f2', sun: [-0.5, 0.5, -0.45], sunC: '#fff0d4', power: 3, amb: '#9fc0ee', ground: '#5a7060', ambient: 0.82, fog: 0.0015, clouds: 0.85, water: '#0b5a74', wave: 0.45, rays: 0.7 } };
-    },
-    /* Dunlow Cross: the river country, in autumn, with the mist still down */
-    valley: function () {
-      var m = new Model(), i; m.autumn = 1; sheetOfWater(m, 0);
-      var mid = function (z) { return Math.sin(z * 0.016) * 46 + Math.sin(z * 0.007 + 2) * 40; };
-      var f = function (x, z) { var d = Math.abs(x - mid(z)); return -5 + 7 * smooth(10, 24, d) + 74 * Math.pow(smooth(24, 230, d), 1.3) * (0.55 + 0.9 * fbm(x * 0.009 + 3, z * 0.009)) + (fbm(x * 0.04, z * 0.04) - 0.5) * 9 * smooth(18, 50, d); };
-      m.land(-360, -520, 360, 170, 180, 170, f, function (x, y, z) { return fbm(x * 0.02, z * 0.02) > 0.5 ? '#8a9040' : '#a08c46'; });
-      for (i = 0; i < 5200; i++) { var x = (hash(i) - 0.5) * 700, z = -500 + hash(i + 6000) * 650, y = f(x, z); if (y > 2.6 && fbm(x * 0.022 + 5, z * 0.022) > 0.43 && Math.abs(x - mid(z)) > 27) m.tree(x, y, z, 7 + hash(i + 8) * 7, hash(i + 2) > 0.72); }
-      m.push(chain(move(mid(-250), 0, -250), rotY(0.25))); viaduct(m, -126, 126, function () { return -6; }); m.pop();
-      cottage(m, mid(20) + 32, f(mid(20) + 32, 20), 20, -0.8); cottage(m, mid(-60) - 34, f(mid(-60) - 34, -60), -60, 0.9);
-      return { model: m, water: true, reach: 140, mid: [0, 10, -30], parts: gulls(5, 0, 46, 0, 34), points: motes(120, [90, 40, 60], [1.4, 0.3, 1], 8, [0.12, 0.10, 0.06], 8), env: { zen: '#4a78bc', hor: '#ffe0b0', sun: [-0.78, 0.36, -0.5], sunC: '#ffc98e', power: 2.7, amb: '#93a8d8', ground: '#6f6248', ambient: 0.66, fog: 0.0013, clouds: 0.7, water: '#245a5c', wave: 0.26, mist: 0.26, rays: 0.5 } };
-    },
-    /* Harrowmere: farmland, lavender and corn */
-    fields: function () {
-      var m = new Model(), i; m.autumn = 0.25;
-      var f = function (x, z) { return (fbm(x * 0.006 + 8, z * 0.006 + 1) - 0.42) * 74 + 6 * Math.sin(x * 0.012) + smooth(-240, -560, z) * 50 * fbm(x * 0.008, z * 0.01); };
-      m.land(-420, -600, 420, 170, 130, 130, f, function () { return '#8a9a4a'; }, 13);
-      function plant(x, z, h, kind) { m.tree(x, f(x, z), z, h, kind); }
-      for (i = 0; i < 44; i++) { plant(-74 + Math.sin(i * 0.16) * 14 + i * 2.2, 90 - i * 11, 15, 2); plant(-62 + Math.sin(i * 0.16) * 14 + i * 2.2, 90 - i * 11, 15, 2); }
-      for (i = 0; i < 1500; i++) { var x = (hash(i) - 0.5) * 820, z = -580 + hash(i + 3000) * 720; if (fbm(x * 0.013 + 9, z * 0.013) > 0.58) plant(x, z, 7 + hash(i + 5) * 6, 0); }
-      for (i = 0; i < 40; i++) { x = 14 + hash(i) * 90; z = 70 - hash(i + 50) * 110; m.push(chain(move(x, f(x, z) + 1.3, z), rotY(hash(i + 9) * 3), rotX(1.5708))); m.drum(0, -1, 0, 1.5, 1.5, 2.2, 12, '#c9a24a', 0, '#d9b868'); m.pop(); }
-      [[62, -50, 0.4], [-86, -20, -0.5], [20, -190, 0.2], [-120, -170, 1]].forEach(function (c) { m.push(move(c[0], f(c[0], c[1]) - 0.4, c[1])); cottage(m, 0, 0, 0, c[2]); cottage(m, 13, 0, 5, c[2] + 1.5); m.pop(); });
-      m.push(move(18, f(18, -300) - 1, -300)); library(m); m.pop();
-      m.push(move(92, f(92, -110) - 0.5, -110)); m.drum(0, 0, 0, 4.6, 3.2, 14, 12, '#efe6d2', 0); m.turn(0, 14, 0, [[3.8, 0], [2.6, 2.6], [0, 4]], 12, '#7d3b2c', 0); m.pop();
-      var sail = new Model(); for (i = 0; i < 4; i++) { sail.push(rotZ(i * Math.PI / 2)); sail.box(0, 0, 0, 0.35, 12, 0.3, '#5a4030', 0); sail.box(0.9, 2.6, 0, 1.7, 9, 0.12, '#f2ead6', 0); sail.pop(); }
-      return { model: m, reach: 130, mid: [10, 0, -10], parts: gulls(5, 0, 44, 0, 30).concat([[sail, function (t) { return chain(move(92, f(92, -110) + 14, -105.4), rotZ(t * 0.9)); }]]), points: motes(160, [90, 30, 70], [1.2, 0.5, 1], 8, [0.16, 0.12, 0.05], 13), env: { zen: '#3f78c4', hor: '#ffdca4', sun: [0.86, 0.44, -0.1], sunC: '#ffd49a', power: 3.2, amb: '#a4b4e0', ground: '#7a6a44', ambient: 0.85, fog: 0.0011, lit: 0.1, clouds: 0.85, mist: 0.12, rays: 1.1 } };
-    },
-    /* Tessing Heights: the high lake */
-    lake: function () {
-      var m = new Model(), i; m.snow = 84; sheetOfWater(m, 0);
-      var f = function (x, z) { var a = Math.hypot(x * 0.72, (z + 70) * (z > -70 ? 0.34 : 0.62)), e = a + (fbm(x * 0.02, z * 0.02) - 0.5) * 50; return -8 + 14 * smooth(66, 112, e) + (ridge(x * 0.0046 + 3.3, z * 0.0046 + 6.1) * 250 - 12) * smooth(104, 330, e); };
-      m.land(-520, -640, 520, 190, 210, 170, f, function (x, y) { return y > 46 ? '#76834e' : '#5d8440'; });
-      for (i = 0; i < 6500; i++) { var x = (hash(i) - 0.5) * 760, z = -500 + hash(i + 7000) * 670, y = f(x, z), e = f(x + 2, z) - y, g = f(x, z + 2) - y; if (y > 2.6 && y < 66 && e * e + g * g < 5 && fbm(x * 0.025, z * 0.025) > 0.4) m.tree(x, y, z, 9 + hash(i + 8) * 9, true); }
-      var sx = -50; while (f(sx, -30) < 2.4 && sx > -200) sx -= 1; cottage(m, sx - 5, f(sx - 5, -30) - 0.3, -30, 1.2); m.box(sx + 10, 0.9, -30, 24, 0.5, 2.6, '#6d5236', 7); boat(m, 14, 20, 0.7, '#8c2f28'); boat(m, sx + 26, -22, 1.2, '#2c6a8a');
-      return { model: m, water: true, reach: 140, mid: [0, 0, 0], parts: gulls(4, 0, 40, -20, 40), env: { zen: '#2a62b8', hor: '#dfe6f0', sun: [0.72, 0.42, 0.35], sunC: '#ffe6c0', power: 3.1, amb: '#94b2ea', ground: '#55685a', ambient: 0.72, fog: 0.0011, clouds: 0.75, water: '#0c4c5c', wave: 0.27, mist: 0.16, rays: 0.6 } };
-    },
-    /* Castermouth: a white town above a warm sea */
-    terraces: function () {
-      var m = new Model(), i, j; m.autumn = 0.15; sheetOfWater(m, 0);
-      var f = function (x, z) { var e = -z + 26 * Math.sin(x * 0.016) - Math.pow(Math.abs(x) / 150, 3) * -46 + (fbm(x * 0.03, z * 0.03) - 0.5) * 16, d = e - 6; return d < 0 ? Math.max(-9, d * 0.3 - 1) : 3 + d * 0.42 * smooth(0, 60, d) + (ridge(x * 0.007, z * 0.007) - 0.35) * 70 * smooth(110, 300, d); };
-      m.land(-420, -480, 420, 120, 170, 130, f, function (x, y) { return y > 46 ? '#8a8c4c' : '#8f9450'; });
-      for (j = 0; j < 9; j++) for (i = -13; i <= 13; i++) { var x = i * 12 + (j % 2) * 6 + (hash2(i, j) - 0.5) * 5, z = -18 - j * 13 + 26 * Math.sin(x * 0.016) + Math.pow(Math.abs(x) / 150, 3) * 46, y = f(x, z), k = hash2(i * 3, j * 7); if (y < 3 || k > 0.86 || Math.abs(x) > 128 - j * 8) continue; var h = 6 + k * 6, w = 8 + hash2(j, i) * 3; m.push(chain(move(x, y - 3, z), rotY(-0.3 * Math.cos(x * 0.016)))); m.box(0, 0, 0, w, h + 3, 8, ['#f4ece0', '#f7efe4', '#efdccb', '#f3e3d0', '#e9cdb8'][Math.floor(k * 41) % 5], 2, '#d8b898', 2.6, 3.4); if (k > 0.3) m.gable(0, h + 3, 0, w + 0.6, 2.4, 8.8, '#b5563a', '#f4ece0'); else m.box(1, h + 3, 0, 3.4, 2.4, 3.4, '#f4ece0', 0); m.pop(); }
-      m.push(move(0, f(0, -64) + 1, -64)); m.box(0, -6, 0, 13, 20, 18, '#f7efe4', 0); m.gable(0, 14, 0, 14, 4, 19, '#b5563a', '#f7efe4'); m.box(-9.4, -6, 6, 5.4, 32, 5.4, '#f7efe4', 0); m.dome(-9.4, 26, 6, 3, 12, BRONZE, 4, 1.2); m.pop();
-      for (i = 0; i < 1500; i++) { var x = (hash(i) - 0.5) * 760, z = -10 - hash(i + 3000) * 420, y = f(x, z); if (y < 4 || y > 110) continue; if (Math.abs(x) < 120 && z > -150 && hash(i + 6) > 0.24) continue; if (fbm(x * 0.02 + 2, z * 0.02) > 0.44) m.tree(x, y, z, 8 + hash(i + 8) * 7, hash(i + 2) > 0.5 ? 2 : 0); }
-      m.box(-16, -3, 24, 4, 5, 60, '#b3a48c', 5); for (i = 0; i < 6; i++) boat(m, -5 + (i % 2) * 11, 14 + i * 7, 0.3 + i * 0.5, ['#1f5a8a', '#c8261d', '#e3c078'][i % 3]); boat(m, 50, 56, 2.2, '#c8261d'); boat(m, -52, 62, 0.8, '#1f5a8a');
-      return { model: m, water: true, reach: 140, mid: [0, 14, -30], parts: gulls(8, 0, 40, 10, 36), env: { zen: '#33428c', hor: '#ffab84', sun: [-0.5, 0.36, 0.72], sunC: '#ffa468', power: 2.9, amb: '#8a86cc', ground: '#7a5a58', ambient: 0.68, fog: 0.0012, lit: 0.5, stars: 0.1, clouds: 0.85, water: '#174a72', wave: 0.42, rays: 0.8 } };
-    },
-    /* Quillmarsh, the capital: the old town around the bell tower, the river and the new city beyond it */
-    capital: function () {
-      var m = new Model(), i, j, bends = function (z) { return 74 + Math.sin(z * 0.011) * 34; };
-      m.quad([-700, -3, 500], [700, -3, 500], [700, -3, -800], [-700, -3, -800], '#2a2c30', 0); sheetOfWater(m, -1.2);
-      for (i = -40; i < 24; i++) { var z0 = i * 14, z1 = z0 + 14, a = bends(z0), b = bends(z1); [[-700, a - 22, b - 22, -700], [a + 22, 700, 700, b + 22]].forEach(function (q, n) { m.quad([q[0], 0.4, z0], [q[1], 0.4, z0], [q[2], 0.4, z1], [q[3], 0.4, z1], '#4c4a52', 0); }); m.quad([a - 22, -4, z0], [b - 22, -4, z1], [b - 22, 1.6, z1], [a - 22, 1.6, z0], '#9a8c78', 5); m.quad([a + 22, -4, z0], [b + 22, -4, z1], [b + 22, 1.6, z1], [a + 22, 1.6, z0], '#9a8c78', 5); m.lamp(a - 24, 0.4, z0, 5.5); m.lamp(a + 24, 0.4, z0, 5.5); if (i % 2) { m.tree(a - 27, 0.4, z0 + 5, 8); m.tree(a + 27, 0.4, z0 + 5, 8); } }
-      m.turn(0, 0.5, 0, [[31, 0], [0, 0.02]], 36, '#a08f7c', 9); m.push(move(0, 0.4, 0)); bellTower(m); m.pop();
-      for (i = 0; i < 14; i++) { a = i / 14 * 6.2832; m.lamp(Math.cos(a) * 25, 0.4, Math.sin(a) * 25, 5); }
-      var road = [[0, 0, 36, 36], [0, 0, 8, 900], [0, -4, 900, 7], [0, 118, 900, 7], [0, -132, 900, 7], [-150, 0, 7, 900]], wet = function (x, z) { return Math.abs(x - bends(z)) < 36; };
-      city(m, 11, road, 24, 16.5, 0.86, function (x, z) { return wet(x, z) || x > 100 && z < 60 && z > -330 || Math.abs(x) > 390; });
-      // the new city, across the water
-      for (i = 0; i < 13; i++) for (j = 0; j < 18; j++) { var x = 126 + i * 21, z = 48 - j * 21, q = hash2(i + 5, j + 9); if (near(x, z, road) || wet(x, z)) continue; var peak = Math.exp(-(Math.pow((x - 210) / 80, 2) + Math.pow((z + 120) / 90, 2))), q2 = hash2(i * 3 + 1, j * 5 + 2), h = 10 + q * 20 + peak * (q2 > 0.6 ? 46 + q * 105 : 16 + q * 18), w = 11 + hash2(j, i) * 5; m.box(x, 0, z, w, h, w, ['#3a4c74', '#51607e', '#6a6f82', '#2f4468', '#7c7686'][Math.floor(q * 91) % 5], 2, '#555b6b', 2.4, 3.2); if (h > 60) { m.box(x, h, z, w * 0.6, h * 0.12, w * 0.6, '#4a5876', 2, 0, 2.4, 3.2); if (q > 0.45) { m.box(x, h * 1.12, z, 0.6, 16, 0.6, '#aab0bc', 0); m.turn(x, h * 1.12 + 16, z, [[0, 0], [0.7, 0.7], [0, 1.4]], 6, '#ff4030', 1); } } }
-      m.push(move(-92, 0.4, 62)); m.push(size(0.8)); studios(m); m.pop(); m.pop();
-      [118, -4, -132].forEach(function (z) { var c = bends(z); m.box(c, 2.4, z, 52, 1.6, 10, '#c2b49a', 5); m.box(c, 4, z + 4.7, 52, 1.2, 0.6, '#d8ccb4', 0); m.box(c, 4, z - 4.7, 52, 1.2, 0.6, '#d8ccb4', 0); for (var i = -1; i < 2; i++) m.box(c + i * 13, -4, z, 3, 6.6, 11, '#a89a82', 5); for (i = -2; i < 3; i++) { m.lamp(c + i * 11, 4, z + 4.7, 4.4); m.lamp(c + i * 11, 4, z - 4.7, 4.4); } });
-      boat(m, bends(60) + 4, 60, 1.6, '#c8261d'); boat(m, bends(-50) - 6, -50, 1.4, '#1f5a8a');
-      // traffic: white one way, red the other
-      var cars = [], n = function (x, y, z, vx, vz, life, c) { for (var k = 0; k < 20; k++) cars.push(x, y, z, k / 20 + hash(k + x) * 0.03, vx, 0, vz, life, c[0], c[1], c[2], 0); };
-      n(-3, 1.6, 330, 0, -13, 46, [1, 0.8, 0.5]); n(3, 1.6, -270, 0, 13, 46, [1, 0.12, 0.06]); n(-300, 1.6, -1, 13, 0, 46, [1, 0.8, 0.5]); n(300, 1.6, -7, -13, 0, 46, [1, 0.12, 0.06]); n(-300, 1.6, 121, 13, 0, 46, [1, 0.8, 0.5]); n(300, 1.6, 115, -13, 0, 46, [1, 0.12, 0.06]);
-      return { model: m, water: true, reach: 170, mid: [30, 10, 0], parts: [[bell(), function (t) { return chain(move(0, 53.4, 0), rotX(Math.sin(t * 2.9) * 0.55)); }]].concat(gulls(5, 70, 40, 50, 30)), points: cars.concat(halo(0, 50, 0, 10, '#ff9a40', 0.5), halo(0, 37, 8.5, 9, '#ffd58a', 0.35)),
-        lights: function () { return [[0, 7, 14, 17, '#ffa04a', 3], [14, 7, 0, 17, '#ffa04a', 2.4], [0, 49, 0, 9, '#ffb050', 5], [-97, 40, 72, 16, '#ffd23a', 1.4]]; },
-        env: { zen: '#1c2f74', hor: '#e79a80', sun: [0.62, 0.2, 0.5], sunC: '#ffa06c', power: 2.1, amb: '#7288d4', ground: '#4c4a64', ambient: 0.78, fog: 0.0008, lit: 0.6, stars: 0.4, clouds: 0.75, water: '#122a50', wave: 0.32, rays: 0.7 } };
-    },
-    /* the whole republic from the air: a relief map with its own shaders, see 'the map' below */
     republic: function () { return { chart: true, env: { zen: '#1d4f9a', hor: '#a9c8e6', sun: [0.66, 0.4, 0.3], sunC: '#fff0d8', power: 2.6, amb: '#7fa6dc', ambient: 0.5, fog: 0.0016, lit: 0, clouds: 0, rays: 0 } }; },
     /* the logos, standing on black water, or on the open book */
     logo: function (paper) {
@@ -601,23 +334,24 @@
   function desk(build, parts, points) { return function () { var m = new Model(); desktop(m); build(m); return { model: m, reach: 36, parts: parts ? parts() : [], points: (points ? points() : []).concat(motes(70, [26, 22, 22], [0.5, 0.5, 0.5], 7, [0.24, 0.14, 0.06], 51)), lights: LAMPS, env: DESK }; }; }
   function loose(n, r) { var parts = []; for (var i = 0; i < n; i++) (function (i) { var p = new Model(); p.quad([-2.4, 0, 3.2], [0, 0.35, 3.2], [0, 0.35, -3.2], [-2.4, 0, -3.2], '#f0e4c8', 0); p.quad([0, 0.35, 3.2], [2.4, 0, 3.2], [2.4, 0, -3.2], [0, 0.35, -3.2], '#e6d8b6', 0); parts.push([p, function (t) { var a = hash(i) * 6.28 + t * (0.1 + hash(i + 3) * 0.14), q = r * (0.45 + hash(i + 6) * 0.55); return chain(move(Math.cos(a) * q, 8 + ((hash(i + 9) * 50 + t * 1.6) % 50), Math.sin(a) * q * 0.6 - 10), rotY(a * 2), rotX(t * 0.7 + i), rotZ(t * 0.5 + i * 2)); }, 0]); })(i); return parts; }
 
-  /* ---------- the cameras: two shots to a landmark, and a third, closer, for the fast half ----------
-     each: eye from, eye to, looking from, looking to, how wide */
-  var SHOTS = {
-    lighthouse: [[[96, 5, 92], [66, 13, 84], [0, 25, 0], [0, 27, 0], 40], [[-34, 60, 34], [-12, 54, 44], [0, 38, 0], [0, 39, 0], 42], [[24, 14, 46], [18, 20, 40], [0, 30, 0], [0, 32, 0], 50]],
-    tower: [[[-22, 78, 158], [-6, 58, 112], [0, 34, 0], [0, 38, 0], 42], [[27, 9, 38], [30, 52, 32], [0, 36, 0], [0, 47, 0], 48], [[-16, 32, 34], [-10, 38, 28], [0, 38, 0], [0, 39, 0], 48]],
-    observatory: [[[-120, 66, 118], [-74, 70, 98], [4, 50, 0], [2, 53, 0], 42], [[44, 50, 46], [26, 60, 50], [0, 56, 0], [0, 58, 0], 44], [[-34, 54, 40], [-28, 58, 38], [0, 55, 0], [0, 56, 0], 46]],
-    bridge: [[[-88, 58, 124], [-46, 36, 98], [6, 16, 0], [4, 18, 0], 42], [[34, 5, 58], [14, 8, 46], [-6, 18, 0], [2, 21, 0], 50], [[-30, 34, 34], [-24, 33, 30], [10, 26, 0], [12, 26, 0], 48]],
-    harbour: [[[-74, 34, 108], [-38, 20, 88], [0, 11, 0], [2, 11, 0], 42], [[48, 9, 48], [26, 13, 38], [-6, 10, -8], [-2, 12, -16], 46], [[16, 8, 18], [11, 10, 14], [1, 13, -22], [0, 14, -22], 50]],
-    library: [[[0, 74, 168], [0, 34, 116], [0, 14, 0], [0, 18, 0], 40], [[-46, 6, 29], [-26, 9, 28], [0, 17, 0], [0, 23, -4], 52], [[26, 26, 44], [22, 32, 38], [0, 22, -6], [0, 24, -8], 48]],
-    fountain: [[[-62, 46, 84], [-28, 30, 72], [0, 14, 0], [0, 15, 0], 44], [[24, 6, 34], [34, 15, 20], [0, 16, 0], [0, 21, 0], 54], [[-20, 12, 32], [-15, 16, 29], [0, 17, 0], [0, 19, 0], 50]]
+  /* ---------- the country and its landmarks: pictures rendered beforehand, each with a small map of how near everything is ----------
+     The camera moves through them for real: what is near slides past what is far. Each place has a wide picture and an
+     upright one for a telephone. lens: how much each takes in (the tangent of half its width). moves, one to a shot:
+     from and to, each [across, up, forward] in units of the nearest thing in the picture; how close in; and what to
+     close in on ([0, 0] is the middle, [1, 1] the top right corner), wide and upright. The third is for the fast half. */
+  var LEFT = [[-0.05, 0, 0], [0.05, 0.015, 0.14], [1.02, 1.07]], RIGHT = [[0.05, 0.02, 0], [-0.05, 0, 0.14], [1.02, 1.07]], RISE = [[-0.02, -0.03, 0], [0.03, 0.03, 0.12], [1.03, 1.08]];
+  function shot(move, wide, tall) { return [move[0], move[1], move[2], wide || [0, 0], tall || [0, 0]]; }
+  function closer(x, y, close, tx, ty) { return [[-0.03, 0, 0], [0.03, 0.01, 0.08], [close, close * 1.07], [x, y], [tx || 0, ty || 0]]; }
+  var PLACES = {
+    coast: { lens: [0.4877, 0.3057], moves: [shot(RIGHT)] }, lighthouse: { lens: [0.4245, 0.2309], moves: [shot(LEFT), shot(RISE), closer(0.2, 0.25, 1.35, 0, 0.1)] },
+    islands: { lens: [0.5095, 0.3057], moves: [shot(LEFT)] }, harbour: { lens: [0.5095, 0.2867], moves: [shot(RIGHT), shot(LEFT), closer(0.05, 0.1, 1.3, 0, 0)] },
+    valley: { lens: [0.5095, 0.3057], moves: [shot(RISE)] }, bridge: { lens: [0.5317, 0.3249], moves: [shot(LEFT), shot(RIGHT), closer(0.1, 0.2, 1.35, 0, 0.1)] },
+    fields: { lens: [0.5095, 0.3249], moves: [shot(RISE)] }, library: { lens: [0.5543, 0.3839], moves: [shot(RIGHT, [0, 0.2]), shot(LEFT, [0, 0.2]), closer(0, 0.3, 1.25, 0, 0.1)] },
+    lake: { lens: [0.4663, 0.2867], moves: [shot(LEFT)] }, observatory: { lens: [0.5095, 0.3443], moves: [shot(RISE), shot(RIGHT), closer(-0.1, 0, 1.3, 0, 0)] },
+    terraces: { lens: [0.5317, 0.3640], moves: [shot(RIGHT)] }, fountain: { lens: [0.5317, 0.3249], moves: [shot(RISE), shot(LEFT), closer(-0.1, 0.3, 1.35, 0, 0.1)] },
+    capital: { lens: [0.5317, 0.3443], moves: [shot(LEFT)] }, tower: { lens: [0.5317, 0.3443], moves: [shot(LEFT), shot(RISE), closer(-0.2, 0, 1.3, 0, 0)] }
   };
-  /* each region: the shot that finds the landscape */
-  var VISTAS = {
-    coast: [[104, 13, 116], [82, 22, 52], [-4, 18, -90], [4, 18, -110], 48], islands: [[4, 5, 116], [-2, 13, 78], [0, 13, 0], [0, 12, -60], 52], valley: [[26, 34, 146], [4, 44, 92], [-14, 14, -60], [-8, 16, -110], 50],
-    fields: [[34, 34, 156], [24, 42, 104], [-8, 4, -10], [-2, 6, -80], 50], lake: [[-22, 7, 112], [6, 12, 84], [0, 30, -100], [4, 34, -120], 52], terraces: [[86, 12, 116], [44, 24, 92], [-6, 20, -40], [-4, 24, -50], 46],
-    capital: [[-128, 92, 232], [-60, 74, 168], [34, 14, -10], [44, 20, -40], 50]
-  };
+  var DAYS = ['capitalday', 'capitalnight'];      // the capital again at noon and at midnight, for the turning of the day
   /* the light over the republic at any hour, 0 to 24 */
   function daylight(h) {
     var up = Math.sin((h - 6) / 12 * Math.PI), d = smooth(-0.12, 0.4, up), low = smooth(-0.3, 0.05, up) * smooth(0.6, 0.1, up), a = (h - 12) / 12 * Math.PI;
@@ -713,6 +447,19 @@
     'float a=0.;vec3 cc=vec3(0.);if(V.y>.04&&uEye.y>40.){for(int i=0;i<4;i++){float y=27.-float(i)*1.5;vec2 q=vP.xz+V.xz/V.y*(y-vP.y);float d=puff(q)-float(3-i)*.034;float b=smoothstep(.0,.15,d)*.62;if(b>.004){float s=puff(q+uSun.xz*3.2)-float(3-i)*.034;vec3 k=uAmb*(.62+.10*float(3-i))+uSunC*(.12+.50*clamp(.55+(d-s)*4.2,0.,1.));cc+=(1.-a)*b*k;a+=(1.-a)*b;}}}' +
     'c=mix(c,far,f);c=c*(1.-a)+mix(cc,far*a,f*.8);o=vec4(tone(c),clamp(gl*.35,0.,.5)*(1.-f)*(1.-a));}';
 
+  /* ---------- a picture with depth ---------- */
+  var VSV = HEAD + 'layout(location=0)in vec2 aP;uniform sampler2D uAux;uniform vec2 uLens,uTan,uAim;uniform vec3 uMove;uniform float uZoom;out vec2 vU;' +
+    'void main(){vec2 u=clamp(aP,0.,1.);float d=texture(uAux,vec2(u.x,1.-u.y)).r;vec2 q=(aP*2.-1.)*uTan;float w=max(1.-uMove.z*d,.2);q=(q-uMove.xy*d)/w+uMove.xy*.22-uAim;vU=u;gl_Position=vec4(q*uZoom/uLens,.98-d*1.9,1.);}';
+  var FSV = HEAD + 'in vec2 vU;out vec4 o;uniform sampler2D uPic,uPic2,uAux;uniform float uT,uMix;' +
+    'float h1(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}' +
+    'float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}' +
+    'void main(){vec2 u=vec2(vU.x,1.-vU.y);vec3 a=texture(uAux,u).rgb;vec2 m=vec2(0.);' +
+    // water: ripples that are long and flat far off, and larger close by
+    'if(a.g>.02){float n=clamp(a.r,.02,1.);vec2 q=vec2(u.x*26.,u.y*150.)/(.35+n*2.2);m=(vec2(n2(q+uT*vec2(.5,1.1)),n2(q+vec2(9.,4.)-uT*vec2(.4,.9)))-.5)*vec2(.0045,.0060)*(.35+n*1.6)*a.g;}' +
+    // the sky drifts, but never over a roof or a ridge
+    'if(a.b>.5){vec2 d=vec2(uT*.0011,0.);m+=d*smoothstep(.9,1.,texture(uAux,u+d).b)*smoothstep(.9,1.,a.b);}' +
+    'vec3 c=texture(uPic,u+m).rgb;if(uMix>0.)c=mix(c,texture(uPic2,u+m).rgb,uMix);o=vec4(c,1.);}';
+
   /* ---------- the machine ---------- */
   var gl = null, canvas = null, dead = false, progs = {}, models = {}, targets = {}, shadow = null, shSize = 2048, scale = 1, late = 0, tired = 0, lastAt = 0, slow = 0, vaoQ = null;
   function program(vs, fs) {
@@ -727,7 +474,7 @@
     for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(p, i), name = a.name.replace('[0]', ''); u[name] = [gl.getUniformLocation(p, a.name), a.type, a.size]; }
     return { p: p, u: u };
   }
-  var unitOf = { uShT: 0, uDep: 1, uRef: 2, uTex: 3, uBl: 4, uSoft: 5, uRelief: 6, uLand: 8 };
+  var unitOf = { uShT: 0, uDep: 1, uRef: 2, uTex: 3, uBl: 4, uSoft: 5, uRelief: 6, uLand: 8, uPic: 9, uPic2: 10, uAux: 11 };
   function set(pr, vals) {
     for (var k in vals) {
       var u = pr.u[k], v = vals[k];
@@ -777,17 +524,7 @@
     gl.bindVertexArray(null);
     return { a: a, n: v.length / STRIDE };
   }
-  function uploadTrees(trees, view, shots) {
-    if (shots) trees = trees.filter(function (t) { return shots.every(function (s) { for (var k = 0; k < 1.1; k += 0.25) if (Math.hypot(t[1] - mix(s[0][0], s[1][0], k), t[3] - mix(s[0][2], s[1][2], k)) < 9) return false; return true; }); });
-    if (shots) trees.forEach(function (t) { if (shots.every(function (s) { return Math.hypot(t[1] - s[0][0], t[3] - s[0][2]) > 70 && Math.hypot(t[1] - s[1][0], t[3] - s[1][2]) > 70; })) t[0] += 3; });
-    if (view) {
-      var a = view[0], b = view[1], dir = unit([b[0] - a[0] + (view[3][0] - b[0]) * 0.4, 0, b[2] - a[2] + (view[3][2] - b[2]) * 0.4]);
-      trees = trees.filter(function (t) {
-        var vx = b[0] - a[0], vz = b[2] - a[2], k = clamp(((t[1] - a[0]) * vx + (t[3] - a[2]) * vz) / (vx * vx + vz * vz), 0, 1), dx = t[1] - a[0] - vx * k, dz = t[3] - a[2] - vz * k, d = Math.hypot(dx, dz);
-        if (d > 70) t[0] += 3;
-        return d > 15 && dx * dir[0] + dz * dir[2] > -45;
-      });
-    }
+  function uploadTrees(trees) {
     return TREES.map(function (build, kind) {
       var list = []; trees.forEach(function (t) { if (t[0] === kind) list.push(t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8]); });
       if (!list.length) return null;
@@ -832,6 +569,63 @@
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(q), gl.STATIC_DRAW); gl.bindVertexArray(null);
     return { a: a, n: q.length };
   }
+  /* the places. Pictures are fetched shortly before the titles, or as soon as they are on, the one wanted now first */
+  var pics = {}, net = null;
+  function picture(name, tall) {
+    var key = name + (tall ? '-t' : '-w'), p = pics[key], left = 2;
+    if (p) return p;
+    p = pics[key] = { ready: false };
+    function one(ext) { var i = new Image(); i.onload = function () { if (--left === 0) p.ready = true; }; i.onerror = function () { setTimeout(function () { if (pics[key] === p) delete pics[key]; }, 4000); }; i.src = HERE + 'places/' + key + ext + '?v=1'; return i; }
+    p.look = one('.webp'); p.depth = one('.png');
+    return p;
+  }
+  function pictures(tall, days) { var all = true; Object.keys(PLACES).concat(days ? DAYS : []).forEach(function (n) { if (!picture(n, tall).ready) all = false; }); return all; }
+  /* puts a picture on the graphics card, if it has arrived */
+  function hang(p) {
+    if (!p.ready) return false;
+    if (p.tex && p.tex.gl === gl) return true;
+    function fresh(img, mip) { var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); if (mip) gl.generateMipmap(gl.TEXTURE_2D); return t; }
+    p.tex = { gl: gl, look: fresh(p.look, true), depth: fresh(p.depth, false) };
+    return true;
+  }
+  /* a net over the picture, with a hem beyond its edges so that a moving camera never finds the end of it */
+  function viewNet() {
+    if (net) return net;
+    var c = 320, p = [], q = [], i, j;
+    function at(k) { return k === 0 ? -0.15 : k === c ? 1.15 : (k - 1) / (c - 2); }
+    for (j = 0; j <= c; j++) for (i = 0; i <= c; i++) p.push(at(i), at(j));
+    for (j = 0; j < c; j++) for (i = 0; i < c; i++) { var a = j * (c + 1) + i, b = a + c + 1; q.push(a, b, a + 1, a + 1, b, b + 1); }
+    var v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(q), gl.STATIC_DRAW); gl.bindVertexArray(null);
+    return (net = { a: v, n: q.length });
+  }
+  /* where the camera is: k runs 0 to 1 over the shot. The picture always fills the frame, whatever its shape */
+  function framing(o, w, h) {
+    var tall = h > w, P = PLACES[o.name], m = P.moves[(o.shot || 0) % P.moves.length], T = P.lens[tall ? 1 : 0], A = tall ? 9 / 16 : 16 / 9, a = w / h, k = o.k || 0, c = m[tall ? 4 : 3];
+    var z = (m[2][0] + (m[2][1] - m[2][0]) * k) * 1.04, U = T / A, half = a > A ? [T, T / a] : [U * a, U];
+    function hold(v, room) { return Math.max(-room, Math.min(room, v)); }
+    return { move: m[0].map(function (v, i) { return v + (m[1][i] - v) * k; }), tan: [T, U], lens: half, zoom: z, aim: [hold(T * c[0], T - half[0] / z), hold(U * c[1], U - half[1] / z)], tall: tall };
+  }
+  function drawPlace(o, w, h) {
+    var f = framing(o, w, h), p = picture(o.name, f.tall), other = null, blend = 0;
+    if (o.hour !== undefined) {                       // midnight, dawn, noon, dusk and midnight again
+      var up = Math.sin((o.hour - 6) / 12 * Math.PI), q = picture(up > 0 ? 'capitalday' : 'capitalnight', f.tall);
+      if (hang(q)) { other = q; blend = up > 0 ? smooth(0.12, 0.6, up) : smooth(-0.05, -0.5, up); }
+    }
+    if (!hang(p)) { pictures(f.tall, true); return false; }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    var g = viewNet(), pr = use('view'); bind('uPic', p.tex.look); bind('uPic2', (other || p).tex.look); bind('uAux', p.tex.depth);
+    set(pr, { uLens: f.lens, uTan: f.tan, uAim: f.aim, uMove: f.move, uZoom: f.zoom, uT: o.t || 0, uMix: blend });
+    gl.bindVertexArray(g.a); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+    return true;
+  }
+  /* for a device that cannot do any of that: the same picture, flat, with the camera closing in */
+  function flat(g, o, w, h) {
+    if (!PLACES[o.name]) return false;
+    var f = framing(o, w, h), p = picture(o.name, f.tall); if (!p.ready) { pictures(f.tall, false); return false; }
+    var iw = p.look.naturalWidth, ih = p.look.naturalHeight, sw = iw * f.lens[0] / f.tan[0] / f.zoom, sh = ih * f.lens[1] / f.tan[1] / f.zoom;
+    g.drawImage(p.look, iw / 2 * (1 + f.aim[0] / f.tan[0]) - sw / 2, ih / 2 * (1 - f.aim[1] / f.tan[1]) - sh / 2, sw, sh, 0, 0, w, h); return true;
+  }
   function uploadPoints(list) {
     var a = gl.createVertexArray(), b = gl.createBuffer();
     gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.STATIC_DRAW);
@@ -845,7 +639,7 @@
       canvas = document.createElement('canvas');
       gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
       if (!gl) { dead = true; return false; }
-      progs = { main: program(VS, FS), depth: program(VSD, FSD), sky: program(VSQ, FSS), blur: program(VSQ, FSB), half: program(VSQ, FSH), post: program(VSQ, FSC), points: program(VSP, FSP), glow: program(VS, FSG), map: program(VSM, FSM) };
+      progs = { main: program(VS, FS), depth: program(VSD, FSD), sky: program(VSQ, FSS), blur: program(VSQ, FSB), half: program(VSQ, FSH), post: program(VSQ, FSC), points: program(VSP, FSP), glow: program(VS, FSG), map: program(VSM, FSM), view: program(VSV, FSV) };
       shSize = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE)); shadow = target(shSize, shSize, 'shadow'); vaoQ = gl.createVertexArray(); models = {}; targets = {};
     } catch (e) { dead = true; gl = null; if (window.console) console.warn(e.message); return false; }
     return true;
@@ -853,7 +647,7 @@
   function stop() {                                  // between the titles nothing is kept: a phone has other uses for the memory
     if (!gl) return;
     var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
-    gl = null; canvas = null; models = {}; targets = {}; progs = {};
+    gl = null; canvas = null; models = {}; targets = {}; progs = {}; net = null;
   }
   function scene(name, paper) {
     var key = name + (paper ? '*' : '');
@@ -861,7 +655,7 @@
     var s = SCENES[name](paper);
     if (s.chart) { s.net = chartNet(); return (models[key] = s); }
     s.parts = (s.parts || []).map(function (p) { return { g: upload(p[0]), at: p[1], pop: p[2] }; });
-    s.woods = uploadTrees(s.model.trees, VISTAS[name], !paper && SHOTS[name]); s.main = upload(s.model); s.model = null;
+    s.woods = uploadTrees(s.model.trees); s.main = upload(s.model); s.model = null;
     if (s.points) s.points = uploadPoints(s.points);
     if (s.beam) s.beam = { g: upload(s.beam[0]), at: s.beam[1] };
     return (models[key] = s);
@@ -869,7 +663,7 @@
 
   /* one picture. o: name, paper, t (seconds, for things that move), eye, at, fov (degrees, for a wide picture), pop (0 flat to 1 standing), env (changes to the light), dof */
   function draw(o, w, h) {
-    if (gl && gl.isContextLost()) { gl = null; models = {}; targets = {}; }
+    if (gl && gl.isContextLost()) { gl = null; models = {}; targets = {}; net = null; }
     if (!start()) return null;
     var now = performance.now(), gap = now - lastAt; lastAt = now;      // a device that cannot keep up gets a smaller picture
     if (gap < 3000 && !api.steady) {
@@ -880,6 +674,7 @@
     }
     sizeTo(Math.max(16, Math.round(w * scale)), Math.max(16, Math.round(h * scale)));
     w = targets.w; h = targets.h;
+    if (PLACES[o.name]) { if (drawPlace(o, w, h)) return canvas; o = { name: 'republic', t: o.t, eye: [40, 120, 190], at: [4, 0, 6], fov: 42 }; }      // the map stands in for a picture still on its way
     var paper = !!o.paper, s = scene(o.name, paper), t = o.t || 0; if (s.chart) chartTextures(s);
     var  e = {}, k, base = paper ? PAPER_LIGHT : {};
     [DAY, s.env || {}, base, o.env || {}].forEach(function (x) { for (k in x) e[k] = x[k]; });
@@ -952,9 +747,11 @@
   function prepare(names, paper) {
     if (!start() || gl.isContextLost()) return;
     if (names.indexOf('republic') >= 0) { var c = fetchChart(), m = models.republic; if (c.ready && m && !m.relief) { chartTextures(m); return; } }
-    for (var i = 0; i < names.length; i++) if (!models[names[i] + (paper ? '*' : '')]) { scene(names[i], paper); return; }
+    var tall = window.innerHeight > window.innerWidth, mine = names.filter(function (n) { return PLACES[n]; }); if (mine.length) { pictures(tall, true); mine = mine.concat(DAYS); }
+    for (var j = 0; j < mine.length; j++) { var p = picture(mine[j], tall); if (p.ready && !(p.tex && p.tex.gl === gl)) { hang(p); return; } }
+    for (var i = 0; i < names.length; i++) if (!PLACES[names[i]] && !models[names[i] + (paper ? '*' : '')]) { scene(names[i], paper); return; }
   }
   /* the titles are over. A device that was only busy this hour gets another try at the next; after a second failure it is left in peace */
-  function finish() { stop(); if (tired === 1) dead = false; slow = 34; late = 0; }
-  var api = window.KNNFootage = { draw: draw, prepare: prepare, stop: finish, steady: false, shots: SHOTS, vistas: VISTAS, daylight: daylight, dead: function () { return dead; }, chart: function () { return fetchChart().ready; } };
+  function finish() { stop(); pics = {}; if (tired === 1) dead = false; slow = 34; late = 0; }
+  var api = window.KNNFootage = { draw: draw, prepare: prepare, stop: finish, steady: false, flat: flat, pictures: pictures, daylight: daylight, dead: function () { return dead; }, chart: function () { return fetchChart().ready; } };
 })();

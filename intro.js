@@ -1,4 +1,8 @@
-/* KNN: the hourly opening titles, drawn live on a canvas and timed to a track of 116 seconds.
+/* KNN: the hourly opening titles, drawn live on a canvas and timed to a track of 116 seconds. The pictures are the
+   3D footage of footage.js; this file cuts it to the music and sets the lettering over it.
+   The quiet opening is eight phrases of 6.2 seconds: the republic from the air, and then its seven landmarks, which
+   all get the same time. In the fast half they come round again, a beat each. No stories are told here: that is what
+   the programme is for.
    Shared by /knn24/ ('news'), /knn24/tv/ ('news'), /knn24/opinion/ ('opinion') and /knn24/specialreport/
    ('special': the news titles, until the anchors insist that they stop halfway through).
    They run from the top of the hour on the same clock as everything else, so every device is on the same frame.
@@ -10,9 +14,11 @@
   var LENGTH = 116, BEAT = 60 / 77.5, DROP = 49.1, HIT = 100.2;
   var BREAK = 58.4, SPECIAL_END = 71;          // the special report: the first objection, and the studio's return
   function beat(n) { return DROP + n * BEAT; }
+  var PHRASE = 6.2;                             // eight beats; the opening counts back in these from the drop
+  function phrase(n) { return n ? DROP - (8 - n) * PHRASE : 0; }
 
   var NAVY = '#0a1734', YELLOW = '#ffd23a', PINK = '#ff2d95', CYAN = '#19e3ff', RED = '#d91e18', LIME = '#c8ff2e';
-  var PLUM = '#2a0f2e', EMBER = '#ff7a1a', PAPER = '#f3ead6', INK = '#2a1a22';
+  var PLUM = '#2a0f2e', EMBER = '#ff7a1a';
   var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------- small tools ---------- */
@@ -97,12 +103,21 @@
     g.restore();
   }
   function flash(t, at, a) { if (!still && t >= at && t < at + 0.35) { g.globalAlpha = (a || 0.55) * (1 - (t - at) / 0.35); rect(0, 0, W, H, '#fff'); g.globalAlpha = 1; } }
-  /* slow slanted bands behind the fast half */
-  function bands(t, a, b) {
-    rect(0, 0, W, H, a);
-    var s = u * 3.2, o = (t * u * 1.1) % (s * 2);
-    for (var x = -H - s * 2; x < W + s * 2; x += s * 2) poly([x + o, H, x + o + s, H, x + o + s + H * 0.5, 0, x + o + H * 0.5, 0], b);
+  /* ---------- the footage ---------- */
+  var paper = false;                            // the Opinion channel sees everything as a pop-up book
+  function film(o) {
+    o.paper = o.paper === undefined ? paper : o.paper;
+    var c = window.KNNFootage ? window.KNNFootage.draw(o, W, H) : null;
+    if (c) { g.drawImage(c, 0, 0, W, H); return true; }
+    sky(paper ? '#1a0720' : '#0a1230', paper ? '#5a1744' : '#22306a');       // no WebGL: a quiet backdrop, and the lettering
+    skyline(42, H * 0.98, paper ? '#2a0f2e' : '#0c1538', u * 0.05, o.t || 0, 0.7, 0.8);
+    return false;
   }
+  function lerp(a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }
+  function path(o, eye0, eye1, at0, at1, fov, k) { o.eye = lerp(eye0, eye1, k); o.at = lerp(at0, at1, k); o.fov = fov; return o; }
+  /* a soft dark foot to the picture, so that lettering can be read over anything */
+  function foot(from, a) { var s = g.createLinearGradient(0, H * from, 0, H); s.addColorStop(0, 'rgba(6,8,24,0)'); s.addColorStop(1, 'rgba(6,8,24,' + a + ')'); rect(0, H * from, W, H * (1 - from), s); }
+
   /* the living figures, borrowed from the studio behind the titles */
   function figure(id, x, bottom, h, a) {
     var c = document.getElementById(id);
@@ -115,13 +130,8 @@
     g.globalAlpha = 1;
   }
 
-  function logoSize() { return Math.min(u * 4.4, H * 0.36); }
 
   /* ---------- KNN 24 ---------- */
-  function newsLogo(y, s, parts) {
-    if (parts > 0) outline(parts >= 3 ? 'KNN' : parts === 2 ? 'KN' : 'K', W / 2 - (parts === 1 ? s * 1.15 : parts === 2 ? s * 0.6 : 0), y - s * 0.44, s, YELLOW, 0.03);
-    if (parts > 3) outline('24', W / 2 - s * 0.1, y + s * 0.5, s, PINK, 0.036);
-  }
   function lowerBar(a, left, badge, colour, ink) {
     var h = u * 1.05, y = H - h * a;
     rect(0, y, W, h + 1, '#fff');
@@ -133,39 +143,53 @@
     text(badge, W - side - w / 2, y + h * 0.52, u * 0.46, 0, '#fff', 'center');
   }
 
-  function orrinBay(t, k) {
-    var d = smooth(ramp(k, 0.15, 1)), hz = H * 0.6;
-    sky('#050a1c', d > 0.5 ? '#3a2a5c' : '#1b2350');
-    glow(W * 0.3, hz, H * 0.9, '#ff8a5c', d * 0.6);
-    for (var i = 0; i < 40; i++) rect(hash(i) * W, hash(i + 99) * hz * 0.8, 1.5, 1.5, 'rgba(255,255,255,' + (0.7 * (1 - d) * (0.4 + hash(i + 7))) + ')');
-    rect(0, hz, W, H - hz, '#0a1536');
-    for (i = 0; i < 26; i++) {
-      var y = hz + Math.pow(i / 26, 1.6) * (H - hz), w = (0.3 + hash(i) * 0.8) * u * (1 + i * 0.25);
-      var x = ((hash(i * 3) * W + t * u * (0.1 + i * 0.012) * (i % 2 ? 1 : -1)) % (W + w * 2) + W + w * 2) % (W + w * 2) - w;
-      rect(x, y, w, Math.max(1, i * 0.12), 'rgba(' + (i % 3 ? '120,160,230' : '255,160,120') + ',' + (0.16 + d * 0.25) + ')');
-    }
-    var lx = W * 0.7, base = hz + u * 0.5, top = base - u * 5.2, turn = t * 0.75, reach = Math.cos(turn);
-    // the beam sweeps the bay
-    g.globalAlpha = 0.16 + 0.3 * Math.abs(reach);
-    var len = W * 1.1 * reach, spread = u * (0.7 + 1.6 * Math.abs(reach));
-    poly([lx, top - u * 0.1, lx + len, top - spread + u * 0.5, lx + len, top + spread + u * 0.5], '#fff3b8');
-    g.globalAlpha = 1;
-    poly([lx - u * 2.4, base + u * 0.7, lx - u * 1.3, base - u * 0.4, lx + u * 1.2, base - u * 0.5, lx + u * 2.8, base + u * 0.7], '#060b1d');
-    var half = function (f) { return u * (0.62 - 0.24 * f); };
-    poly([lx - half(0), base - u * 0.3, lx + half(0), base - u * 0.3, lx + half(1), top + u * 0.5, lx - half(1), top + u * 0.5], '#e9e6dc');
-    for (i = 0; i < 5; i++) {                       // four stripes, and then the fifth
-      var f0 = 0.06 + i * 0.19, f1 = f0 + 0.1, hh = base - u * 0.3 - top - u * 0.5, on = i < 4 ? 1 : ease(ramp(k, 0.62, 0.72));
-      if (on) poly([lx - half(f0), base - u * 0.3 - hh * f0, lx - half(f0) + half(f0) * 2 * on, base - u * 0.3 - hh * f0, lx - half(f1) + half(f1) * 2 * on, base - u * 0.3 - hh * f1, lx - half(f1), base - u * 0.3 - hh * f1], RED);
-    }
-    rect(lx - u * 0.32, top - u * 0.35, u * 0.64, u * 0.85, '#141c3c');
-    rect(lx - u * 0.2, top - u * 0.22, u * 0.4, u * 0.5, '#fff3b8');
-    poly([lx - u * 0.42, top - u * 0.35, lx, top - u * 0.85, lx + u * 0.42, top - u * 0.35], RED);
-    glow(lx, top, u * (1.6 + Math.abs(Math.sin(turn))), '#fff3b8', 0.6);
-    var a = ease(ramp(t, 1.4, 3.4)) * (1 - ramp(t, 6.4, 7.6));
-    g.globalAlpha = a;
-    text('KESSARI REPUBLIC', W / 2, H * 0.82, u * 0.95, W * 0.86, '#fff', 'center');
-    g.globalAlpha = 1;
-    if (t > 7.2) place('Orrin Bay', 'Five stripes, as of this spring', ramp(t, 7.2, 11.9), CYAN);
+  /* the seven landmarks: model, what it is, where it is. Both channels use the same names. */
+  var MARKS = {
+    lighthouse: ['Orrin Bay Light', 'Orrin Bay', CYAN], harbour: ['The Customs House', 'Pale Harbour', '#5cb8ff'], bridge: ['The Viaduct', 'Dunlow Cross', LIME],
+    library: ['The Library', 'Harrowmere', YELLOW], observatory: ['The Observatory', 'Tessing Heights', RED], fountain: ['The Fountain', 'Castermouth', PINK], tower: ['The Bell Tower', 'Quillmarsh', EMBER]
+  };
+  var NEWS_ORDER = ['lighthouse', 'harbour', 'bridge', 'library', 'observatory', 'fountain', 'tower'];
+  var OPINION_ORDER = ['library', 'fountain', 'bridge', 'observatory', 'harbour', 'lighthouse', 'tower'];
+  /* a landmark as a place: one shot from a distance, one from close by */
+  function visit(name) {
+    return function (t, k) {
+      var n = k < 0.5 ? 0 : 1, s = window.KNNFootage ? window.KNNFootage.shots[name][n] : [[0, 0, 1], [0, 0, 1], [0, 0, 0], [0, 0, 0], 40];
+      film(path({ name: name, t: t }, s[0], s[1], s[2], s[3], s[4], k * 2 - n));
+      place(MARKS[name][0], MARKS[name][1], k, MARKS[name][2]);
+    };
+  }
+  /* a landmark in the book: the page turns, it stands up, and it lies down again before the next page */
+  function page(name, n) {
+    return function (t, k) {
+      var o = window.KNNFootage ? window.KNNFootage.paperShot(n, k, false, name === 'tower') : {};
+      o.name = name; o.t = t; o.turn = t / 1.1; o.pop = smooth(ramp(t, 0.35, 1.9)) * (1 - smooth(ramp(t, PHRASE - 0.55, PHRASE - 0.05)));
+      film(o);
+      place(MARKS[name][0], MARKS[name][1], k, MARKS[name][2]);
+    };
+  }
+  /* the fast half: every landmark again, a beat each, and then all of them together */
+  function rollCall(order) {
+    return function (t) {
+      var i = Math.min(7, Math.floor(t / BEAT + 0.001)), q = clamp((t - i * BEAT) / BEAT, 0, 1), name = order[i], o;
+      if (i === 7) { overhead(6 + q, 0.55 + q * 0.1, {}); title('KESSARI REPUBLIC', q); return; }
+      if (paper) { o = window.KNNFootage ? window.KNNFootage.paperShot(i, q, true, name === 'tower') : {}; o.name = name; o.t = i + 2 + q; }
+      else { var s = window.KNNFootage ? window.KNNFootage.shots[name][2] : [[0, 0, 1], [0, 0, 1], [0, 0, 0], [0, 0, 0], 40]; o = path({ name: name, t: i + 5 + q }, s[0], s[1], s[2], s[3], s[4], q); }
+      film(o);
+      if (!still) { g.globalAlpha = 0.5 * (1 - ramp(q, 0, 0.3)); rect(0, 0, W, H, paper ? '#ffe2b0' : '#fff'); g.globalAlpha = 1; }
+      title(MARKS[name][1].toUpperCase(), q);
+    };
+  }
+  function title(str, q) { foot(0.6, 0.75); text(str, W / 2, H - u * 1.35, u * 1.25 * (1.12 - 0.12 * ease(q / 0.3)), u * 14, '#fff', 'center'); }
+  /* the whole republic from the air: k goes once along the coast */
+  function overhead(t, k, more) {
+    var a = -0.75 + k * 1.3, wide = H > W ? 1.4 : 1, r = (paper ? 150 - k * 34 : 262 - k * 74) * wide, y = (paper ? 84 - k * 22 : 132 - k * 46) * wide, o = { name: 'republic', t: t, eye: [Math.sin(a) * r, y, Math.cos(a) * r], at: [0, 0, paper ? 2 : 6], fov: 42 };
+    for (var n in more) o[n] = more[n];
+    film(o);
+  }
+  function opening(t, k) {
+    overhead(t, k * 0.8, { env: window.KNNFootage ? window.KNNFootage.daylight(6.1 + k * 1.6) : {} });
+    var a = ease(ramp(t, 1.4, 2.8)) * (1 - ramp(t, 5, 5.6));
+    g.globalAlpha = a; foot(0.62, 0.7); text('KESSARI REPUBLIC', W / 2, H * 0.86, u * 0.95, W * 0.86, '#fff', 'center'); g.globalAlpha = 1;
   }
 
   function skyline(seed, base, col, speed, t, lit, scale) {
@@ -182,131 +206,37 @@
       }
     }
   }
-  function quillmarsh(t, k) {
-    sky('#060b22', '#27356e');
-    glow(W * 0.5, H, H * 0.9, '#5a4aa0', 0.55);
-    var m = W * 0.22;
-    g.beginPath(); g.arc(m, H * 0.22, u * 0.9, 0, 7); g.fillStyle = '#e9e6dc'; g.fill();
-    skyline(11, H * 0.7, '#101a44', u * 0.12, t, 0, 0.9);
-    skyline(42, H * 0.8, '#0b1336', u * 0.3, t, 0.25 + k * 0.7, 1.1);
-    // the bell tower, which rings on time
-    var bx = W * 0.95 - t * u * 0.42, by = H * 0.86, bh = u * 6.4;
-    rect(bx - u * 0.8, by - bh, u * 1.6, bh + H, '#070d28');
-    poly([bx - u * 1, by - bh, bx, by - bh - u * 1.7, bx + u * 1, by - bh], '#070d28');
-    g.beginPath(); g.arc(bx, by - bh + u * 1.1, u * 0.56, 0, 7); g.fillStyle = '#fff3b8'; g.fill();
-    g.strokeStyle = NAVY; g.lineWidth = u * 0.09; g.beginPath(); g.moveTo(bx, by - bh + u * 0.7); g.lineTo(bx, by - bh + u * 1.1); g.lineTo(bx + u * 0.02, by - bh + u * 0.62); g.stroke();
-    skyline(77, H * 0.96, '#050920', u * 0.7, t, 0.15 + k * 0.6, 1.25);
-    var tx = (t * u * 3.4) % (W + u * 12) - u * 10;     // the late train
-    for (var i = 0; i < 5; i++) { rect(tx + i * u * 2, H * 0.93, u * 1.85, u * 0.75, '#1d2b63'); for (var j = 0; j < 4; j++) rect(tx + i * u * 2 + u * (0.15 + j * 0.42), H * 0.93 + u * 0.16, u * 0.3, u * 0.3, '#ffe9a0'); }
-    place('Quillmarsh', 'The bell is on time', k, YELLOW);
-  }
-
-  function tessing(t, k) {
-    sky('#2a4a90', '#c9d6ee');
-    var x = W * (0.5 + 0.1 * Math.sin(t * 0.5)), y = H * (0.95 - 0.68 * smooth(k * 1.05)), i, r;
-    g.lineWidth = Math.max(1, u * 0.05);
-    for (i = 1; i < 9; i++) {                       // isobars, opening out from the balloon
-      r = ((i + t * 0.22) % 9) * u * 1.5;
-      g.strokeStyle = 'rgba(255,255,255,' + 0.45 * (1 - r / (u * 13.5)) + ')';
-      g.beginPath();
-      for (var a = 0; a <= 24; a++) { var th = a / 24 * Math.PI * 2, rr = r * (1 + 0.12 * Math.sin(th * 3 + i)); g[a ? 'lineTo' : 'moveTo'](x + Math.cos(th) * rr * 1.25, y + Math.sin(th) * rr); }
-      g.stroke();
-    }
-    var low = H * (0.72 + 0.34 * k);
-    [['#5a76ad', 0, 2.6], ['#3a558c', 5, 2], ['#1c2f5e', 9, 1.2]].forEach(function (l, n) {
-      var pts = [-u, H + u * 9];
-      for (var j = 0; j <= 9; j++) pts.push(-u + j * (W + u * 2) / 9, low + n * u * 1.1 * (1 + k) - hash(j + l[1]) * u * l[2] * 1.4);
-      pts.push(W + u, H + u * 9);
-      poly(pts, l[0]);
-    });
-    var ox = W * 0.2, oy = low - u * 1.6;           // the observatory
-    rect(ox - u * 0.9, oy, u * 1.8, u * 1.6, '#e9e6dc');
-    g.beginPath(); g.arc(ox, oy, u * 0.9, Math.PI, 0); g.fillStyle = '#b9c4da'; g.fill();
-    poly([ox - u * 0.1, oy - u * 0.95, ox + u * 0.25, oy - u * 0.9, ox + u * 0.2, oy, ox - u * 0.05, oy], '#1c2f5e');
-    // the balloon, in flat facets
-    for (i = 0; i < 6; i++) {
-      var p = i / 6 * 2 - 1, q = (i + 1) / 6 * 2 - 1, R = u * 1.35;
-      poly([x + p * R, y - u * 0.1 * (1 - Math.abs(p)), x + p * R * 0.86, y - R * 0.95, x + p * R * 0.3, y - R * 1.45, x + q * R * 0.3, y - R * 1.45, x + q * R * 0.86, y - R * 0.95, x + q * R, y - u * 0.1 * (1 - Math.abs(q)), x + q * u * 0.12, y + R * 0.95, x + p * u * 0.12, y + R * 0.95],
-        ['#d8dcea', '#f6f6f0', '#ffffff', '#f2f0ea', '#dcdce6', '#bcc4d8'][i]);
-    }
-    g.strokeStyle = '#26345c'; g.beginPath(); g.moveTo(x, y + u * 1.28); g.lineTo(x - Math.sin(t * 1.3) * u * 0.2, y + u * 2.7); g.stroke();
-    rect(x - u * 0.28 - Math.sin(t * 1.3) * u * 0.2, y + u * 2.7, u * 0.56, u * 0.5, RED);
-    place('Tessing Heights', 'It has gone up. It will come down', k, RED);
-  }
-
-  function ferry(t, k) {
-    sky('#6f8fc4', '#e8d9c0');
-    var hz = H * 0.58, x = -u * 5 + (W * 0.62 + u * 5) * smooth(k * 1.1), y = hz + u * 1.5 + Math.sin(t * 1.4) * u * 0.1, i;
-    glow(W * 0.75, H * 0.25, u * 6, '#fff6d8', 0.8);
-    for (i = 0; i < 4; i++) rect(W * (0.1 + i * 0.27) + t * u * 0.06, H * (0.14 + hash(i) * 0.2), u * (2 + hash(i + 4) * 2), u * 0.3, 'rgba(255,255,255,0.5)');
-    rect(0, hz, W, H - hz, '#2c5a86');
-    rect(0, hz, W, u * 0.12, '#8fb4d4');
-    rect(x - u * 1.8, y - u * 2.5, u * 3.4, u * 1.1, '#fff');
-    rect(x - u * 3, y - u * 1.4, u * 5.4, u * 0.9, '#f3f3ef');
-    for (i = 0; i < 6; i++) rect(x - u * 2.7 + i * u * 0.85, y - u * 1.15, u * 0.5, u * 0.38, '#26406e');
-    rect(x - u * 1, y - u * 3.6, u * 0.8, u * 1.15, RED);
-    rect(x - u * 1, y - u * 3.6, u * 0.8, u * 0.24, NAVY);
-    poly([x - u * 3.9, y - u * 0.5, x + u * 4.4, y - u * 0.5, x + u * 3.4, y + u * 0.9, x - u * 3.3, y + u * 0.9], NAVY);
-    // the goose, without a ticket
-    var gx = x + u * (3.8 - 0.9 * ramp(k, 0.35, 0.85)), gy = y - u * 0.5 - Math.abs(Math.sin(t * 6)) * u * 0.07;
-    g.strokeStyle = '#f08a24'; g.lineWidth = u * 0.07; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx, gy - u * 0.3); g.stroke();
-    poly([gx - u * 0.4, gy - u * 0.5, gx + u * 0.55, gy - u * 0.75, gx + u * 0.3, gy - u * 0.25, gx - u * 0.25, gy - u * 0.22], '#fff');
-    rect(gx - u * 0.4, gy - u * 1.15, u * 0.15, u * 0.7, '#fff');
-    rect(gx - u * 0.52, gy - u * 1.3, u * 0.3, u * 0.22, '#fff');
-    poly([gx - u * 0.52, gy - u * 1.27, gx - u * 0.78, gy - u * 1.18, gx - u * 0.52, gy - u * 1.12], '#f08a24');
-    for (i = 0; i < 16; i++) { var wy = hz + u * 0.5 + i * (H - hz) / 16; rect(((hash(i) * W * 1.4 - t * u * (0.4 + i * 0.05)) % (W * 1.2) + W * 1.2) % (W * 1.2) - W * 0.1, wy, u * (0.8 + i * 0.12), u * 0.06, 'rgba(255,255,255,0.35)'); }
-    place('Lower Quillmarsh', 'Forty minutes late. There is a goose', k, CYAN);
-  }
-
-  /* the republic, its towns joining up toward Quillmarsh */
-  var LAND = [-6.2, -1.2, -4.6, -3.1, -2.2, -2.6, -0.4, -3.6, 2.2, -3.2, 3.6, -1.9, 5.9, -1.6, 6.3, 0.6, 4.7, 1.4, 4.2, 3.1, 1.6, 2.6, 0.2, 3.7, -2.4, 3.1, -3.4, 1.7, -5.4, 1.5];
-  var TOWNS = [['Pellford', -3.7, -1.5], ['Orrin Bay', 5, -0.6], ['Tessing Heights', -0.7, -2.5], ['Dunlow Cross', 2.4, -1.9], ['Nethercoil', -4.4, 0.6], ['Harrowmere', -1.7, 2.1], ['Ostrel Point', 3.2, 2]];
-  function republic(t, k) {
-    sky('#050b20', '#14245a');
-    var z = 1 + Math.pow(k, 3) * 9, cx = W / 2, cy = H * 0.48, s = u * z, i;
-    g.strokeStyle = 'rgba(25,227,255,0.14)'; g.lineWidth = 1;
-    for (i = -14; i <= 14; i++) { g.beginPath(); g.moveTo(cx + i * s, 0); g.lineTo(cx + i * s, H); g.moveTo(0, cy + i * s); g.lineTo(W, cy + i * s); g.stroke(); }
-    poly(LAND.map(function (v, n) { return n % 2 ? cy + v * s : cx + v * s; }), '#1b3a7c');
-    g.strokeStyle = CYAN; g.lineWidth = Math.max(1.5, u * 0.07); g.stroke();
-    TOWNS.forEach(function (n, j) {
-      var a = ease(ramp(t, 0.3 + j * 0.45, 1.3 + j * 0.45)), x = cx + n[1] * s, y = cy + n[2] * s;
-      if (!a) return;
-      g.strokeStyle = YELLOW; g.lineWidth = u * 0.06;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (cx - x) * a, y + (cy - y) * a); g.stroke();
-      rect(x - u * 0.13, y - u * 0.13, u * 0.26, u * 0.26, '#fff');
-      if (z < 2.4) text(n[0], x, y - u * 0.42, u * 0.36, 0, '#fff', 'center', mono);
-    });
-    g.beginPath(); g.arc(cx, cy, u * 0.3 * (1 + 0.3 * Math.sin(t * 6)) * Math.sqrt(z), 0, 7); g.fillStyle = PINK; g.fill();
-    if (z < 2.4) text('QUILLMARSH', cx, cy + u * 0.75, u * 0.5, 0, YELLOW, 'center');
-    g.globalAlpha = Math.pow(ramp(k, 0.8, 1), 2); rect(0, 0, W, H, '#fff'); g.globalAlpha = 1;
-  }
-
-  function rays(t, a, b) {
-    rect(0, 0, W, H, a);
-    var R = Math.max(W, H);
-    for (var i = 0; i < 12; i++) { var th = i / 12 * Math.PI * 2 + t * 0.12; poly([W / 2, H * 0.48, W / 2 + Math.cos(th) * R, H * 0.48 + Math.sin(th) * R, W / 2 + Math.cos(th + 0.26) * R, H * 0.48 + Math.sin(th + 0.26) * R], b); }
+  /* the logo stands up a letter to a beat, in front of the city or on the open book */
+  function logo(t, beats, back) {
+    var tall = H > W, z = (paper ? 126 : 92) * (tall ? 1.36 : 1) * (back || 1), a = 0.34 - t * 0.045;
+    var drawn = film({ name: 'logo', t: t, beats: beats, eye: [Math.sin(a) * z, (paper ? 34 : 19) + t * 0.3, Math.cos(a) * z], at: [0, paper ? 23 : 21, 0], fov: 44, dof: paper ? 0.5 : 0 });
+    if (drawn) return;
+    var s = Math.min(u * 4.4, H * 0.36);
+    if (beats >= 2) outline('KNN', W / 2, H * 0.46 - s * 0.44, s, YELLOW, 0.03);
+    if (beats >= 3) outline(paper ? 'OPINION' : '24', W / 2 - s * 0.1, H * 0.46 + s * 0.5, s * (paper ? 0.62 : 1), paper ? EMBER : PINK, 0.036, u * 14);
   }
   function slam(t) {
-    var n = Math.min(4, Math.floor(t / BEAT + 0.001) + 1), since = t - (n - 1) * BEAT, s = logoSize() * (1 + 0.16 * (1 - ease(since / 0.3)) + t * 0.006);
-    rays(t, '#101c4a', '#16255e');
-    newsLogo(H * 0.47, s, n);
-    if (t > BEAT * 4) lowerBar(ease((t - BEAT * 4) / 0.4), 'VOX KESSARI', 'NEWS', RED, NAVY);
+    logo(t, t / BEAT, 1);
+    if (t > BEAT * 4) lowerBar(ease((t - BEAT * 4) / 0.4), paper ? 'VOX UNUM' : 'VOX KESSARI', paper ? 'OPINION' : 'NEWS', paper ? '#b3125f' : RED, paper ? PLUM : NAVY);
   }
-  function liveFrom(t) {
-    rect(0, 0, W, H, '#0b1436');
-    g.strokeStyle = 'rgba(255,45,149,0.7)'; g.lineWidth = Math.max(1, u * 0.05);
-    var hz = H * 0.5, i;
-    for (i = -14; i <= 14; i++) { g.beginPath(); g.moveTo(W / 2 + i * u * 0.5, hz); g.lineTo(W / 2 + i * u * 5, H); g.stroke(); }
-    for (i = 0; i < 10; i++) { var y = hz + Math.pow(((i + t * 1.6) % 10) / 10, 2.2) * (H - hz); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    glow(W / 2, hz, u * 9, PINK, 0.35);
+  function finale(t, k, whole) {
+    var since = whole - HIT;
+    logo(8 + t * 0.35, 9, 1.12 - Math.min(0.12, t * 0.006));
+    if (paper) lowerBar(ease(t / 0.4), since > 4 ? 'VOX FOLIO · VOX POPULI · VOX UNUM' : 'WHAT TO MAKE OF IT', 'OPINION', '#b3125f', PLUM);
+    else lowerBar(ease(t / 0.4), since > 4 ? 'LIVE FROM QUILLMARSH STUDIOS' : 'VOX KESSARI · REAL DEBATE', 'NEWS', RED, NAVY);
+  }
+  function liveFrom(t, k) {
+    film(path({ name: 'studios', t: t }, [-34, 7, 104], [-13, 24, 70], [0, 12, 0], [-2, 24, 0], 56, ease(k)));
+    foot(0.45, 0.85);
     var a = ease(t / 0.35);
-    text('LIVE FROM', W / 2 - (1 - a) * u * 6, H * 0.27, u * 0.9, 0, CYAN, 'center');
-    if (t > BEAT) outline('QUILLMARSH', W / 2, H * 0.42, u * 2, YELLOW, 0.03, u * 14);
-    if (t > BEAT * 2) outline('STUDIOS', W / 2, H * 0.42 + u * 1.9, u * 2, YELLOW, 0.03, u * 14);
+    text('LIVE FROM', W / 2 - (1 - a) * u * 6, H - u * 3.3, u * 0.7, 0, CYAN, 'center');
+    if (t > BEAT) outline('QUILLMARSH STUDIOS', W / 2, H - u * 1.9, u * 1.9, YELLOW, 0.03, u * 14.4);
   }
 
-  function portrait(t, id, name, notes, back, stripe, right, wide) {
-    bands(t, back[0], back[1]);
+  function portrait(t, id, name, notes, stripe, right, wide) {
+    var sway = (right ? -1 : 1) * (6 - t * 1.6);
+    if (paper) film({ name: 'stacks', paper: false, t: t, eye: [sway * 0.6, 17, 38 - t * 1.4], at: [0, 21, -40], fov: 52 });
+    else film({ name: 'room', t: t, eye: [sway * 2, 17, 48], at: [sway * -0.6, 20, 0], fov: 50, dof: 0.8 });
     var tall = H > W, h = tall ? H * 0.62 : H * 0.96, side = right ? 1 : -1, slide = (1 - ease(t / 0.5)) * u * 8;
     glow(W / 2 + side * u * 3.4, H * 0.5, u * 6, stripe, 0.4);
     figure(id, W / 2 + side * (tall ? 0 : u * 3.6) + side * slide, H - (tall ? u * 3.6 : 0) + t * u * 0.03, h * (wide || 1) * (1 + t * 0.006));
@@ -320,193 +250,72 @@
       if (a > 0.6) text(n, x, yy + u * 0.02, u * 0.46, w - u * 0.5, NAVY, 'center');
     });
   }
-  function margit(t) { portrait(t, 'canvas-a', 'MARGIT HALLOWAY-TESK', ['SENIOR ANCHOR', 'SIXTY-ONE FOUNTAIN PENS', 'ONE GOOD ONE'], ['#1d4590', '#24509f'], YELLOW, false); }
-  function teodor(t) { portrait(t, 'canvas-b', 'TEODOR BRANNICK-OSEI', ['WEATHER AND SCIENCE', 'CARRIES A RED PEN', 'KEEPS A TORTOISE'], ['#17305c', '#1d3a6c'], CYAN, true); }
+  function margit(t) { portrait(t, 'canvas-a', 'MARGIT HALLOWAY-TESK', ['SENIOR ANCHOR', 'SIXTY-ONE FOUNTAIN PENS', 'ONE GOOD ONE'], YELLOW, false); }
+  function teodor(t) { portrait(t, 'canvas-b', 'TEODOR BRANNICK-OSEI', ['WEATHER AND SCIENCE', 'CARRIES A RED PEN', 'KEEPS A TORTOISE'], CYAN, true); }
 
-  function card(title, sub, colour, inside, t) {
-    bands(t, colour, 'rgba(255,255,255,0.07)');
-    var a = ease(t / 0.3), w = u * 7, h = u * 5, x = W / 2 - w / 2 + (1 - a) * u * 10, y = H * 0.42 - h / 2;
-    rect(x - u * 0.2, y - u * 0.2, w + u * 0.4, h + u * 0.4, '#fff');
-    rect(x, y, w, h, NAVY);
-    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); inside(x, y, w, h); g.restore();
-    text(title, W / 2, y + h + u * 1.15, u * 1.15, u * 14, '#fff', 'center');
-    text(sub, W / 2, y + h + u * 2.05, u * 0.46, u * 14, YELLOW, 'center', mono);
+  /* one thing on a stand, and whose it is */
+  function exhibit(name, title, sub, eye, at, t) {
+    var a = -0.35 + t * 0.16, c = Math.cos(a), s = Math.sin(a);
+    film({ name: name, paper: false, t: t, eye: [eye[0] * c + eye[2] * s, eye[1], eye[2] * c - eye[0] * s], at: at, fov: 42, dof: 0.7 });
+    foot(0.5, 0.85);
+    var k = ease(t / 0.3);
+    text(title, W / 2 + (1 - k) * u * 5, H - u * 2.15, u * 1.15, u * 14, '#fff', 'center');
+    text(sub, W / 2 + (1 - k) * u * 8, H - u * 1.15, u * 0.5, u * 14, YELLOW, 'center', mono);
   }
   function reporters(t) {
-    if (t < BEAT * 3) card('JAMSYK ORTON', 'On location. Standing by', '#2c4a5c', function (x, y, w, h) {
-      rect(x, y, w, h, '#93a7b4'); rect(x, y + h * 0.7, w, h * 0.3, '#6d8290');           // a microphone, a fog, and nobody
-      for (var i = 0; i < 5; i++) rect(x + Math.sin(t * 0.8 + i) * u - u, y + h * (0.1 + i * 0.17), w + u * 2, u * 0.4, 'rgba(255,255,255,0.28)');
-      rect(x + w / 2 - u * 0.05, y + h * 0.42, u * 0.1, h * 0.5, '#20303a'); rect(x + w / 2 - u * 0.2, y + h * 0.27, u * 0.4, u * 0.8, '#20303a'); rect(x + w / 2 - u * 0.38, y + h * 0.42, u * 0.76, u * 0.42, RED);
-      text('24', x + w / 2, y + h * 0.42 + u * 0.22, u * 0.32, 0, '#fff', 'center');
-    }, t);
-    else if (t < BEAT * 6) card('QUINT FORSYTH', 'It is the adding that has gone wrong', '#1e6b3c', function (x, y, w, h) {
-      var n = Math.floor((t - BEAT * 3) * 5);
-      text('HOME', x + w * 0.27, y + h * 0.2, u * 0.5, 0, '#fff', 'center', mono); text('AWAY', x + w * 0.73, y + h * 0.2, u * 0.5, 0, '#fff', 'center', mono);
-      text(String((n * 7) % 19), x + w * 0.27, y + h * 0.48, u * 1.7, 0, YELLOW, 'center'); text(String((n * 5 + 3) % 23), x + w * 0.73, y + h * 0.48, u * 1.7, 0, YELLOW, 'center');
-      text('TOTAL ' + ((n * 13) % 9), x + w / 2, y + h * 0.83, u * 0.66, 0, PINK, 'center');
-    }, t - BEAT * 3);
-    else card("ANNALISE O'ROURSE", 'These titles are a little long', '#6b1f54', function (x, y, w, h) {
-      rect(x, y, w, h, '#2a0d22');
-      for (var i = 0; i < 7; i++) {
-        var sx = x + w * (0.11 + i * 0.13), sy = y + h * 0.45, on = i < 2 && t - BEAT * 6 > 0.25 + i * 0.35, pts = [];
-        for (var j = 0; j < 10; j++) { var r = (j % 2 ? 0.18 : 0.42) * u, th = -Math.PI / 2 + j * Math.PI / 5; pts.push(sx + Math.cos(th) * r, sy + Math.sin(th) * r); }
-        poly(pts, on ? YELLOW : '#55304a');
-      }
-      text('TWO OF SEVEN', x + w / 2, y + h * 0.78, u * 0.6, 0, '#fff', 'center');
-    }, t - BEAT * 6);
+    if (t < BEAT * 3) exhibit('mic', 'JAMSYK ORTON', 'Live reporter', [8, 15, 48], [0, 13, 0], t);
+    else if (t < BEAT * 6) exhibit('cup', 'QUINT FORSYTH', 'Sports desk', [6, 17, 44], [0, 8, 0], t - BEAT * 3);
+    else exhibit('stage', "ANNALISE O'ROURSE", 'Culture desk', [4, 13, 46], [0, 8, 0], t - BEAT * 6);
   }
-
-  var HEADLINES = ['GOOSE BOARDS FERRY', 'BAKERY WINS SEVENTH LOAF', 'BENCH TO RESEMBLE WHALE', 'KITES POSTPONED: WIND', 'REQUEST STOP REQUESTED', 'BELL RINGS ON TIME', 'FOG EXPECTED TO REMAIN', 'MORE AS WE HAVE IT'];
-  function montage(t, list, colours, ink) {
-    var i = Math.min(list.length - 1, Math.floor(t / BEAT + 0.001)), since = t - i * BEAT, a = ease(since / 0.22), words = list[i].split(' ');
-    rect(0, 0, W, H, colours[i % colours.length]);
-    g.save();
-    g.translate(W / 2, H / 2); g.rotate((i % 2 ? 1 : -1) * 0.05); g.scale(1.12 - 0.12 * a, 1.12 - 0.12 * a);
-    var rows = []; words.forEach(function (w) { var l = rows.length - 1; if (l >= 0 && (rows[l] + ' ' + w).length <= 11) rows[l] += ' ' + w; else rows.push(w); });
-    rows.forEach(function (r, n) { text(r, 0, (n - (rows.length - 1) / 2) * u * 2.05, u * 2, u * 14, ink[i % ink.length], 'center'); });
-    g.restore();
-    rect(0, H - u * 0.5, W * (i + 1) / list.length, u * 0.5, ink[i % ink.length]);
+  function words(list, each, cols) {
+    return function (t, k) {
+      var i = Math.min(list.length - 1, Math.floor(t / each)), s = t - i * each;
+      overhead(10 + t, k, { env: paper || !window.KNNFootage ? {} : window.KNNFootage.daylight(17.2 + k * 1.6) });
+      rect(0, 0, W, H, paper ? 'rgba(30,8,32,0.45)' : 'rgba(6,10,34,0.35)');
+      list.slice(0, i + 1).forEach(function (w, n) {
+        var a = n === i ? ease(s / 0.28) : 1;
+        outline(w, W / 2, H * 0.48 + (n - (list.length - 1) / 2) * u * 2.7, u * 2.7 * (1.5 - 0.5 * a), cols[n], 0.032, u * 14);
+      });
+    };
   }
-  function words(t, list, each, cols, back) {
-    var i = Math.min(list.length - 1, Math.floor(t / each)), s = t - i * each;
-    bands(t, back[0], back[1]);
-    list.slice(0, i + 1).forEach(function (w, n) {
-      var a = n === i ? ease(s / 0.28) : 1;
-      outline(w, W / 2, H * 0.48 + (n - (list.length - 1) / 2) * u * 2.7, u * 2.7 * (1.5 - 0.5 * a), cols[n], 0.032, u * 14);
-    });
-  }
+  /* a whole day over the republic in eight beats */
   function dayClock(t) {
-    rays(-t, '#0d1840', '#122050');
-    var cx = W / 2, cy = H * 0.41, R = Math.min(u * 3.7, H * 0.33), turn = smooth(t / (BEAT * 7));
-    for (var i = 0; i < 24; i++) { var th = i / 24 * Math.PI * 2 - Math.PI / 2, on = i / 24 <= turn; g.strokeStyle = on ? (i % 6 ? YELLOW : PINK) : '#33457e'; g.lineWidth = u * (i % 6 ? 0.12 : 0.24); g.beginPath(); g.moveTo(cx + Math.cos(th) * R * 0.84, cy + Math.sin(th) * R * 0.84); g.lineTo(cx + Math.cos(th) * R, cy + Math.sin(th) * R); g.stroke(); }
-    var h = turn * Math.PI * 2 - Math.PI / 2;
-    g.strokeStyle = '#fff'; g.lineWidth = u * 0.16; g.beginPath(); g.moveTo(cx + Math.cos(h) * R * 0.52, cy + Math.sin(h) * R * 0.52); g.lineTo(cx + Math.cos(h) * R * 0.78, cy + Math.sin(h) * R * 0.78); g.stroke();
-    var n = Math.floor(turn * 24); text((n < 10 ? '0' : '') + n, cx, cy + u * 0.08, u * 2.2, 0, '#fff', 'center');
-    text('EVERY HOUR OF THE DAY', cx, H - u * 1.5, u * 0.95, u * 14, YELLOW, 'center');
-  }
-  function newsFinal(t, whole) {
-    var a = ease(t / 0.4), since = whole - HIT;
-    sky('#0a1230', '#22306a');
-    if (since > 0) { skyline(42, H * 0.98, '#0c1538', u * 0.05, whole, 0.8 * (1 - ramp(since, 3, 12)), 0.8); glow(W / 2, H * 0.45, u * 9, '#3d5bd0', 0.5 * (1 - ramp(since, 0, 9))); }
-    newsLogo(H * 0.45, logoSize() * (1.3 - 0.3 * a) * (1 + t * 0.002), 4);
-    lowerBar(since > 0 ? 1 : a, since > 4 ? 'LIVE FROM QUILLMARSH STUDIOS' : 'VOX KESSARI · REAL DEBATE', 'NEWS', RED, NAVY);
+    var turn = smooth(t / (BEAT * 7)), hour = turn * 24, i;
+    overhead(t * 3, 0.2 + t * 0.05, { env: window.KNNFootage ? window.KNNFootage.daylight(hour) : {} });
+    foot(0.6, 0.8);
+    var R = u * 1.5, cx = Math.max(u * 2.1, W / 2 - u * 5.9), cy = u * 2.1;
+    g.beginPath(); g.arc(cx, cy, R * 1.12, 0, 7); g.fillStyle = 'rgba(8,14,40,0.72)'; g.fill();
+    for (i = 0; i < 24; i++) { var th = i / 24 * Math.PI * 2 - Math.PI / 2, on = i / 24 <= turn; g.strokeStyle = on ? (i % 6 ? YELLOW : PINK) : '#4a5c96'; g.lineWidth = u * (i % 6 ? 0.07 : 0.13); g.beginPath(); g.moveTo(cx + Math.cos(th) * R * 0.82, cy + Math.sin(th) * R * 0.82); g.lineTo(cx + Math.cos(th) * R, cy + Math.sin(th) * R); g.stroke(); }
+    i = Math.floor(hour) % 24; text((i < 10 ? '0' : '') + i, cx, cy + u * 0.05, u * 1, 0, '#fff', 'center');
+    text('EVERY HOUR OF THE DAY', W / 2, H - u * 1.4, u * 1, u * 14, YELLOW, 'center');
   }
 
   /* each: [first second, how to draw it]. A scene is given its own seconds and its own progress. */
-  var NEWS = [
-    [0, orrinBay], [11.9, quillmarsh], [24.3, tessing], [36.7, ferry], [42.9, republic],
+  function tour(first, order, how) { return [[0, first]].concat(order.map(function (name, i) { return [phrase(i + 1), how(name, i)]; })); }
+  var NEWS = tour(opening, NEWS_ORDER, visit).concat([
     [DROP, slam], [beat(8), liveFrom], [beat(12), margit], [beat(20), teodor], [beat(28), reporters],
-    [beat(36), function (t) { montage(t, HEADLINES, [RED, '#fff', NAVY, YELLOW], ['#fff', NAVY, YELLOW, NAVY]); }],
-    [beat(44), function (t) { words(t, ['REAL PEOPLE', 'REAL DEBATE'], BEAT * 4, [YELLOW, PINK], ['#14235a', '#1a2c6c']); }],
-    [beat(52), dayClock], [beat(60), function (t, k, whole) { newsFinal(t, whole); }]
-  ];
+    [beat(36), rollCall(NEWS_ORDER)], [beat(44), words(['REAL PEOPLE', 'REAL DEBATE'], BEAT * 4, [YELLOW, PINK])],
+    [beat(52), dayClock], [beat(60), finale]
+  ]);
 
   /* ---------- KNN Opinion ---------- */
-  function opinionLogo(y, s, parts) {
-    if (parts > 0) outline(parts >= 3 ? 'KNN' : parts === 2 ? 'KN' : 'K', W / 2 - (parts === 1 ? s * 1.15 : parts === 2 ? s * 0.6 : 0), y - s * 0.4, s, YELLOW, 0.03);
-    if (parts > 3) outline('OPINION', W / 2 - s * 0.08, y + s * 0.42, s * 0.62, EMBER, 0.034, u * 14);
-  }
-  function sheet(x, y, w, h, tilt, lines, seed, shade) {
-    g.save();
-    g.translate(x, y); g.rotate(tilt);
-    rect(-w / 2 + w * 0.02, -h / 2 + w * 0.025, w, h, 'rgba(0,0,0,0.35)');
-    poly([-w / 2, -h / 2, w * 0.36, -h / 2, w / 2, -h / 2 + w * 0.14, w / 2, h / 2, -w / 2, h / 2], shade || PAPER);
-    poly([w * 0.36, -h / 2, w * 0.36, -h / 2 + w * 0.14, w / 2, -h / 2 + w * 0.14], '#cdbd9d');
-    var rows = 13, lh = h * 0.86 / rows;
-    for (var r = 0; r < rows; r++) {
-      var x0 = -w * 0.42, end = r % 5 === 4 ? w * 0.05 : w * 0.4, lim = clamp(lines - r, 0, 1), n = 0;
-      while (x0 < end) { var ww = w * (0.04 + hash(seed + r * 31 + n * 7) * 0.12), stop = -w * 0.42 + (end + w * 0.42) * lim; if (x0 >= stop) break; rect(x0, -h * 0.4 + r * lh, Math.min(ww, stop - x0, end - x0), lh * 0.28, INK); x0 += ww + w * 0.025; n++; }
-    }
-    g.restore();
-  }
-  function blankPage(t, k) {
-    rect(0, 0, W, H, '#120615');
-    var lx = W * (0.25 + 0.5 * smooth(k)), w = Math.min(u * 7.4, H * 0.62);
-    glow(lx, H * 0.35, u * 11, '#b8562c', 0.65);
-    sheet(W / 2, H * 0.5, w * (1 + k * 0.1), w * 1.28 * (1 + k * 0.1), -0.06 + k * 0.05, Math.max(0, t - 2.2) * 1.5, 5);
-    g.globalCompositeOperation = 'multiply';
-    var s = g.createRadialGradient(lx, H * 0.35, 0, lx, H * 0.35, u * 12); s.addColorStop(0, '#fff'); s.addColorStop(1, '#2a1030'); rect(0, 0, W, H, s);
-    g.globalCompositeOperation = 'source-over';
-    if (t > 5.7) place('Somebody wrote this down', 'Somebody else kept it', ramp(t, 5.7, 11.9), EMBER);
-  }
-  function shelves(t, k) {
-    rect(0, 0, W, H, '#1d0d18');
-    var rows = Math.max(3, Math.round(H / (u * 3.1))), rh = H / rows, off = t * u * 0.85, blue = Math.floor(W * 0.62 / (u * 0.7) + 12.4 * 0.85 / 0.7 * 0.62), cols = ['#7a2b3f', '#a5532f', '#3f2a52', '#8a6a2c', '#5b2140', '#2f4a4a', '#b58a4a'];
-    for (var r = 0; r < rows; r++) {
-      var dir = off * (r % 2 ? 0.8 : 1), first = Math.floor(dir / (u * 0.7));
-      for (var i = first; i * u * 0.7 - dir < W + u; i++) {
-        var hh = rh * (0.62 + hash(i * 3 + r * 57) * 0.24), x = i * u * 0.7 - dir, y = (r + 1) * rh - rh * 0.08 - hh, b = r === 1 && i === blue;
-        if (r !== 1 || i !== blue) { rect(x, y, u * 0.64, hh, cols[Math.floor(hash(i + r * 91) * 7)]); rect(x, y + hh * 0.16, u * 0.64, u * 0.07, 'rgba(255,220,150,0.45)'); }
-        if (b) { glow(x + u * 0.3, y + hh / 2, u * 3, '#5cb8ff', 0.5 + 0.3 * Math.sin(t * 3)); rect(x, y - u * 0.3, u * 0.64, hh + u * 0.3, '#2f7fe0'); g.save(); g.translate(x + u * 0.33, y + hh / 2); g.rotate(-Math.PI / 2); text('DRAINAGE', 0, 0, u * 0.34, hh * 0.9, '#fff', 'center'); g.restore(); }
-      }
-      rect(0, (r + 1) * rh - rh * 0.08, W, rh * 0.08, '#4a2418');
-    }
-    g.globalCompositeOperation = 'multiply';
-    var s = g.createRadialGradient(W * 0.5, H * 0.45, u, W * 0.5, H * 0.45, Math.max(W, H) * 0.7); s.addColorStop(0, '#ffe2b8'); s.addColorStop(1, '#3a1636'); rect(0, 0, W, H, s);
-    g.globalCompositeOperation = 'source-over';
-    place('It has read all of these', 'The blue one is the best', k, '#5cb8ff');
-  }
-  function upstairs(t, k) {
-    sky('#3a1238', '#8a3a3c');
-    var sw = u * 2.1, sh = u * 1.25, off = (t * 0.55), n = Math.ceil(W / sw) + 8, fl = Math.floor(off), i;
-    glow(W * 0.85, H * 0.12, u * 9, '#ffb45a', 0.75);
-    for (i = -4; i < n; i++) {                      // the stairs pass beneath, going up to the right
-      var x = (i - (off - fl)) * sw, y = H * 0.9 - (i - (off - fl)) * sh * 1 + 0;
-      rect(x, y, sw + 1, H * 2, (i + fl) % 2 ? '#2a0f2e' : '#331338');
-      rect(x, y, sw + 1, u * 0.16, '#c98a4a');
-      rect(x + sw * 0.5, y - u * 2.4, u * 0.1, u * 2.4, '#1a081e');
-    }
-    g.strokeStyle = '#c98a4a'; g.lineWidth = u * 0.22; g.beginPath(); g.moveTo(0, H * 0.9 - u * 2.4 + sh / 2); g.lineTo(W, H * 0.9 - u * 2.4 + sh / 2 - W / sw * sh); g.stroke();
-    // a loose page, on its way up
-    sheet(W * (0.3 + 0.12 * Math.sin(t * 0.7)), H * 0.42 + Math.sin(t * 1.5) * u * 0.5, u * 1.7, u * 2.2, Math.sin(t * 1.1) * 0.5, 13, 9);
-    var sy = u * 1.1, sx = W / 2 - u * 7 > u ? W / 2 - u * 7 : u * 0.8;
-    rect(sx, sy, u * 5.4, u * 2, '#fff'); rect(sx, sy + u, u * 5.4, u * 0.06, INK);
-    text('\u2191  OPINION', sx + u * 0.35, sy + u * 0.53, u * 0.6, u * 4.8, '#b3125f'); text('\u2193  NEWS', sx + u * 0.35, sy + u * 1.55, u * 0.6, u * 4.8, RED);
-    place('One floor above the facts', 'Please hold the rail', k, EMBER);
-  }
-  function lentPen(t, k) {
-    rect(0, 0, W, H, '#e9dcc0');
-    for (var i = 1; i < 14; i++) rect(0, i * H / 13, W, 1.5, 'rgba(60,90,160,0.25)');
-    var end = clamp(k * 1.15, 0, 1), px = 0, py = 0, x0 = W * 0.12, w = W * 0.7;
-    g.strokeStyle = '#1d2f7a'; g.lineWidth = u * 0.16; g.lineJoin = 'round'; g.beginPath();
-    for (i = 0; i <= 160 * end; i++) { var q = i / 160; px = x0 + q * w + Math.sin(q * 60) * u * 0.42; py = H * 0.5 + Math.cos(q * 60) * u * (0.5 + 0.5 * hash(Math.floor(q * 9))); g[i ? 'lineTo' : 'moveTo'](px, py); }
-    g.stroke();
-    g.save(); g.translate(px, py); g.rotate(-0.85 + Math.sin(t * 7) * 0.03);
-    poly([0, 0, u * 1.1, -u * 0.3, u * 1.1, u * 0.3], '#d9b24a'); rect(u * 1.1, -u * 0.4, u * 1.6, u * 0.8, '#20140f'); rect(u * 2.7, -u * 0.5, u * 5.5, u, '#7a1f2e'); rect(u * 2.7, -u * 0.5, u * 0.25, u, '#d9b24a');
-    g.restore();
-    place('Pen on loan', 'Property of M. Halloway-Tesk', k, '#7a1f2e');
-  }
-  function gather(t, k) {
-    rect(0, 0, W, H, '#1a081e');
-    glow(W / 2, H * 0.48, u * (4 + k * 10), '#ff9a3c', 0.3 + 0.7 * k);
-    for (var i = 0; i < 26; i++) {
-      var a = hash(i) * 6.28 + t * (0.5 + k * 1.6), r = (1 - Math.pow(k, 1.7)) * u * (3 + hash(i + 40) * 9) + u * 0.3;
-      sheet(W / 2 + Math.cos(a) * r, H * 0.48 + Math.sin(a) * r * 0.8, u * (1.7 - k * 0.7), u * (2.2 - k * 0.9), a * 1.7, 13, i, i % 4 ? PAPER : '#e4d3b0');
-    }
-    g.globalAlpha = Math.pow(ramp(k, 0.8, 1), 2); rect(0, 0, W, H, '#fff3d8'); g.globalAlpha = 1;
-  }
-  function foldSlam(t) {
-    var n = Math.min(4, Math.floor(t / BEAT + 0.001) + 1), since = t - (n - 1) * BEAT;
-    rays(t, PLUM, '#3a1540');
-    opinionLogo(H * 0.46, logoSize() * (1 + 0.16 * (1 - ease(since / 0.3)) + t * 0.006), n);
-    if (t > BEAT * 4) lowerBar(ease((t - BEAT * 4) / 0.4), 'VOX UNUM', 'OPINION', '#b3125f', PLUM);
+  /* the book is opened, and the republic stands up in it */
+  function openBook(t, k) {
+    overhead(t, k * 0.8, { pop: smooth(ramp(t, 0.9, 2.9)) * (1 - smooth(ramp(t, 5.1, 5.65))), turn: t / 1.8 });
+    place('Somebody wrote this down', 'Somebody else kept it', k, EMBER);
   }
   /* a square of paper folds itself up, one crease to a beat */
   function folding(t) {
-    bands(t, '#5a1744', '#651c4c');
-    var n = Math.min(4, Math.floor(t / BEAT + 0.001)), f = ease((t - n * BEAT) / 0.4), s = Math.min(u * 3.6, H * 0.31), cx = W / 2, cy = H * 0.4;
-    var c = [[-1, -1], [1, -1], [1, 1], [-1, 1]], in4 = c.map(function (p, i) { var a = i < n ? 1 : i === n ? f : 0; return [p[0] * s * (1 - a), p[1] * s * (1 - a), a]; });
-    var m = [[0, -s], [s, 0], [0, s], [-s, 0]];
-    poly([cx + m[0][0], cy + m[0][1], cx + m[1][0], cy + m[1][1], cx + m[2][0], cy + m[2][1], cx + m[3][0], cy + m[3][1]], PAPER);
-    in4.forEach(function (p, i) { var a = m[(i + 3) % 4], b = m[i]; poly([cx + a[0], cy + a[1], cx + p[0], cy + p[1], cx + b[0], cy + b[1]], p[2] < 0.5 ? '#fbf4e4' : ['#e3d3b2', '#d2bf9a', '#c4af88', '#dccaa6'][i]); });
-    glow(cx, cy, s, '#ff9a3c', 0.35 * n / 4);
-    text(['FOLD.', 'FOLD.', 'FOLD.', 'FOLD.', 'THERE.'][n], W / 2, H - u * 1.7, u * 1.4, 0, YELLOW, 'center');
+    var b = t / BEAT, n = Math.min(4, Math.floor(b + 0.001)), a = 0.5 - t * 0.16;
+    film({ name: 'folding', paper: false, t: t, beats: b, eye: [Math.sin(a) * 34, 36 - t * 1.4, Math.cos(a) * 34], at: [0, 0, 4], fov: 42, dof: 0.7 });
+    foot(0.6, 0.8);
+    text(['FOLD.', 'FOLD.', 'FOLD.', 'FOLD.', 'THERE.'][n], W / 2, H - u * 1.5, u * 1.4, 0, YELLOW, 'center');
   }
   function folio(t) {
-    if (t < BEAT * 8) portrait(t, 'canvas-host', 'FOLIO', ['HOST, OPINION DESK', 'MADE OF PAPER', 'LIT FROM INSIDE'], ['#5a1744', '#651c4c'], YELLOW, true, 0.86);
+    if (t < BEAT * 8) portrait(t, 'canvas-host', 'FOLIO', ['HOST, OPINION DESK', 'MADE OF PAPER', 'LIT FROM INSIDE'], YELLOW, true, 0.86);
     else {
       var s = t - BEAT * 8, n = Math.min(2, Math.floor(s / (BEAT * 2.667))), q = s - n * BEAT * 2.667, z = [1.5, 1.95, 1.15][n];
-      bands(t, ['#8c1257', '#250b2c', '#b8562c'][n], ['#981a62', '#2e1036', '#c4623a'][n]);
+      film({ name: 'stacks', paper: false, t: t, eye: [[-8, 9, 0][n], [14, 30, 20][n], 30 - n * 26 - q * 3], at: [[6, -8, 0][n], 22, -70], fov: 54, dof: 0.6 });
       var fh = u * 9 * (H > W ? [2, 2.6, 1.7][n] : z) * (1 + q * 0.02);
       figure('canvas-host', W / 2, H * (H > W ? 0.42 : 0.39) + fh * 0.66, fh);          // its face, whatever the shape of the picture
       var a = ease(q / 0.25), y = H - u * 1.8;
@@ -516,36 +325,20 @@
     }
   }
   function rules(t) {
-    if (t < BEAT * 3) card('THE BELL', 'For when it changes its mind', '#8a5a14', function (x, y, w, h) {
-      rect(x, y, w, h, '#f0dcae'); g.save(); g.translate(x + w / 2, y + h * 0.28); g.rotate(Math.sin(t * 16) * 0.22 * Math.max(0, 1 - t / 1.6));
-      poly([-u * 0.45, 0, u * 0.45, 0, u * 0.85, u * 1.7, u * 1.15, u * 2.1, -u * 1.15, u * 2.1, -u * 0.85, u * 1.7], '#c98f1e'); poly([-u * 0.2, u * 0.1, u * 0.1, u * 0.1, u * 0.2, u * 1.8, -u * 0.5, u * 1.8], '#f2c65a'); rect(-u * 0.22, u * 2.1, u * 0.44, u * 0.4, '#7a5410'); g.restore();
-    }, t);
-    else if (t < BEAT * 6) card('THE CUP', 'Not past this point', '#4a1f5c', function (x, y, w, h) {
-      rect(x, y, w, h, '#efe6f4'); var cx = x + w / 2 - u * 0.2, cy = y + h * 0.42;
-      g.strokeStyle = '#7a8fc0'; g.lineWidth = u * 0.26; g.beginPath(); g.arc(cx + u * 1.1, cy + u * 0.6, u * 0.5, -1.5, 1.6); g.stroke(); poly([cx - u * 1.1, cy, cx + u * 1.1, cy, cx + u * 0.8, cy + u * 1.7, cx - u * 0.8, cy + u * 1.7], '#7a8fc0');
-      g.strokeStyle = RED; g.lineWidth = u * 0.36; g.beginPath(); g.arc(x + w / 2, y + h / 2, u * 2, 0, 7); g.moveTo(x + w / 2 - u * 1.4, y + h / 2 - u * 1.4); g.lineTo(x + w / 2 + u * 1.4, y + h / 2 + u * 1.4); g.stroke();
-    }, t - BEAT * 3);
-    else card('THE CORNER', 'It is keeping your place', '#b8562c', function (x, y, w, h) {
-      rect(x, y, w, h, '#40142c'); var a = 0.5 + 0.5 * Math.sin((t - BEAT * 6) * 4), s = u * 1.5 * (1 + 0.15 * a);
-      poly([x + w * 0.22, y + h * 0.12, x + w * 0.78 - s, y + h * 0.12, x + w * 0.78, y + h * 0.12 + s, x + w * 0.78, y + h, x + w * 0.22, y + h], PAPER); poly([x + w * 0.78 - s, y + h * 0.12, x + w * 0.78 - s, y + h * 0.12 + s, x + w * 0.78, y + h * 0.12 + s], EMBER);
-      for (var i = 0; i < 6; i++) rect(x + w * 0.29, y + h * (0.5 + i * 0.09), w * (0.2 + hash(i) * 0.2), u * 0.12, INK);
-    }, t - BEAT * 6);
+    if (t < BEAT * 3) exhibit('bell', 'THE BELL', 'For when it changes its mind', [6, 15, 28], [0, 1.5, 0], t);
+    else if (t < BEAT * 6) exhibit('mug', 'THE CUP', 'Not past this point', [-4, 17, 28], [0, 2, 0], t - BEAT * 3);
+    else exhibit('corner', 'THE CORNER', 'It is keeping your place', [22, 24, 34], [2, -4, 5], t - BEAT * 6);
   }
-  var SUBJECTS = ['QUEUES', 'THE LAST BISCUIT', 'UMBRELLAS INDOORS', 'STOPPING ON THE STAIRS', 'LONG GOODBYES', 'SMALL TALK', 'THE WORD SOON', 'WITH REASONS'];
-  function opinionFinal(t, whole) {
-    var a = ease(t / 0.4), since = whole - HIT;
-    sky('#1a0720', '#5a1744');
-    if (since > 0) { glow(W / 2, H * 0.5, u * 10, '#ff9a3c', 0.6 * (1 - ramp(since, 2, 13))); for (var i = 0; i < 7; i++) sheet(W * hash(i + 3), ((hash(i) * 1.4 + since * (0.03 + hash(i + 9) * 0.03)) % 1.4 - 0.2) * H, u * 1.1, u * 1.4, since * 0.3 * (i % 2 ? 1 : -1) + i, 13, i, '#8f6a78'); }
-    opinionLogo(H * 0.44, logoSize() * (1.3 - 0.3 * a) * (1 + t * 0.002), 4);
-    lowerBar(since > 0 ? 1 : a, since > 4 ? 'VOX FOLIO · VOX POPULI · VOX UNUM' : 'WHAT TO MAKE OF IT', 'OPINION', '#b3125f', PLUM);
-  }
-  var OPINION = [
-    [0, blankPage], [11.9, shelves], [24.3, upstairs], [36.7, lentPen], [42.9, gather],
-    [DROP, foldSlam], [beat(8), folding], [beat(13), folio], [beat(28), rules],
-    [beat(36), function (t) { montage(t, SUBJECTS, ['#b3125f', PAPER, EMBER, PLUM], [PAPER, '#8c1257', PLUM, YELLOW]); }],
-    [beat(44), function (t) { words(t, ['VOX FOLIO', 'VOX POPULI', 'VOX UNUM'], BEAT * 4, [YELLOW, PINK, EMBER], ['#3a1540', '#451a4a']); }],
-    [beat(60), function (t, k, whole) { opinionFinal(t, whole); }]
-  ];
+  var OPINION = tour(openBook, OPINION_ORDER, page).concat([
+    [DROP, slam], [beat(8), folding], [beat(13), folio], [beat(28), rules],
+    [beat(36), rollCall(OPINION_ORDER)], [beat(44), words(['VOX FOLIO', 'VOX POPULI', 'VOX UNUM'], BEAT * 4, [YELLOW, PINK, EMBER])],
+    [beat(60), finale]
+  ]);
+  /* everything each channel needs, in the order it is needed */
+  var REELS = {
+    news: ['republic'].concat(NEWS_ORDER, ['logo', 'studios', 'room', 'mic', 'cup', 'stage']),
+    book: ['book', 'republic'].concat(OPINION_ORDER, ['logo']), desk: ['folding', 'stacks', 'bell', 'mug', 'corner']
+  };
 
   /* ---------- the special report: the news titles, until the anchors have had enough ----------
      Seconds are from the top of the hour. One set is used each hour, in turn. a: Margit, b: Teodor. */
@@ -599,7 +392,8 @@
     g = canvas.getContext('2d'); W = canvas.width; H = canvas.height; u = Math.min(W, H * 16 / 9) / 16;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    var list = channel === 'opinion' ? OPINION : NEWS, at = whole;
+    paper = channel === 'opinion';
+    var list = paper ? OPINION : NEWS, at = whole;
     // the special report's titles stumble on after the first objection: they stick, and start again
     if (channel === 'special' && whole > BREAK) at = BREAK + (whole < 61 ? whole - BREAK : whole < 64.4 ? 1.3 + ((whole - 61) % 0.5) : 5.4 + Math.min(3, (whole - 64.4) * 1.4));
     var i = sceneAt(list, at), end = i + 1 < list.length ? list[i + 1][0] : LENGTH, t = at - list[i][0];
@@ -608,7 +402,7 @@
     list[i][1](t, t / (end - list[i][0]), at);
     g.restore();
     if (at < 1.6) { g.globalAlpha = 1 - at / 1.6; rect(0, 0, W, H, '#000'); g.globalAlpha = 1; }
-    [11.9, 24.3, 36.7, 42.9].forEach(function (cut) { var d = Math.abs(at - cut); if (d < 0.4) { g.globalAlpha = 1 - d / 0.4; rect(0, 0, W, H, '#000'); g.globalAlpha = 1; } });
+    if (!paper) for (var c = 1; c < 8; c++) { var d = Math.abs(at - phrase(c)); if (d < 0.25) { g.globalAlpha = 1 - d / 0.25; rect(0, 0, W, H, '#000'); g.globalAlpha = 1; } }
     flash(at, DROP, 0.8); flash(at, beat(8), 0.4); flash(at, HIT, 0.6);
     if (channel === 'special') { redGrade(whole); if (whole >= BREAK) { if (!still) breakUp(whole, spare); caption(whole, hour); } }
   }
@@ -658,7 +452,7 @@
       clock = null;
       if (!on) return;
       clock = requestAnimationFrame(draw);
-      if (stamp - last < 30) return;              // about thirty frames a second
+      if (stamp - last < (still ? 400 : 30)) return;  // about thirty frames a second
       last = stamp;
       if (now() >= end) return;
       var t = Math.min(shown(), end - 0.01);
@@ -679,8 +473,10 @@
         if (want !== on) {
           on = want;
           canvas.hidden = !on;
-          if (on) { sound(); if (clock === null) clock = requestAnimationFrame(draw); } else audio.pause();
+          if (on) { sound(); if (clock === null) clock = requestAnimationFrame(draw); } else { audio.pause(); if (window.KNNFootage) window.KNNFootage.stop(); }
         }
+        // in the last seconds of the hour the scenery is built, a piece at a time, so that the titles start smoothly
+        if (!on && sec > 3565 && window.KNNFootage && !document.hidden) { window.KNNFootage.prepare(channel === 'opinion' ? REELS.book : REELS.news, channel === 'opinion'); if (channel === 'opinion') window.KNNFootage.prepare(REELS.desk, false); }
         // A slow start or a sleeping tab can leave the music well behind the clock, and a phone call can stop it.
         // Put that right, but not more than once in five seconds: every correction is itself a small gap.
         if (on && started && !lost && Date.now() - setAt > 5000 && !(channel === 'special' && sec > BREAK)) {

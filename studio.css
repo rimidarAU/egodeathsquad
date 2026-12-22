@@ -639,6 +639,6 @@ footer { border-top: 1px solid var(--line); margin-top: auto; }
 }
 
 /* the introduction takes the same room on every channel, however its words wrap */
-@media (max-width: 620px) { .lede { min-height: 4.5em; } }
+@media (max-width: 620px) { .lede { min-height: 4.5em; } .status { flex-direction: column; } }
 @media (max-width: 440px) { .lede { min-height: 6em; } }
 @media (max-width: 340px) { .lede { min-height: 7.5em; } }

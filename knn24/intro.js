@@ -80,8 +80,9 @@
     g.strokeText(str, 0, 0);
     g.restore();
   }
-  /* a place caption, bottom left, like a chyron */
+  /* a place caption, bottom left, like a chyron. All the lettering in the titles is in capitals. */
   function place(name, note, k, colour) {
+    name = name.toUpperCase(); note = note.toUpperCase();
     var a = ease(ramp(k, 0.08, 0.2)) * (1 - ramp(k, 0.9, 1)), y = H - u * 1.9, x = Math.max(u * 0.7, W / 2 - u * 7.4);
     if (a <= 0) return;
     g.save();
@@ -137,12 +138,17 @@
     text(badge, W - side - w / 2, y + h * 0.52, u * 0.46, 0, '#fff', 'center');
   }
 
-  /* the seven regions: the landmark, what it is, where it is, and the country around it. */
+  /* the seven regions. The two lines of a caption are read as one phrase, in the words the bulletins use:
+     "The Lighthouse / at Orrin Bay", "Orrin Bay / on the sea cliffs".
+     Each: the landmark, where it stands, the place, a colour, its landscape, and where the place lies. */
   var MARKS = {
-    lighthouse: ['Orrin Bay Light', 'Orrin Bay', CYAN, 'coast', 'The sea cliffs'], harbour: ['The Customs House', 'Pale Harbour', '#5cb8ff', 'islands', 'The western islands'],
-    bridge: ['The Viaduct', 'Dunlow Cross', LIME, 'valley', 'The river valley'], library: ['The Library', 'Harrowmere', YELLOW, 'fields', 'The farmland'],
-    observatory: ['The Observatory', 'Tessing Heights', RED, 'lake', 'The high lake'], fountain: ['The Fountain', 'Castermouth', PINK, 'terraces', 'The southern shore'],
-    tower: ['The Bell Tower', 'Quillmarsh', EMBER, 'capital', 'The capital']
+    lighthouse: ['The Lighthouse', 'at Orrin Bay', 'Orrin Bay', CYAN, 'coast', 'on the sea cliffs'],
+    harbour: ['The Old Customs House', 'at Pale Harbour', 'Pale Harbour', '#5cb8ff', 'islands', 'among the islands'],
+    bridge: ['The Old Bridge', 'at Dunlow Cross', 'Dunlow Cross', LIME, 'valley', 'in the river valley'],
+    library: ['The Library', 'at Harrowmere', 'Harrowmere', YELLOW, 'fields', 'in the farm country'],
+    observatory: ['The Observatory', 'at Tessing Heights', 'Tessing Heights', RED, 'lake', 'above the mountain lake'],
+    fountain: ['The Fountain', 'in Castermouth', 'Castermouth', PINK, 'terraces', 'on the hillside by the sea'],
+    tower: ['The City Clock', 'in Quillmarsh', 'Quillmarsh', EMBER, 'capital', 'the capital of Kessari']
   };
   var ORDER = ['lighthouse', 'harbour', 'bridge', 'library', 'observatory', 'fountain', 'tower'];
   var NOWHERE = [[0, 0, 1], [0, 0, 1], [0, 0, 0], [0, 0, 0], 40];
@@ -153,17 +159,17 @@
     var m = MARKS[name];
     return function (t, k) {
       var near = k >= 0.5, q = near ? k * 2 - 1 : k * 2;
-      if (near) landmark(name, i % 2, t, q); else vista(m[3], t, q);
-      place(near ? m[0] : m[1], near ? m[1] : m[4], near ? 0.12 + q * 0.88 : q * 0.88, m[2]);
+      if (near) landmark(name, i % 2, t, q); else vista(m[4], t, q);
+      place(near ? m[0] : m[2], near ? m[1] : m[5], near ? 0.12 + q * 0.88 : q * 0.88, m[3]);
     };
   }
   /* the fast half: every landmark again, a beat each, and then all of them together */
   function rollCall(t) {
     var i = Math.min(7, Math.floor(t / BEAT + 0.001)), q = clamp((t - i * BEAT) / BEAT, 0, 1), name = ORDER[i];
-    if (i === 7) { overhead(6 + q, 0.55 + q * 0.1, {}); title('KESSARI REPUBLIC', q); return; }
+    if (i === 7) { overhead(6 + q, 0.55 + q * 0.1, {}); title('THE KESSARI REPUBLIC', q); return; }
     landmark(name, 2, i + 5 + q, q);
     if (!still) { g.globalAlpha = 0.5 * (1 - ramp(q, 0, 0.3)); rect(0, 0, W, H, '#fff'); g.globalAlpha = 1; }
-    title(MARKS[name][1].toUpperCase(), q);
+    title(MARKS[name][2].toUpperCase(), q);
   }
   function title(str, q) { foot(0.6, 0.75); text(str, W / 2, H - u * 1.35, u * 1.25 * (1.12 - 0.12 * ease(q / 0.3)), u * 14, '#fff', 'center'); }
   /* the whole republic from the air: k goes once along the coast */
@@ -175,7 +181,7 @@
   function opening(t, k) {
     overhead(t, k * 0.8, { env: window.KNNFootage ? window.KNNFootage.daylight(6.1 + k * 1.6) : {} });
     var a = ease(ramp(t, 1.4, 2.8)) * (1 - ramp(t, 5, 5.6));
-    g.globalAlpha = a; foot(0.62, 0.7); text('KESSARI REPUBLIC', W / 2, H * 0.86, u * 0.95, W * 0.86, '#fff', 'center'); g.globalAlpha = 1;
+    g.globalAlpha = a; foot(0.62, 0.7); text('THE KESSARI REPUBLIC', W / 2, H * 0.86, u * 0.95, W * 0.86, '#fff', 'center'); g.globalAlpha = 1;
   }
 
   function skyline(seed, base, col, speed, t, lit, scale) {
@@ -246,7 +252,7 @@
     foot(0.5, 0.85);
     var k = ease(t / 0.3);
     text(title, W / 2 + (1 - k) * u * 5, H - u * 2.15, u * 1.15, u * 14, '#fff', 'center');
-    text(sub, W / 2 + (1 - k) * u * 8, H - u * 1.15, u * 0.5, u * 14, YELLOW, 'center', mono);
+    text(sub.toUpperCase(), W / 2 + (1 - k) * u * 8, H - u * 1.15, u * 0.5, u * 14, YELLOW, 'center', mono);
   }
   function reporters(t) {
     if (t < BEAT * 3) exhibit('mic', 'JAMSYK ORTON', 'Live reporter', [8, 15, 48], [0, 13, 0], t);
@@ -258,7 +264,7 @@
       var i = Math.min(list.length - 1, Math.floor(t / each)), s = t - i * each;
       // the country again behind the lettering, two beats to a view
       var v = Math.floor(t / BEAT / 2 + 0.001), q = t / BEAT / 2 - v;
-      vista(MARKS[ORDER[v % 6]][3], 4 + t, clamp(0.35 + q * 0.3, 0, 1));
+      vista(MARKS[ORDER[v % 6]][4], 4 + t, clamp(0.35 + q * 0.3, 0, 1));
       rect(0, 0, W, H, paper ? 'rgba(30,8,32,0.4)' : 'rgba(6,10,34,0.35)');
       list.slice(0, i + 1).forEach(function (w, n) {
         var a = n === i ? ease(s / 0.28) : 1;
@@ -318,7 +324,7 @@
     [beat(60), finale]
   ]);
   /* everything each channel needs, in the order it is needed */
-  var LAND = ['republic']; ORDER.forEach(function (n) { LAND.push(MARKS[n][3], n); });
+  var LAND = ['republic']; ORDER.forEach(function (n) { LAND.push(MARKS[n][4], n); });
   var REELS = { news: LAND.concat(['studios', 'room', 'mic', 'cup', 'stage', 'logo']), opinion: LAND.concat(['folding', 'stacks', 'bell', 'mug', 'corner']), book: ['book', 'logo'] };
 
   /* ---------- the special report: the news titles, until the anchors have had enough ----------

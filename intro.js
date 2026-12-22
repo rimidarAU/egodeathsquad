@@ -126,7 +126,7 @@
   }
 
 
-  /* ---------- KNN 24 ---------- */
+  /* ---------- KNN 24 News ---------- */
   function lowerBar(a, left, badge, colour, ink) {
     var h = u * 1.05, y = H - h * a;
     rect(0, y, W, h + 1, '#fff');
@@ -204,8 +204,8 @@
     var drawn = film({ name: 'logo', paper: paper, t: t, beats: beats, eye: [Math.sin(a) * z, (paper ? 34 : 19) + t * 0.3, Math.cos(a) * z], at: [0, paper ? 23 : 21, 0], fov: 44, dof: paper ? 0.5 : 0 });
     if (drawn) return;
     var s = Math.min(u * 4.4, H * 0.36);
-    if (beats >= 2) outline('KNN', W / 2, H * 0.46 - s * 0.44, s, YELLOW, 0.03);
-    if (beats >= 3) outline(paper ? 'OPINION' : '24', W / 2 - s * 0.1, H * 0.46 + s * 0.5, s * (paper ? 0.62 : 1), paper ? EMBER : PINK, 0.036, u * 14);
+    if (beats >= 3) outline('KNN 24', W / 2, H * 0.46 - s * 0.4, s * 0.62, YELLOW, 0.036, u * 14);
+    if (beats >= 4) outline(paper ? 'OPINION' : 'NEWS', W / 2, H * 0.46 + s * 0.34, s * (paper ? 0.55 : 0.75), paper ? EMBER : PINK, 0.036, u * 14);
   }
   function slam(t) {
     logo(t, t / BEAT, 1);
@@ -292,7 +292,7 @@
     [beat(52), dayClock], [beat(60), finale]
   ]);
 
-  /* ---------- KNN Opinion ---------- */
+  /* ---------- KNN 24 Opinion ---------- */
   /* a square of paper folds itself up, one crease to a beat */
   function folding(t) {
     var b = t / BEAT, n = Math.min(4, Math.floor(b + 0.001)), a = 0.5 - t * 0.16;

@@ -30,8 +30,8 @@
   background: radial-gradient(ellipse at 50% 42%, rgba(255, 190, 110, 0.16) 0%, rgba(20, 6, 24, 0.5) 85%);
 }
 
-.opinion .bg-logo { top: 15%; font-size: 84px; opacity: 0.9; }
-.opinion .bg-n { font-size: 0.56em; -webkit-text-stroke-width: 2px; color: rgba(255, 122, 26, 0.2); -webkit-text-stroke-color: var(--ember); }
+.opinion .bg-logo { top: 15%; font-size: 54px; opacity: 0.9; }
+.opinion .bg-n { font-size: 0.86em; -webkit-text-stroke-width: 2px; color: rgba(255, 122, 26, 0.2); -webkit-text-stroke-color: var(--ember); }
 
 .next {
   position: absolute;
@@ -105,7 +105,7 @@
   letter-spacing: -0.03em;
   color: transparent;
 }
-.card-k { font-size: clamp(72px, 13vw, 170px); -webkit-text-stroke: 4px var(--gold); }
+.card-k { font-size: clamp(46px, 8.6vw, 112px); -webkit-text-stroke: 4px var(--gold); }
 .card-o { font-size: clamp(44px, 8vw, 104px); -webkit-text-stroke: 3px var(--ember); }
 .card-foot {
   position: absolute;
@@ -147,7 +147,7 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .panel-a { width: 38%; }
   .opinion .panel-b { width: 62%; }
   #canvas-host { width: auto; height: 88%; bottom: 34px; }
-  .opinion .bg-logo { font-size: clamp(28px, 9.2vw, 72px); }
+  .opinion .bg-logo { font-size: clamp(18px, 5.9vw, 46px); }
   .next-label { font-size: 10px; letter-spacing: 0.04em; }
   .next-time { font-size: clamp(26px, 8.4vw, 60px); }
   .meter { height: 16px; right: 6px; bottom: 8px; gap: 2px; }
@@ -170,7 +170,7 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .speaking .meter i { transform: scaleY(0.7); }
   .opinion .set.warp-hard .panels { animation: none; }
 }
-@media (max-width: 360px) { .opinion .topbar { gap: 7px; } .opinion .bug-logo { font-size: 13px; padding: 2px 6px; } .opinion .osd { font-size: 11px; letter-spacing: 0.02em; } .opinion .clock { font-size: 11px; } }
+@media (max-width: 360px) { .opinion .bug-logo { font-size: 12px; padding: 2px 5px; } .opinion .osd, .opinion .clock { font-size: 10.5px; } }
 
 /* small phones: the longest spoken lines still fit the headline bar */
 @media (max-width: 380px) {

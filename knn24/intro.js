@@ -31,13 +31,6 @@
 
   var g = null, W = 0, H = 0, u = 0;            // the canvas, its size, and a unit: a sixteenth of the picture's safe width
 
-  function poly(pts, fill) {
-    g.beginPath();
-    for (var i = 0; i < pts.length; i += 2) g[i ? 'lineTo' : 'moveTo'](pts[i], pts[i + 1]);
-    g.closePath();
-    g.fillStyle = fill;
-    g.fill();
-  }
   function rect(x, y, w, h, fill) { g.fillStyle = fill; g.fillRect(x, y, w, h); }
   function sky(top, bottom) {
     var s = g.createLinearGradient(0, 0, 0, H);

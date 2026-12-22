@@ -139,18 +139,20 @@
     return pts;
   }
 
-  /* ---------- the coat: a few large pages, pleated down the front ---------- */
+  /* ---------- the coat: a few large pages, pleated down the front. Pear-shaped: narrow at the shoulders, fuller
+     below. Sized about the neck, to suit the head ---------- */
   var coat = [];
   (function () {
-    var c = { k: [0, -0.66, -0.2], t: [0.27, -0.36, -0.05], w: [0.2, -0.95, -0.31], v: [0, -1.36, -0.36], x: [0.4, -1.36, -0.32],
-      s: [0.6, -0.76, 0], e: [0.72, -1.36, -0.08], b: [0.24, -0.5, 0.2], n: [0, -0.46, -0.06] };
+    var c = { k: [0, -0.68, -0.18], t: [0.2, -0.38, -0.05], w: [0.14, -0.9, -0.28], v: [0, -1.2, -0.295], x: [0.245, -1.2, -0.225],
+      s: [0.375, -0.77, 0.01], e: [0.44, -1.2, 0.1], b: [0.18, -0.5, 0.16], n: [0, -0.48, -0.05] };
+    Object.keys(c).forEach(function (k) { c[k] = lerp(NECK, c[k], 1.19); });
     [['ktw', PAGE2, 7], ['kwv', PAGE, 6], ['tsw', PAGE, 9], ['wsx', PAGE2, 9], ['wxv', PAGE2, 6], ['sex', PAGE, 7], ['tbs', PAGE2, 0], ['ntk', LINING, 0]].forEach(function (f) {
       [1, -1].forEach(function (side) {
         coat.push({ pts: f[0].split('').map(function (n) { return side < 0 ? mirror(c[n]) : c[n]; }), col: f[1],
           ctr: f[1] === LINING ? null : [0, -1.1, 0.1], lit: 0.3, text: f[2] });
       });
     });
-    coat = coat.concat(tube([0, -0.62, 0.02], [0, -0.2, 0.02], 0.12, 0.13, 6, PAGE2, 0.8));
+    coat = coat.concat(tube([0, -0.62, 0.02], [0, -0.2, 0.02], 0.1, 0.113, 6, PAGE2, 0.8));
   })();
 
   var desk = box(-1.3, 1.3, -2.6, DESK_Y - 0.06, -0.78, 0.2, DESK_FRONT).concat(box(-1.36, 1.36, DESK_Y - 0.06, DESK_Y, -0.86, 0.24, TRIM, DESK_TOP));
@@ -183,10 +185,10 @@
      joint, so nothing stretches. The long feathers lie folded back along the forearm, and fan out as the wing opens. */
   function arm(side, lift, spread, tap) {
     function flip(p) { return [side * p[0], p[1], p[2]]; }
-    var shoulder = [0.5, -0.76, 0.02], rest = sub([0.74, DESK_Y + 0.17, -0.1], shoulder);
+    var shoulder = [0.38, -0.78, 0.04], rest = sub([0.67, DESK_Y + 0.17, -0.1], shoulder);
     var elbow = add(shoulder, mul(norm(lerp(rest, [0.4, 0.02, 0.06], spread)), Math.hypot(rest[0], rest[1], rest[2])));
     function aim(low, high, press, open) { return lerp(lerp(lerp(low, high, lift), press, tap), open, spread); }
-    var fore = norm(aim([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], [0.04, 0.16, -0.95], [0.82, 0.55, -0.12])), wrist = add(elbow, mul(fore, 0.47));
+    var fore = norm(aim([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], [0.17, 0.16, -0.95], [0.82, 0.55, -0.12])), wrist = add(elbow, mul(fore, 0.47));
     var d = norm(aim([-0.8, -0.2, -0.5], [-0.05, 1, -0.12], [0.1, -0.3, -0.9], [0.8, 0.6, -0.05]));             // where the feathers point
     var n = aim([0.15, 0.8, -0.75], [0, 0.1, 1], [0, 0.9, -0.3], [0, 0.1, -1]);                                   // the back of the wing-tip
     n = norm(sub(n, mul(d, dot(n, d))));
@@ -206,7 +208,7 @@
       function at(k, w) { return add(add(root, mul(out, f[1] * k)), mul(wide, w)); }
       return { pts: [at(0, -0.6), at(0.65, -1), at(1, 0), at(0.65, 1), at(0, 0.6)], col: i % 2 ? PAGE2 : PAGE, ctr: null, lit: 0.35, lift: -0.25, floor: 0.5, text: 0 };
     });
-    var upper = tube(shoulder, elbow, 0.05, 0.125, 6, PAGE2, 0.25), lower = tube(elbow, wrist, 0.125, 0.095, 6, PAGE, 0.25);
+    var upper = tube(shoulder, elbow, 0.054, 0.09, 6, PAGE2, 0.25), lower = tube(elbow, wrist, 0.09, 0.07, 6, PAGE, 0.25);
     var cuff = { pts: lower.map(function (f) { return f.pts[3]; }), col: LINING, ctr: elbow, lit: 0.1 };
     return long.concat(upper, lower, [cuff], feathers).map(function (f) { f.pts = f.pts.map(flip); if (f.ctr) f.ctr = flip(f.ctr); return f; });
   }

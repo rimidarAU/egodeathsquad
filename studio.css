@@ -447,7 +447,7 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
   .panel-b { width: 64%; }
   #canvas-a { width: auto; height: 260px; }
   #canvas-b { width: auto; height: 260px; }
-  .bg-logo { font-size: 46px; top: 12%; }
+  .bg-logo { font-size: min(46px, 9.4vw); top: 12%; }
   .weather { padding: 10px; }
   .wx { font-size: 10px; }
   .chyron { padding: 4px 6px 4px 8px; }
@@ -455,6 +455,7 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
   .chy-title { font-size: 9px; }
   .lower { position: relative; inset: auto; height: auto; }
   .headline { height: 40px; font-size: 14px; }
+  body:not(.opinion) #breaking-text { white-space: normal; line-height: 1.12; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }   /* the whole headline, on as many lines as it needs */
   .ticker { height: 30px; }
   .weather {
     position: relative;
@@ -467,6 +468,8 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
     background: #071127;
   }
 }
+@media (max-width: 480px) and (orientation: portrait) { body:not(.opinion) .headline { height: 44px; font-size: 11px; } body:not(.opinion) .news-badge { font-size: 14px; padding: 0 12px; } }
+@media (max-width: 370px) and (orientation: portrait) { body:not(.opinion) .headline { padding-left: 9px; letter-spacing: -0.02em; } body:not(.opinion) .news-badge { font-size: 12px; padding: 0 8px; } }
 @media (max-width: 880px) { .bio-grid, .bio-grid.bio-grid-3 { grid-template-columns: 1fr; } }
 
 /* ---------- short windows: the 16:9 frame narrows so that it fits below the header ---------- */
@@ -485,6 +488,7 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 /* ---------- phones held sideways: the full 16:9 picture, scaled down whole to fit the screen's height ---------- */
 @media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
   .broadcast { width: 912px; margin-left: auto; margin-right: auto; zoom: 0.56; }
+  .bg-logo { font-size: 78px; }
   .start { font-size: 20px; padding: 18px 24px; }
 }
 @media (min-width: 610px) and (max-width: 960px) and (min-height: 320px) and (max-height: 500px) and (orientation: landscape) { .broadcast { zoom: 0.61; } }

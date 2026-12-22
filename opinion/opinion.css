@@ -137,9 +137,9 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .panel-a { width: 38%; }
   .opinion .panel-b { width: 62%; }
   #canvas-host { width: auto; height: 88%; bottom: 34px; }
-  .opinion .bg-logo { font-size: clamp(32px, 10vw, 72px); }
+  .opinion .bg-logo { font-size: clamp(28px, 9.2vw, 72px); }
   .next-label { font-size: 10px; letter-spacing: 0.04em; }
-  .next-time { font-size: clamp(32px, 9vw, 60px); }
+  .next-time { font-size: clamp(26px, 8.4vw, 60px); }
   .meter { height: 16px; right: 6px; bottom: 8px; gap: 2px; }
   .meter i { width: 3px; }
   .opinion .lower { height: auto; }
@@ -159,3 +159,4 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .set::after, .opinion .vhs-track, .opinion .ticker-track, .opinion .live::before, .opinion .chyron, .speaking .meter i { animation: none; }
   .speaking .meter i { transform: scaleY(0.7); }
 }
+@media (max-width: 360px) { .opinion .topbar { gap: 7px; } .opinion .bug-logo { font-size: 13px; padding: 2px 6px; } .opinion .osd { font-size: 11px; letter-spacing: 0.02em; } .opinion .clock { font-size: 11px; } }

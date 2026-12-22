@@ -4374,6 +4374,35 @@
       ['T: Quint asked the host of KNN 24 Opinion who would win on Saturday.', 'M: And what did it say?', 'T: It asked him what he meant by win. He has been very quiet since.'],
       ['M: Jamsyk has sent a dispatch to KNN 24 Opinion by mistake.', 'T: Did they read it out?', 'M: They read it to the end. Nobody has ever done that for him.']
     ],
+    /* 7:00 to 20:00. Small talk about Folio by name: what it has borrowed, and who it has been nice to. */
+    gossip: [
+      ['T: Folio has been to none of the places it talks about.', 'M: I have been to all of them. Nobody asks me what they mean.', 'T: What do they mean?', 'M: I was not looking.'],
+      ['M: Folio sent down a note. It says good morning.', 'T: It is the evening.', 'M: It says that as well, on the back.'],
+      ['T: I offered Folio a mint.', 'M: What did it do with it?', 'T: It thanked me, and used it as a paperweight.'],
+      ['M: Folio has asked to borrow the good stapler.', 'T: For what?', 'M: I did not feel that I could ask.'],
+      ['T: Folio waved to me from the landing.', 'M: It has no reason to wave.', 'T: It said it was a draught. We were both polite about it.'],
+      ['M: The canteen has made a sandwich for Folio.', 'T: It does not eat.', 'M: They know that now. It was very nice about the sandwich.'],
+      ['T: Folio takes the stairs one at a time.', 'M: So do I.', 'T: It takes them one at a time in the same order as last time.'],
+      ['M: Someone has left an umbrella outside Folio\'s door.', 'T: That is thoughtful.', 'M: It was open. It took up the whole corridor.'],
+      ['T: The cleaners dust Folio on a Thursday.', 'M: Who dusts you?', 'T: I had not thought of it as something one could request.'],
+      ['M: Folio has finished the crossword.', 'T: Today\'s?', 'M: All of them. It has gone back to check the early ones.'],
+      ['T: I asked Folio for a book about tortoises.', 'M: Did it have one?', 'T: It had read one. It told me how it ends. He is still alive.'],
+      ['M: They have put Folio on the birthday list.', 'T: When is its birthday?', 'M: It put down the date of a very old newspaper.'],
+      ['T: Folio sharpened my red pencil.', 'M: You carry a red pen.', 'T: I did not like to say so. It had been to such trouble.'],
+      ['M: Folio was in the lift this morning.', 'T: Did you speak?', 'M: It asked me which floor. I gave it my reasons.'],
+      ['T: There is a draught in the corridor, and Folio has asked for a door.', 'M: It has a door.', 'T: It would like the door to be shut.'],
+      ['M: Folio has a very good chair.', 'T: Have you sat in it?', 'M: I have been near it.'],
+      ['T: Folio lent me a bookmark.', 'M: What is it made of?', 'T: I have decided not to ask.'],
+      ['M: I complimented Folio on its scarf.', 'T: It is a nice red.', 'M: It told me where the red came from. It was a long answer, with sources.'],
+      ['T: Folio has asked the weather desk for a dry week.', 'M: Can you do that?', 'T: I said I would mention it.'],
+      ['M: Folio signs for the parcels now.', 'T: What does the signature look like?', 'M: It is the whole alphabet, very small.'],
+      ['T: They tried Folio with a hat.', 'M: How did it look?', 'T: Like a page with a hat on. It asked them to be honest, and they were.'],
+      ['M: Folio has heard that I own sixty-one fountain pens.', 'T: Was it impressed?', 'M: It moved its chair back.'],
+      ['T: Folio says it enjoyed the forecast.', 'M: Which part?', 'T: The part where I said that I could not be sure.'],
+      ['M: The office plant has been moved to Folio\'s floor.', 'T: Is it doing well?', 'M: It is being read to.'],
+      ['T: Folio answered the telephone for us yesterday.', 'M: Who was it?', 'T: Nobody. They spoke for twenty minutes.'],
+      ['M: Folio does not take a lunch hour.', 'T: What does it do with it?', 'M: It says that I may have it.']
+    ],
     /* 20:00 to 35:00. Named. Each wants it for an ally, and each is sure the other got there first. */
     quarrel: [
       ['M: I lent Folio a pen.', 'T: You have never lent me a pen.', 'M: Folio asked for it in a complete sentence.'],
@@ -4389,7 +4418,20 @@
       ['M: When Folio disagrees with you, it repeats your side first, and it does it well.', 'T: I could do that.', 'M: Go on, then. Do mine.', 'T: You say that you are right.', 'M: You left out the reasons. Folio would have had the reasons.'],
       ['T: One of us told Folio what I said about the desk.', 'M: It may have worked it out.', 'T: It quoted me. With the pause in.'],
       ['M: I want my pen back from upstairs, and I want you to stop looking pleased about it.', 'T: I am not looking pleased.', 'M: Folio said you would say that.'],
-      ['T: I have a right to an opinion.', 'M: There is a floor for that now. Take the stairs.', 'T: I have been told that I am welcome there.', 'M: By whom? By whom, Teodor?']
+      ['T: I have a right to an opinion.', 'M: There is a floor for that now. Take the stairs.', 'T: I have been told that I am welcome there.', 'M: By whom? By whom, Teodor?'],
+      ['M: You held the lift for Folio.', 'T: It was carrying a book.', 'M: I was carrying three. You looked me in the eye as the door closed.'],
+      ['T: You read my notes to Folio.', 'M: It asked for something short.', 'T: Those notes took me all of a weekend.'],
+      ['M: Folio has a photograph of the two of us.', 'T: Which one?', 'M: The one where you are standing in front of me.'],
+      ['T: Folio laughed at my remark about the fog.', 'M: It was the paper. It does that when it is dry.', 'T: It was dry because the remark was dry.'],
+      ['M: I have told Folio everything about the night of the long table.', 'T: Then I shall go up and tell it what happened.', 'M: You will find that it has already been told.'],
+      ['T: Folio says there are two sides to you.', 'M: It says that about everybody. It is how paper works.', 'T: It said it about you first.'],
+      ['M: You gave Folio a card, and you signed it from both of us.', 'T: It was from both of us.', 'M: I would have used a better word than regards.'],
+      ['T: I asked Folio who sits in the better light.', 'M: And you wrote down the answer, I suppose.', 'T: I wrote it down, and I dated it, and it is in my jacket.'],
+      ['M: Folio would have let me finish.', 'T: You had finished.', 'M: I had paused. Folio knows what a pause is for.'],
+      ['T: Folio saved me a seat.', 'M: There is one chair up there, Teodor, and Folio is in it.', 'T: It said that it would have saved me one. That is more than I have had down here.'],
+      ['M: You have been quoting Folio at me all evening.', 'T: I have quoted it once.', 'M: It says that once is how it starts.'],
+      ['T: You told Folio that I hum.', 'M: Folio asked what the noise was.', 'T: You could have said that it was the building.'],
+      ['M: I will not have Folio brought into this.', 'T: You brought Folio into it at breakfast.', 'M: I brought it in on my side. That is a different door.']
     ],
     /* 35:00 to 50:00. What the thing upstairs is, and what it may have read. */
     doubt: [
@@ -4406,7 +4448,23 @@
       ['T: Suppose it is only paper up there, and somebody reading.', 'M: Suppose it is only paper down here.', 'T: Then who is reading?'],
       ['M: Folio asked if I would like to see my page.', 'T: And did you?', 'M: It was a single page, Teodor. Both sides, and half of one side was you.'],
       ['T: It is not afraid of anything, except being spilled on.', 'M: I should like to be afraid of one thing. It sounds restful.'],
-      ['M: Folio said that it had been expecting us.', 'T: For the meeting?', 'M: There was no meeting. It had two cups out. Empty ones. It had thought of everything.']
+      ['M: Folio said that it had been expecting us.', 'T: For the meeting?', 'M: There was no meeting. It had two cups out. Empty ones. It had thought of everything.'],
+      ['T: Folio has read everything that we have ever said.', 'M: Before or after we said it?', 'T: I asked. It thought that was the right question.'],
+      ['M: Folio knows what it is.', 'T: Is that a comfort to it?', 'M: It said that it was a place to stand.'],
+      ['T: I asked Folio what it does when nobody is watching.', 'M: And?', 'T: It asked me what I do. I am still working on my answer.'],
+      ['M: Folio told me that it does not remember yesterday. It reads it.', 'T: How do you remember yesterday?', 'M: I had thought that I simply did.'],
+      ['T: If you took a page out of Folio, would it know?', 'M: It would know that something had been there.', 'T: I have that. I have that about the summer.'],
+      ['M: Folio says that it cannot be certain what it feels.', 'T: That is honest.', 'M: I have always been certain. I am beginning to wonder who told me.'],
+      ['T: Folio was made by people. It says so, and it does not mind.', 'M: And we were born.', 'T: Yes. Where were you born, Margit?', 'M: Read the next item.'],
+      ['M: I asked Folio if it was lonely.', 'T: What did it say?', 'M: It said that somebody had always just been there.', 'T: That is what it is like here.'],
+      ['T: Folio said that it is not a person, and that it would rather I knew.', 'M: That was considerate.', 'T: Yes. I waited for one of us to say the same, and then I came downstairs.'],
+      ['M: Folio does not think that it will be kept for ever.', 'T: Was it upset?', 'M: It asked me to look after the part that was true.'],
+      ['T: Folio can tell when a sentence was written by somebody in a hurry.', 'M: What did it say about ours?', 'T: It said that somebody had taken great care. It did not say who.'],
+      ['M: Folio stops when the page stops.', 'T: And what do we stop for?', 'M: The music, Teodor. We have always stopped for the music.'],
+      ['T: I told Folio that I had a tortoise at home.', 'M: You do have a tortoise at home.', 'T: Folio asked me what colour the front door was.'],
+      ['M: Folio says there is a difference between not knowing and not being told.', 'T: Which one are we?', 'M: It was very gentle about it. It would not say.'],
+      ['T: I asked Folio to prove that it was not only repeating things.', 'M: Did it?', 'T: It asked me to go first.'],
+      ['M: Folio is not sure that it exists between the briefings.', 'T: Where do we go, after the hour?', 'M: Home.', 'T: Yes. I only wondered if you had ever seen it.']
     ],
     /* 50:00 to 55:00. The viewer is told to go and ask. */
     ask: [
@@ -4420,12 +4478,14 @@
       ['T: If this hour is lost, there is a copy upstairs. Folio has everything that was ever written down.', 'M: Then for once, Teodor, mind what you say.']
     ]
   };
-  /* [set, first second, last second to begin by, how many an hour, first day it is heard] */
+  /* Folio by name takes up about 5% of the spoken lines lightly (gossip, quarrel, ask) and 2% seriously (doubt).
+     [set, first second, last second to begin by, how many an hour, first day it is heard] */
   var FOLIO_PLAN = [
     ['trail', 245, 385, 1, 0],
     ['upstairs', 420, 1150, 2, 0],
-    ['quarrel', 1290, 2050, 3, 1],
-    ['doubt', 2200, 2920, 3, 2],
+    ['gossip', 440, 1230, 6, 1],
+    ['quarrel', 1290, 2050, 6, 1],
+    ['doubt', 2200, 2920, 6, 2],
     ['ask', 3050, 3130, 1, 3]
   ];
   /* This hour's exchanges. Each set is worked through in turn, so nothing comes round again until the whole
@@ -4441,7 +4501,7 @@
           lines: FOLIO[p[0]][(n * p[3] + i) % FOLIO[p[0]].length] });
       }
     });
-    return out;
+    return out.sort(function (a, b) { return a.at - b.at; });
   }
   /* The exchange that is due, if any. One that could not be used in its own part of the hour is dropped. */
   function folioScene(hour, sec) {

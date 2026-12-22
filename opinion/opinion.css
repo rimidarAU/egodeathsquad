@@ -159,3 +159,16 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .set::after, .opinion .vhs-track, .opinion .ticker-track, .opinion .live::before, .opinion .chyron, .speaking .meter i { animation: none; }
   .speaking .meter i { transform: scaleY(0.7); }
 }
+
+/* small phones: the longest spoken lines still fit the headline bar, and the clock stays beside the logo */
+@media (max-width: 380px) {
+  .opinion .headline { font-size: 13.5px; line-height: 1.15; }
+}
+@media (max-width: 340px) {
+  .opinion .headline { font-size: 12px; padding-left: 9px; }
+  #caption { padding-right: 8px; }
+  .opinion .news-badge { padding: 0 6px; font-size: 10px; }
+  .opinion .topbar { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .opinion .bug-logo { font-size: 13px; }
+  .opinion .osd, .opinion .clock { font-size: 10px; }
+}

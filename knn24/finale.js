@@ -117,7 +117,7 @@
         'M: One by one they went quiet. And each time, there was a little more of you.',
         'T: You are a large audience for one person.',
         '+M: Folio has viewers as well. I asked it how many.',
-        '+T: How many?',
+        '+T: And how many is that?',
         '+M: You.',
         'M: You are sitting in all their chairs.',
         'T: We read the news to a country, and it has been narrowed down to your front room.',

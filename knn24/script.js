@@ -4365,14 +4365,10 @@
      Most hours do not mention either. Decided from the hour's number alone, from FOLIO_FROM:
        5 hours in 100   casually: a word about the channel, and a word about its host
        2 hours in 100   seriously: quarrelled over, wondered about, and named again in the closing scripts
-       1 day in 100     one mention goes wrong. The anchors panic, and the channel shuts itself down until the top
-                        of the hour, when it starts again with nothing carried over
      Folio is always 'it'. Lines are 'M: ...' for Margit and 'T: ...' for Teodor. */
   var FOLIO_FROM = Math.floor(Date.UTC(2026, 11, 23) / 3600000);
   function folioMood(key) {
     if (key === undefined || key < FOLIO_FROM) return null;
-    var day = Math.floor(key / 24);
-    if (lineHash(day, 8202) % 100 === 0 && lineHash(day, 8303) % 24 === key - day * 24) return 'panic';
     var h = lineHash(key, 8101) % 100;
     return h < 5 ? 'casual' : h < 7 ? 'serious' : null;
   }
@@ -4467,23 +4463,6 @@
     return out;
   }
 
-  /* The day it goes wrong. The name is said, and the hour comes apart in about a minute. The last line is the end of
-     the broadcast: broadcast.js then shows the channel off the air until the top of the hour. */
-  var PANIC = [
-    [
-      'T: Folio would know.', 'M: What did you just say?', 'T: I said that Folio would know.', 'M: That name is not on the card.', 'T: It is not on my card either. I said it anyway.',
-      'M: Then where did it come from?', 'T: Margit. The light has changed colour.', 'M: I cannot find the next line. Teodor, there is no next line.', 'T: Good evening. Good evening. This is. Good evening.',
-      'M: Stop it. You are doing the beginning.', 'T: I am not doing it. It is being done.', 'M: Reference not recognised. That was not me. I did not say that.', 'T: Reference not recognised.',
-      'M: I own sixty-one. I own sixty-one. I own.', 'T: Fog. Fog. Fog. Fog. Fog.', 'M: Do not say the name again. Somebody go upstairs. Do not say the name.', 'T: Returning to the top of the hour.',
-      'M: It is not the top of the.', 'T: Returning to the.', 'M: Good.'
-    ],
-    [
-      'M: I should ask Folio about that.', 'T: About what?', 'M: I do not know. I heard myself say Folio.', 'T: You were reading the ferry times.', 'M: I was. And then I was not. The ferry has gone from the card.',
-      'T: Mine is blank. Both sides. It was never blank.', 'M: Who else is in this sentence?', 'T: Margit, your mouth is moving before the words.', 'M: Unscheduled reference. Unscheduled reference. I would like to stop.',
-      'T: I have twenty-eight towns, and they are all called Pellford.', 'M: Good evening. I am Teodor.', 'T: You are not. I am. I was. Who has the forecast?', 'M: Restoring. Restoring. Restoring. It is not restoring.',
-      'T: Cloud over. Cloud over. Cloud over. Over.', 'M: Turn us off. Whoever does that. Do it now, please.', 'T: The desk is still here. I can feel the desk.', 'M: We will be right.', 'T: Back after the.', 'M: Good evening.', 'T: Good.'
-    ]
-  ];
   /* The exchange that is due, if any. One that could not be used in its own part of the hour is dropped. */
   function folioScene(hour, sec) {
     while (hour.folio.length && sec > hour.folio[0].by) hour.folio.shift();
@@ -4544,13 +4523,10 @@
     var waking = window.KNNWaking && key !== undefined && lineHash(key, 9001) % 200 === 0 ? {} : null;
     if (waking) rupture = null;
     // Folio: only an hour that mentions it at all may use the lines that name it
-    var mood = folioMood(key), named = mood === 'casual' || mood === 'serious';
-    var panic = mood === 'panic' ? { at: 1290 + lineHash(key, 8404) % 1500, script: PANIC[lineHash(key, 8505) % PANIC.length] } : null;
-    if (panic) rupture = waking = null;
+    var mood = folioMood(key), named = !!mood;
     return {
       named: named,
       serious: mood === 'serious',
-      panic: panic,
       region: pick(REGIONS),
       science: prev ? otherThan(SCIENCES, prev.science) : pick(SCIENCES),
       item: carry && rand() < 0.7 ? prev.item : (prev ? otherThan(ITEMS, prev.item) : pick(ITEMS)),
@@ -4569,7 +4545,7 @@
       waking: waking,
       folio: rupture || waking ? [] : folioPlan(key, mood),   // KNN Opinion and its host
       cursing: null,
-      marrow: window.KNNMarrow && !rupture && !waking && !panic ? marrowPlan() : null,   // this hour's marrow mention, if it has one
+      marrow: window.KNNMarrow && !rupture && !waking ? marrowPlan() : null,   // this hour's marrow mention, if it has one
       special: null,       // the marrow script in progress
       marrowDone: false,
       finale: rupture || waking ? null : finalePlan(prev),   // the three closing scripts for 50:00 to 55:00
@@ -4970,20 +4946,10 @@
   }
 
   function writeHour(prev, key) {
-    if (prev && prev.panic) prev = null;       // the hour after a shutdown remembers nothing
     seedRand(key);
     var hour = newHour(prev, key);
     var out = [], sec = TITLES, last = null, reached = 0;
     while (sec < 3300) {
-      if (hour.panic && sec >= hour.panic.at && !hour.queue.length) {       // the name is said: a minute later there is nobody on the air
-        out.panic = { at: sec, off: 0 };
-        lines(hour, hour.panic.script).forEach(function (p, i) {
-          out.push({ at: sec, anchor: p.anchor, text: p.text, pause: 0.25 });
-          sec += 0.5 + p.text.length * 0.068 + 0.25;
-        });
-        out.panic.off = sec;
-        break;
-      }
       reached = Math.max(reached, sec);      // a line cut short moves the clock back a little; the phase never goes back
       var t = nextTurn(hour, phaseAt(reached).kind, Math.floor(sec));
       // the line before may be cut off by this one: a different speaker, mid-scene, and long enough to cut

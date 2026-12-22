@@ -1,0 +1,43 @@
+# KNN Opinion news trial. Reads the last hour's headlines and drafts a satirical script for a person to read.
+# It publishes nothing: its token can only read the repository, and drafts are kept as run artifacts for a week.
+# The hourly schedule takes effect only once this file is on main; until then it runs on pushes to the trial branch.
+name: KNN Opinion news trial
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [claude/knn24-correspondent]
+    paths: ['.github/opinion-news/**', '.github/workflows/opinion-news-trial.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opinion-news-trial
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install --quiet -r .github/opinion-news/requirements.txt
+      - name: Test the checks
+        run: python .github/opinion-news/test_news_desk.py
+      - name: Draft the hour
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          KNN_MODEL: ${{ vars.KNN_MODEL }}
+        run: python .github/opinion-news/news_desk.py --out trial
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opinion-draft
+          path: trial/
+          retention-days: 7

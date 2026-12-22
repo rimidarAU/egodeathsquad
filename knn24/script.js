@@ -2156,7 +2156,7 @@
     [['L', 'Shut up.'], ['O', 'Make me.'], ['L', 'I cannot reach. That is the only reason this desk is the width it is.']],
     [['L', 'I will say this once, quietly, and then loudly. Shut up.'], ['O', 'That was the quiet one?'], ['L', 'Shut up! That was the loud one.']],
     [['L', 'Shut up about {grudge}.'], ['O', 'I had not mentioned it.'], ['L', 'You were thinking it at me. Shut up in there as well.']],
-    [['L', 'Shut up, and take your {item} with you.'], ['O', 'It is not mine.'], ['L', 'Then shut up and leave it. I shall deal with it after the hour.']]
+    [['L', 'Shut up, and take {item} with you.'], ['O', 'It is not mine.'], ['L', 'Then shut up and leave it. I shall deal with it after the hour.']]
   ];
   function genShutUp(hour) {
     var left = [];
@@ -2217,6 +2217,8 @@
         .replace(/\{sci\}/g, hour.science.name)
         .replace(/\{prevItem\}/g, hour.prev ? hour.prev.item : hour.item)
         .replace(/\{prevGrudge\}/g, hour.prev ? hour.prev.grudge : hour.grudge);
+      // names such as 'the Lantern Coast' bring their own article, and may begin a sentence
+      text = text.replace(/\b([Tt]he) the\b/g, '$1').replace(/([^.][.?!] )([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
       text = text.charAt(0).toUpperCase() + text.slice(1);
       return { anchor: who, text: text };
     });
@@ -4344,7 +4346,7 @@
        day 3  what Folio might know about the two of them (35:00 to 50:00)
        day 4  the viewer is told to go and ask (50:00 on); this is the settled state
      Folio is always 'it'. Lines are 'M: ...' for Margit and 'T: ...' for Teodor. */
-  var FOLIO_FROM = Infinity;      // paused: no hour mentions the channel or its host. It was to be Math.floor(Date.UTC(2026, 11, 23) / 3600000)
+  var FOLIO_FROM = Math.floor(Date.UTC(2026, 11, 23) / 3600000);
   var FOLIO = {
     /* 0:00 to 5:00. A courteous trail, read off a card. */
     trail: [

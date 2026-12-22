@@ -339,17 +339,18 @@
      upright one for a telephone. lens: how much each takes in (the tangent of half its width). moves, one to a shot:
      from and to, each [across, up, forward] in units of the nearest thing in the picture; how close in; and what to
      close in on ([0, 0] is the middle, [1, 1] the top right corner), wide and upright. The third is for the fast half. */
-  var LEFT = [[-0.05, 0, 0], [0.05, 0.015, 0.14], [1.02, 1.07]], RIGHT = [[0.05, 0.02, 0], [-0.05, 0, 0.14], [1.02, 1.07]], RISE = [[-0.02, -0.03, 0], [0.03, 0.03, 0.12], [1.03, 1.08]];
+  var LEFT = [[-0.026, 0, 0], [0.026, 0.008, 0.08], [1.02, 1.09]], RIGHT = [[0.026, 0.01, 0], [-0.026, 0, 0.08], [1.02, 1.09]], RISE = [[-0.012, -0.018, 0], [0.016, 0.018, 0.07], [1.02, 1.1]];
+  var CALM = [[-0.012, 0, 0], [0.012, 0.006, 0.07], [1.02, 1.11]];
   function shot(move, wide, tall) { return [move[0], move[1], move[2], wide || [0, 0], tall || [0, 0]]; }
-  function closer(x, y, close, tx, ty) { return [[-0.03, 0, 0], [0.03, 0.01, 0.08], [close, close * 1.07], [x, y], [tx || 0, ty || 0]]; }
+  function closer(x, y, close, tx, ty) { return [[-0.018, 0, 0], [0.018, 0.006, 0.05], [close, close * 1.07], [x, y], [tx || 0, ty || 0]]; }
   var PLACES = {
     coast: { lens: [0.4877, 0.3057], moves: [shot(RIGHT)] }, lighthouse: { lens: [0.4245, 0.2309], moves: [shot(LEFT), shot(RISE), closer(0.2, 0.25, 1.35, 0, 0.1)] },
     islands: { lens: [0.5095, 0.3057], moves: [shot(LEFT)] }, harbour: { lens: [0.5095, 0.2867], moves: [shot(RIGHT), shot(LEFT), closer(0.05, 0.1, 1.3, 0, 0)] },
     valley: { lens: [0.5095, 0.3057], moves: [shot(RISE)] }, bridge: { lens: [0.5317, 0.3249], moves: [shot(LEFT), shot(RIGHT), closer(0.1, 0.2, 1.35, 0, 0.1)] },
     fields: { lens: [0.5095, 0.3249], moves: [shot(RISE)] }, library: { lens: [0.5543, 0.3839], moves: [shot(RIGHT, [0, 0.2]), shot(LEFT, [0, 0.2]), closer(0, 0.3, 1.25, 0, 0.1)] },
     lake: { lens: [0.4663, 0.2867], moves: [shot(LEFT)] }, observatory: { lens: [0.5095, 0.3443], moves: [shot(RISE), shot(RIGHT), closer(-0.1, 0, 1.3, 0, 0)] },
-    terraces: { lens: [0.5317, 0.3640], moves: [shot(RIGHT)] }, fountain: { lens: [0.5317, 0.3249], moves: [shot(RISE), shot(LEFT), closer(-0.1, 0.3, 1.35, 0, 0.1)] },
-    capital: { lens: [0.5317, 0.3443], moves: [shot(LEFT)] }, tower: { lens: [0.5317, 0.3443], moves: [shot(LEFT), shot(RISE), closer(-0.2, 0, 1.3, 0, 0)] }
+    terraces: { lens: [0.5317, 0.3640], moves: [shot(RIGHT)] }, fountain: { lens: [0.5317, 0.3249], moves: [shot(RISE, [0, 0.6]), shot(LEFT, [0, 0.6]), closer(-0.1, 0.3, 1.35, 0, 0.1)] },
+    capital: { lens: [0.5317, 0.3443], moves: [shot(CALM)] }, tower: { lens: [0.5317, 0.3443], moves: [shot(CALM), shot(RISE), closer(-0.2, 0, 1.3, 0, 0)] }
   };
   var DAYS = ['capitalday', 'capitalnight'];      // the capital again at noon and at midnight, for the turning of the day
   /* the light over the republic at any hour, 0 to 24 */
@@ -601,7 +602,7 @@
   }
   /* where the camera is: k runs 0 to 1 over the shot. The picture always fills the frame, whatever its shape */
   function framing(o, w, h) {
-    var tall = h > w, P = PLACES[o.name], m = P.moves[(o.shot || 0) % P.moves.length], T = P.lens[tall ? 1 : 0], A = tall ? 9 / 16 : 16 / 9, a = w / h, k = o.k || 0, c = m[tall ? 4 : 3];
+    var tall = h > w, P = PLACES[o.name], m = P.moves[(o.shot || 0) % P.moves.length], T = P.lens[tall ? 1 : 0], A = tall ? 9 / 16 : 16 / 9, a = w / h, k = o.k || 0, c = o.hour !== undefined ? [0, -0.6] : m[tall ? 4 : 3];      // through the day the camera looks lower, which keeps the sign on the roof clear of the words
     var z = (m[2][0] + (m[2][1] - m[2][0]) * k) * 1.04, U = T / A, half = a > A ? [T, T / a] : [U * a, U];
     function hold(v, room) { return Math.max(-room, Math.min(room, v)); }
     return { move: m[0].map(function (v, i) { return v + (m[1][i] - v) * k; }), tan: [T, U], lens: half, zoom: z, aim: [hold(T * c[0], T - half[0] / z), hold(U * c[1], U - half[1] / z)], tall: tall };

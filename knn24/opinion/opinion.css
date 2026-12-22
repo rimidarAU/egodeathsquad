@@ -127,8 +127,14 @@
 .transcript h3 { margin: 0 0 10px; }
 .transcript p { margin: 0 0 6px; color: var(--dim); max-width: 75ch; }
 .transcript p.now { color: var(--text); }
+.transcript a, .stories a { color: var(--cyan); }
+.transcript .source { margin-top: 12px; font-size: 12px; }
+.stories { margin: 0; padding: 14px 16px 14px 32px; border: 1px solid var(--line); background: #111113; }
+.stories li { margin: 0 0 6px; overflow-wrap: anywhere; }
+.opinion .tag.satire { margin-left: 6px; background: var(--gold); color: #2a0f2e; }
+.opinion .tag { white-space: nowrap; }
 footer a { color: var(--text); }
-footer a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
 @media (max-width: 880px) {
   .opinion .panels { bottom: auto; height: 280px; }
@@ -144,6 +150,8 @@ footer a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cy
   .opinion .weather { background: #1a081e; }
   .opinion .wx { font-size: 12px; }
   .opinion .lower { height: auto; }
+  .opinion .tag-row { height: auto; flex-wrap: wrap; align-content: flex-end; min-height: 46px; padding-right: 10px; }
+  .opinion .tag.satire { margin-left: 0; font-size: 11px; }
   .opinion .headline { height: 104px; font-size: 15px; }
   .opinion .news-badge { font-size: 11px; padding: 0 8px; }
   .transcript { min-height: 340px; }

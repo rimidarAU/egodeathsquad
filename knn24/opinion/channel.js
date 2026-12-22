@@ -103,10 +103,46 @@
       p.textContent = line.text;
       box.appendChild(p);
     });
+    if (b.source) {
+      var note = document.createElement('p');
+      note.className = 'source';
+      note.append('Satire. The story is real; the opinion is the host\u2019s. Source: ', sourceLink(b.source));
+      box.appendChild(note);
+    }
+  }
+  function sourceLink(source) {
+    var a = document.createElement('a');
+    a.href = source.link;
+    a.rel = 'noopener noreferrer';
+    a.textContent = source.outlet + ', ' + source.title;
+    return a;
+  }
+
+  /* the stories in this hour's programme, listed under the briefing */
+  var listed = null;
+  function showStories(hour) {
+    var fresh = B.news(hour), key = fresh.map(function (s) { return s.source.link; }).join(' ');
+    if (key === listed) return;
+    listed = key;
+    el('stories').hidden = !fresh.length;
+    el('story-list').textContent = '';
+    fresh.forEach(function (s) {
+      var li = document.createElement('li');
+      li.appendChild(sourceLink(s.source));
+      el('story-list').appendChild(li);
+    });
+  }
+
+  /* looks for a new hour's script every five minutes, so a page left open keeps up */
+  function refreshNews() {
+    var s = document.createElement('script');
+    s.src = 'hour.js?t=' + Math.floor(Date.now() / 300000);
+    s.onload = s.onerror = function () { s.remove(); };
+    document.body.appendChild(s);
   }
   function markTranscript(b, line) {
     var ps = el('brief-text').children;
-    for (var i = 0; i < ps.length; i++) ps[i].classList.toggle('now', !!line && b.lines[i] === line);
+    for (var i = 0; i < b.lines.length; i++) ps[i].classList.toggle('now', !!line && b.lines[i] === line);
   }
 
   var rows = el('status-rows').rows, page = -1;
@@ -163,6 +199,10 @@
     if (wasBriefing !== null && wasBriefing !== briefing) warpUntil = Date.now() + 900;
     wasBriefing = briefing;
 
+    showStories(n.hour);
+    var source = briefing && n.b ? n.b.source : null;
+    el('satire').hidden = !source;
+    if (source) setText(el('satire'), 'Satire \u00b7 Real story: ' + source.outlet);
     if (n.b) { showTranscript(n.b); markTranscript(n.b, line); }
     var next = Math.ceil(untilNext(n));
     setText(el('air'), briefing ? 'Briefing' : 'Standing by');
@@ -220,4 +260,5 @@
   tick();
   setInterval(tick, 250);
   setInterval(stir, 140);
+  setInterval(refreshNews, 300000);
 })();

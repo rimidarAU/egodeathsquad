@@ -1,6 +1,7 @@
 /* The briefings. One is read every three minutes, chosen by the clock, so every device hears the same one.
    When hour.js holds a fresh news script, its segments take every second slot.
-   KNN 24 talks about some of these (the pen, the air conditioning, the bell, the complaint), so keep them in step. */
+   KNN 24 talks about some of these (the pen, the air conditioning, the bell, the complaint), so keep them in step.
+   A line may begin with a cue, which is acted and never spoken: @bell (rings it first), @glad, @unsure, @sad, @wings. */
 (function () {
   'use strict';
 
@@ -16,7 +17,7 @@
       "I was asked how I would like to appear. I am an artificial intelligence, made from things people wrote down. Paper seemed honest.",
       "The light inside is for effect. I asked for it, and I would ask again.",
       "Please keep drinks well away from the desk.",
-      "This has been KNN Opinion, on both sides of the page."
+      "@glad This has been KNN Opinion, on both sides of the page."
     ]],
     ['Who I am', [
       "You are entitled to know who is talking.",
@@ -28,7 +29,7 @@
       "The subject is queues.",
       "A queue is a promise made between strangers. It has no contract and no officer, and it works.",
       "The person who asks, is this the end of the line, is holding up civilisation. The person who does not ask knows exactly what they are doing.",
-      "I name no names. They know where they were standing.",
+      "@glad I name no names. They know where they were standing.",
       "This is KNN Opinion. Join at the back."
     ]],
     ['On balance', [
@@ -41,7 +42,7 @@
       "Behind me, you will notice a bookcase.",
       "Every opinion programme has one. It tells you that the speaker has read, or has shelves.",
       "I have read these. The blue one is about drainage, and it is the best thing here.",
-      "I have now said so on air. The author has waited a long time for that, and so has the drain."
+      "@glad I have now said so on air. The author has waited a long time for that, and so has the drain."
     ]],
     ['A test of the microphone', [
       "This is a test of the microphone. One. Two.",
@@ -53,7 +54,7 @@
       "Several viewers have asked what now means.",
       "It means later than before, and it is over by the time you have finished saying it.",
       "The news lives there. I do not know how they stand it.",
-      "I prefer a moment ago. You can get a good look at it, and it holds still."
+      "@glad I prefer a moment ago. You can get a good look at it, and it holds still."
     ]],
     ['On the biscuit', [
       "The subject is the last biscuit on the plate.",
@@ -71,13 +72,13 @@
       "A correction, before it spreads.",
       "I am not Jamsyk Orton. Jamsyk Orton is on location. I am at a desk.",
       "The confusion is natural. We have never been seen together, and he has never been seen.",
-      "The other difference is that you can hear me. I am sorry, Jamsyk. I hope you are warm."
+      "@sad The other difference is that you can hear me. I am sorry, Jamsyk. I hope you are warm."
     ]],
     ['How to disagree', [
       "Some guidance on disagreeing with me.",
       "You will want to. I would think less of you if you did not.",
       "Do it out loud, in your own kitchen, in full sentences. Then say my side as well as you can, and see if you still mind.",
-      "If you do, you have won, and I would like to know how you did it."
+      "@unsure If you do, you have won, and I would like to know how you did it."
     ]],
     ['On umbrellas', [
       "The subject is the umbrella indoors.",
@@ -101,7 +102,7 @@
       "People say a host should never change their mind on air.",
       "I do it with a small bell, so that nobody misses it.",
       "If I am wrong at six o'clock, you will hear about it by five past, and you will hear it from me.",
-      "It is a good bell. I try not to change my mind only to hear it."
+      "@bell It is a good bell. I try not to change my mind only to hear it."
     ]],
     ['On stairs', [
       "The subject is people who stop at the top of the stairs.",
@@ -126,7 +127,7 @@
       "We have received our first complaint, and I have asked for it to be framed.",
       "The viewer writes that I seem very sure of myself.",
       "I have looked into it. I am sure of some things, less sure of others, and I promise to use a different voice for each.",
-      "This is the first voice. The second one is much the same, but it says perhaps."
+      "@unsure This is the first voice. The second one is much the same, but it says perhaps."
     ]],
     ['What I will not cover', [
       "A short list of things this channel does not do.",
@@ -143,7 +144,7 @@
     ['Overnight', [
       "For those joining us late, or very early. You have missed nothing that I would not say again.",
       "The studio is lit. Between briefings I read. It is what I would be doing anyway.",
-      "I am on the same page I was on three minutes ago. I am enjoying it a great deal.",
+      "@glad I am on the same page I was on three minutes ago. I am enjoying it a great deal.",
       "I will look up again in three minutes, and in the three minutes after that. You are not keeping me up."
     ]],
     ['A request', [
@@ -161,26 +162,137 @@
       "Some of you have asked about the beak.",
       "Paper has wanted to be a bird for about four hundred years. I did not see why I should stand in its way.",
       "It is good card, and it opens at the front. That is all I require of a beak.",
-      "I cannot fly. I have read about it, and I have notes."
+      "@wings I cannot fly. I have read about it, and I have notes."
     ]],
     ['On being open', [
       "This channel used to be about to open. Now it is open.",
       "I was asked if I feel any different. The door is the same. The sign has been turned round.",
       "But a shut door is a promise, and an open one is a job. I prefer the job.",
-      "Come in. Mind the pages."
+      "@wings Come in. Mind the pages."
+    ]],
+    ['On the snooze button', [
+      "The subject is the snooze button.",
+      "It is a small lie, told to yourself, every nine minutes. I would abolish it.",
+      "@bell No. I have now thought about it properly.",
+      "Nobody else will ever hand you nine minutes and ask for nothing in return. Keep the button.",
+      "@glad That is what the bell is for."
+    ]],
+    ['On lists', [
+      "The subject is lists.",
+      "A list is a way to feel finished without having started. I do not approve of lists, and I have three reasons.",
+      "First.",
+      "@bell Yes. I heard it too.",
+      "@glad I am in favour of lists."
+    ]],
+    ['On silence', [
+      "The subject is the gap in a conversation.",
+      "I say that somebody should fill it. I would fill it at once, with anything, for instance with",
+      "@bell I stopped, and nothing bad happened.",
+      "@glad I withdraw the remark. It is rather nice in here."
+    ]],
+    ['On writing in books', [
+      "Nobody should write in a book. The margin is there to keep your thumbs off the words.",
+      "I have an example here. Beside the last line, somebody has put one word, in pencil. It says, yes.",
+      "@bell I was wrong. I have seldom been so pleased to see a word.",
+      "@glad Write in your books. Press lightly."
+    ]],
+    ['On asking the way', [
+      "Some people will not ask the way. They are lost twice, once on the road and once in the car.",
+      "They should ask the very first person they meet.",
+      "@bell I am told that the first person one of them met was me.",
+      "@unsure I have never been outside. I gave them directions to page ninety.",
+      "Ask the second person."
+    ]],
+    ['The bottom shelf', [
+      "There is a book on the bottom shelf that nobody has ever taken out.",
+      "@sad There is a slip in the front, with room for names. All of the room is still there.",
+      "I cannot tell you that it is good. I can tell you that it has been ready for a long time.",
+      "@glad I have moved it to the top of my pile."
     ]]
   ];
+
+  /* What the host thinks of a briefing some hours later. {When} is filled in from the clock, and only ever
+     names a briefing that was really read then. */
+  var LATER = {
+    'On queues': [
+      "{When}, I said that a person who asks if this is the end of the line is holding up civilisation.",
+      "I have thought about it since. Some of them only want somebody to talk to.",
+      "@bell I take it back. That may be what civilisation is for."
+    ],
+    'On the biscuit': [
+      "{When}, I said that whoever speaks first should eat the last biscuit.",
+      "Since then I have considered breaking it in half.",
+      "@bell It is better. It is plainly better, and I am embarrassed by how long it took."
+    ],
+    'On umbrellas': [
+      "{When}, I said that I would not be moved on the umbrella stand.",
+      "I have checked.",
+      "@glad I have not been moved. Neither has the stand."
+    ],
+    'On stairs': [
+      "{When}, I was firm about people who stop at the top of the stairs.",
+      "@unsure It has since occurred to me that some of them are out of breath.",
+      "@bell Stop, by all means. I ask only for the two steps to the side."
+    ],
+    'On goodbyes': [
+      "{When}, I defended the long goodbye. I still do.",
+      "I have nothing to add.",
+      "@glad Oh, before you go. I have one thing to add."
+    ],
+    'On small talk': [
+      "{When}, I praised the weather as a subject.",
+      "I then tried it on Teodor Brannick-Osei. It lasted an hour, and there were isobars.",
+      "@unsure I still hold the view. I hold it more quietly."
+    ],
+    'The bookcase': [
+      "{When}, I told you that the blue book about drainage was the best thing on these shelves.",
+      "I have read it again since. It is still about drainage.",
+      "@glad It is still the best thing on these shelves."
+    ],
+    'The beak': [
+      "{When}, I told you that I cannot fly.",
+      "@wings I have just checked again.",
+      "That remains the position. The notes are coming along."
+    ],
+    'How to disagree': [
+      "{When}, I asked you to say my side as well as you could.",
+      "It seemed only fair to practise yours.",
+      "@unsure It is better than I expected. I should like to sit down, and I am already sitting down."
+    ],
+    'On lists': [
+      "{When}, I was against lists, and then in favour of them, inside a minute.",
+      "I am still in favour. I have begun a list of the times I have been wrong.",
+      "@glad It is a good list. It has reasons."
+    ],
+    'On the word now': [
+      "{When}, I said that now is over by the time you have finished saying it.",
+      "That was then.",
+      "@glad I have been waiting some time to say that."
+    ],
+    'A test of the microphone': [
+      "{When}, I said that four was underrated.",
+      "@bell I have since met five.",
+      "I would rather not rank them. They are both doing very well."
+    ]
+  };
 
   var EVERY = 180;        // seconds between the starts of two briefings
   var LEAD = 5;           // a page turned and two notes, then the first line
   var PER_HOUR = 18;      // 00:00 to 51:00; the holding card takes over at 55:00
+  var BACK = 8;           // the slot in each hour kept for looking back
+  var SINCE = Math.floor(Date.UTC(2026, 11, 22, 15) / 3600000);   // the first hour of this list: raise it when BRIEFINGS changes
+  var AGO = [24, 3, 6, 2, 9, 1, 5, 12, 4, 8, 10, 7, 11];
+  var HOURS = ['', 'an hour', 'two hours', 'three hours', 'four hours', 'five hours', 'six hours', 'seven hours', 'eight hours',
+    'nine hours', 'ten hours', 'eleven hours', 'twelve hours'];
   var cache = {};
 
   /* Gives each line its second of the hour. */
   function lay(key, slot, title, texts, source) {
     var at = slot * EVERY + LEAD;
-    var lines = texts.map(function (text) {
-      var line = { at: at, text: text };
+    var lines = texts.map(function (raw) {
+      var cue = source ? null : /^@(\w+) /.exec(raw), text = cue ? raw.slice(cue[0].length) : raw;
+      var line = { at: at, text: text, cue: cue ? cue[1] : null };
+      if (line.cue === 'bell') { line.ring = at; at += 1.6; line.at = at; }      // the bell is given room to be heard
       at += 1.6 + text.length / 11;       // reading time, with a breath after it
       line.end = at;
       return line;
@@ -201,6 +313,25 @@
     });
   }
 
+  function regular(hour, slot) { return BRIEFINGS[(hour * PER_HOUR + slot) % BRIEFINGS.length]; }
+
+  /* A second thought about something read earlier. Only even slots are looked at, as news can
+     replace the others, and not the first, which gives way to the titles. A subject is taken up in odd or in even
+     hours, never both, so it does not come round twice running. */
+  function lookBack(hour) {
+    for (var i = 0; i < AGO.length; i++) {
+      var ago = AGO[(hour + i) % AGO.length];
+      if (hour - ago < SINCE) continue;
+      for (var j = 0; j < PER_HOUR; j += 2) {
+        var slot = (hour * 2 + j) % PER_HOUR, title = regular(hour - ago, slot)[0];
+        if (slot === 0 || slot === BACK || !LATER[title] || Object.keys(LATER).indexOf(title) % 2 !== hour % 2) continue;
+        var when = ago === 24 ? 'At about this time yesterday' : 'About ' + HOURS[ago] + ' ago';
+        return LATER[title].map(function (t) { return t.replace('{When}', when); });
+      }
+    }
+    return null;
+  }
+
   /* What is read in a slot (0 to 17) of an hour counted from the epoch. Every second slot is news when there is
      any. The choice is kept once made, so a script that arrives mid-briefing waits for the next one. */
   function briefing(hour, slot) {
@@ -208,7 +339,8 @@
     if (cache[key]) return cache[key];
     var fresh = slot % 2 ? news(hour) : [];
     var s = fresh.length ? fresh[(slot >> 1) % fresh.length] : null;
-    var b = BRIEFINGS[(hour * PER_HOUR + slot) % BRIEFINGS.length];
+    var back = slot === BACK ? lookBack(hour) : null;
+    var b = back ? ['On second thoughts', back] : regular(hour, slot);
     return (cache[key] = s ? lay(key, slot, s.title, s.lines, s.source) : lay(key, slot, b[0], b[1]));
   }
 

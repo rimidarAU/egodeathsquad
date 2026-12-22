@@ -14,6 +14,8 @@
   var utter = null, spokeAt = 0, spokeFor = 0;     // the line being spoken, and when to give up on it
   var spoken = null;                               // the last line handed to the voice
   var shown = null;                                // the last line captioned
+  var rung = null, rungAt = 0;                      // the last line the bell was rung for
+  var gladUntil = 0, spoke = null;                 // pleased for a moment after certain lines
   var bumperOn = false, chimeFor = null, transcriptFor = null, warpUntil = 0, wasBriefing = null;
 
   function setText(node, text) { if (node && node.textContent !== text) node.textContent = text; }
@@ -98,6 +100,22 @@
     pageTurn();
     note(1.2, 392, 1.6);
     note(2.1, 523.25, 2);
+  }
+
+  /* ---------- the bell on the desk: rung once, by hand, on a change of mind ---------- */
+  function ringBell(line) {
+    rung = line;
+    rungAt = Date.now();
+    gladUntil = rungAt + 1500;
+    if (window.KNNHost) window.KNNHost.bell();
+    if (!started || !audio) return;
+    if (audio.resume) audio.resume();
+    note(0.25, 2093, 1.8);
+    note(0.25, 4310, 0.9);
+    note(0.25, 6270, 0.4);
+  }
+  function bellDue(b, sec) {
+    return b.lines.filter(function (l) { return l.ring !== undefined && sec >= l.ring && sec < l.ring + 6; })[0] || null;
   }
 
   /* ---------- holding card ---------- */
@@ -208,6 +226,10 @@
       chimeFor = n.b.start + n.hour * 3600;
       if (started && n.sec - n.b.start < 1.5) chime();
     }
+    // the bell waits for the sentence it interrupts, and the next line waits for the bell
+    var due = n.live ? bellDue(n.b, n.sec) : null;
+    if (due && due !== rung && !utter) ringBell(due);
+    if (line && line === due && line !== spoken && (rung !== line || Date.now() - rungAt < 1400)) line = n.b.lines[n.b.lines.indexOf(line) - 1];
     // a line is only begun near its own moment, so every device stays together
     if (started && hasSpeech && line && line !== spoken && !utter && n.sec - line.at < 8) {
       spoken = line;
@@ -235,6 +257,12 @@
     set.classList.toggle('speaking', talking);
     if (window.KNNHost) {
       if (line && line !== shown) window.KNNHost.line();
+      if (talking) spoke = line;
+      else if (spoke) {                              // a line has just finished
+        if (spoke.cue === 'glad') gladUntil = Date.now() + 2600;
+        spoke = null;
+      }
+      window.KNNHost.mood(!talking && Date.now() < gladUntil ? 'glad' : line && line.cue !== 'glad' ? line.cue : null);
       window.KNNHost.set(talking, briefing, untilNext(n) < 4);
     }
     shown = line;
@@ -264,6 +292,7 @@
       if (hasSpeech) {
         // phones only allow speech that begins inside a tap, so something is always said here
         spoken = n.live ? lineAt(n.b, n.sec) : null;
+        rung = spoken;
         speak(spoken ? spoken.text : n.live ? 'You are through to KNN Opinion.' : welcome(n), delivery(spoken, spoken && n.b));
       }
     }

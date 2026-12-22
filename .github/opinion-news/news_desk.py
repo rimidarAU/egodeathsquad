@@ -46,7 +46,7 @@ OFF_LIMITS = re.compile(
     r"hearings?|tribunal\w*|stole|stolen|steal\w*|inmates?|pardon\w*|theft\w*|robb\w+|burgl\w+|fraud\w*|heartbroken|"
     r"arrest\w*|police|child|children|kids?|bab(?:y|ies)|toddlers?|teen\w*|schoolgirls?|schoolboys?|pupils?|"
     r"crash\w*|collision|derail\w*|earthquakes?|tsunami|cyclones?|hurricanes?|typhoons?|floods?|flooding|bushfires?|"
-    r"wildfires?|landslides?|disasters?|outbreaks?|evacuat\w*|musk|xai|grok)\b", re.I)      # the last three at the owner's request
+    r"wildfires?|landslides?|disasters?|outbreaks?|evacuat\w*)\b", re.I)
 
 HOST = """You write for KNN Opinion, a satirical opinion channel on a parody site. Its host is Folio, an \
 artificial intelligence that appears as a figure folded from written pages: courteous, precise, very sure of itself, and fond of taking a small detail far too \

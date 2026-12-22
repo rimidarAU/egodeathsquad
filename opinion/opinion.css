@@ -77,6 +77,16 @@
 .opinion .ticker { background: #6a1748; }
 .opinion .ticker-label { background: #3a0c33; }
 .opinion .set.warp .lower { filter: none; }   /* captions stay readable while the picture tears */
+/* two flavours of the tear, picked at random for each change of briefing in channel.js. Both keep the shared
+   vhs-warp distortion and add colour on top: soft lifts the colour, hard shifts the hue and lets the picture flicker */
+.opinion .set.warp-soft .panels { filter: url(#vhs-warp) saturate(1.3) contrast(1.06); }
+.opinion .set.warp-hard .panels {
+  filter: url(#vhs-warp) hue-rotate(-14deg) saturate(1.6) contrast(1.18) brightness(0.94);
+  animation: tear-flicker 0.21s steps(2, end) infinite alternate;
+}
+@keyframes tear-flicker { from { opacity: 1; } to { opacity: 0.84; } }
+/* the bleed behind the presenter picks up the same colour shift, so the picture reads as one */
+.opinion .set.warp-hard .panel-b::after { background: radial-gradient(ellipse at 50% 42%, rgba(120, 255, 210, 0.14) 0%, rgba(20, 6, 24, 0.55) 85%); }
 
 /* ---------- holding card ---------- */
 .opinion .bumper { background: linear-gradient(#1a0720, #5a1744); }
@@ -158,5 +168,6 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
 @media (prefers-reduced-motion: reduce) {
   .opinion .set::after, .opinion .vhs-track, .opinion .ticker-track, .opinion .live::before, .opinion .chyron, .speaking .meter i { animation: none; }
   .speaking .meter i { transform: scaleY(0.7); }
+  .opinion .set.warp-hard .panels { animation: none; }
 }
 @media (max-width: 360px) { .opinion .topbar { gap: 7px; } .opinion .bug-logo { font-size: 13px; padding: 2px 6px; } .opinion .osd { font-size: 11px; letter-spacing: 0.02em; } .opinion .clock { font-size: 11px; } }

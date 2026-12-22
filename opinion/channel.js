@@ -18,7 +18,7 @@
   var shown = null;                                // the last line captioned
   var rung = null, rungAt = 0;                      // the last line the bell was rung for
   var gladUntil = 0, spoke = null;                 // pleased for a moment after certain lines
-  var bumperOn = false, chimeFor = null, transcriptFor = null, warpUntil = 0, wasBriefing = null;
+  var bumperOn = false, chimeFor = null, transcriptFor = null, warpUntil = 0, wasBriefing = null, warpStyle = 'warp-soft';
 
   function setText(node, text) { if (node && node.textContent !== text) node.textContent = text; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -142,6 +142,8 @@
   function stir() {
     var on = !reduced && Date.now() < warpUntil && window.matchMedia('(min-width: 881px)').matches;
     set.classList.toggle('warp', on);
+    set.classList.toggle('warp-hard', on && warpStyle === 'warp-hard');
+    set.classList.toggle('warp-soft', on && warpStyle === 'warp-soft');
     if (!on) return;
     el('vhs-disp').setAttribute('scale', 20 + Math.random() * 60);
     el('vhs-turb').setAttribute('seed', Math.floor(Math.random() * 999));
@@ -246,7 +248,7 @@
     if (utter && spoken && from) { line = spoken; on = from; }
 
     var briefing = !!on && on === n.b;
-    if (wasBriefing !== null && wasBriefing !== briefing) warpUntil = Date.now() + 900;
+    if (wasBriefing !== null && wasBriefing !== briefing) { warpUntil = Date.now() + 900; warpStyle = Math.random() < 0.5 ? 'warp-hard' : 'warp-soft'; }
     wasBriefing = briefing;
 
     showStories(n.hour);

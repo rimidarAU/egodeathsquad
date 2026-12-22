@@ -88,6 +88,14 @@
 /* the bleed behind the presenter picks up the same colour shift, so the picture reads as one */
 .opinion .set.warp-hard .panel-b::after { background: radial-gradient(ellipse at 50% 42%, rgba(120, 255, 210, 0.14) 0%, rgba(20, 6, 24, 0.55) 85%); }
 
+/* ---------- 50:00 to 54:59: the lights go down, and the host turns to the viewer ---------- */
+.opinion .panel-a, .opinion .panel-b { transition: filter 2.5s; }
+.opinion .service .panel-a { filter: brightness(0.62) saturate(0.8); }
+.opinion .service .panel-b { filter: brightness(0.94) sepia(0.22) saturate(1.15); }
+.opinion .service .panel-b::after { background: radial-gradient(ellipse at 50% 40%, rgba(255, 214, 130, 0.3) 0%, rgba(16, 5, 26, 0.72) 70%); }
+.opinion .service.cross .panel-b { filter: brightness(1.02) saturate(1.5) hue-rotate(-12deg); transition-duration: 0.2s; }
+.opinion .service.cross .panel-b::after { background: radial-gradient(ellipse at 50% 40%, rgba(255, 60, 40, 0.26) 0%, rgba(40, 2, 10, 0.7) 72%); }
+
 /* ---------- holding card ---------- */
 .opinion .bumper { background: linear-gradient(#1a0720, #5a1744); }
 .card-logo {

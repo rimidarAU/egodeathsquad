@@ -172,14 +172,15 @@
     title(MARKS[name][2].toUpperCase(), q);
   }
   function title(str, q) { foot(0.6, 0.75); text(str, W / 2, H - u * 1.35, u * 1.25 * (1.12 - 0.12 * ease(q / 0.3)), u * 14, '#fff', 'center'); }
-  /* the whole republic from the air: k goes once along the coast */
+  /* the whole republic from the air, seen from the south: k carries the camera in, 0 to 1 */
   function overhead(t, k, more) {
-    var a = -0.75 + k * 1.3, wide = H > W ? 1.65 : 1, r = (232 - k * 66) * wide, y = (112 - k * 44) * wide, o = { name: 'republic', t: t, eye: [Math.sin(a) * r, y, Math.cos(a) * r], at: [0, 0, 6], fov: 42 };
+    var a = -0.42 + k * 0.62, wide = H > W ? 1.5 : 1, r = (262 - k * 92) * wide, y = (196 - k * 84) * wide, o = { name: 'republic', t: t, eye: [Math.sin(a) * r, y, Math.cos(a) * r], at: [4, 0, 14 - k * 12], fov: 42 };
     for (var n in more) o[n] = more[n];
     film(o);
   }
+  function morning(k) { var e = window.KNNFootage.daylight(6.55 + k * 1.5); e.sun = [0.9 - k * 0.1, 0.17 + k * 0.26, 0.12 + k * 0.2]; e.lit = 0.9 * (1 - ramp(k, 0.1, 0.75)); e.mist = 0.9 - k * 0.5; e.stars = 0.8 * (1 - k); e.ambient = 0.42; e.zen = '#1d4a90'; e.hor = k < 0 ? e.hor : lerp([0.66, 0.36, 0.30], [0.44, 0.52, 0.66], ramp(k, 0, 0.9)); return e; }     // the sun rises in the east
   function opening(t, k) {
-    overhead(t, k * 0.8, { env: window.KNNFootage ? window.KNNFootage.daylight(6.1 + k * 1.6) : {} });
+    overhead(t, k * 0.8, { env: window.KNNFootage ? morning(k) : {} });
     var a = ease(ramp(t, 1.4, 2.8)) * (1 - ramp(t, 5, 5.6));
     g.globalAlpha = a; foot(0.62, 0.7); text('THE KESSARI REPUBLIC', W / 2, H * 0.86, u * 0.95, W * 0.86, '#fff', 'center'); g.globalAlpha = 1;
   }

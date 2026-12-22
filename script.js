@@ -4351,7 +4351,7 @@
       ['M: A notice from the network. KNN 24 has a sister channel. It is called KNN Opinion, and it is upstairs.', 'T: I was not told that there was an upstairs.'],
       ['M: Viewers who would like to know what to think of the news may now turn to KNN Opinion.', 'T: We only say what happened. It is a different licence.'],
       ['T: Before the forecast, a word for our colleagues at KNN Opinion. They have a desk, and a bookcase.', 'M: We were never offered a bookcase.'],
-      ['M: KNN Opinion is reading short briefings, one every three minutes, for anybody who is early.', 'T: Every three minutes. It must be very sure of itself.'],
+      ['M: KNN Opinion is reading short briefings, one every three minutes, for anybody who is passing.', 'T: Every three minutes. It must be very sure of itself.'],
       ['M: This card says, tell them about KNN Opinion. So I am telling you about KNN Opinion.', 'T: That was nicely done, Margit.'],
       ['T: A reminder that KNN Opinion shares this building, this network, and the good lift.', 'M: The lift is ours in the mornings.'],
       ['M: Our sister channel, KNN Opinion, has sent down its compliments.', 'T: Were they in writing?', 'M: Everything it sends is in writing.'],

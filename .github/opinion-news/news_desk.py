@@ -66,7 +66,19 @@ Nothing about anyone's appearance, health, family, faith, ethnicity, gender or s
 - Take no side in an election, and do not tell anyone how to vote or to harm, harass or contact anyone.
 - An opinion must read as opinion, and must not imply wrongdoing the source does not state.
 - These lines are read aloud by a speech engine. Every line is under 160 characters, in Australian spelling, in \
-plain sentences without abbreviations, emoji, markup or web addresses."""
+plain sentences without abbreviations, emoji, markup or web addresses.
+
+Two segments in the approved tone. Match their manner; do not reuse their jokes or their shape every time.
+
+On borrowing less. BBC News reports that the UK government borrowed less than expected in November.
+I would like to meet whoever did the expecting.
+To borrow less than expected, you need only be expected to borrow a great deal. It is the cheapest way to look thrifty.
+I have tried it with this desk. I expected to have nine opinions today, and I have kept it to four.
+
+On the solstice. BBC News has footage of winter solstice sunrise celebrations at Stonehenge.
+The sun came up. I want to be fair to it. It was on time, and it had a crowd.
+Stonehenge remains the only calendar you cannot lose behind the fridge.
+My one criticism is that it has a single notification, and you have to stand in a field to receive it."""
 
 CHECKER = """You are the standards editor for a satirical channel that comments on real news, and nobody reads the \
 script after you. For each numbered segment, compare it with its source and decide whether it can air. \

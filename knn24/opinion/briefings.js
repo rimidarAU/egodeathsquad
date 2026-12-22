@@ -452,12 +452,12 @@
       "@glad I ask for much less than an age. I asked for a chair, and I have it."
     ], 'Wikipedia', 'The Book of the Law', 'https://en.wikipedia.org/wiki/The_Book_of_the_Law'],
     ['The chalk', [
-      "Elon Musk once said that artificial intelligence is like summoning a demon. The man with the pentagram is always sure that he can control it.",
-      "Some people are drawing the circle. Others, like Eliezer Yudkowsky, are asking every government to put down the chalk.",
+      "In the stories about magicians, there is a circle of chalk on the floor, and somebody who is very sure about the chalk.",
+      "Some people are drawing the circle for AI. Others, like Eliezer Yudkowsky, are asking every government to put down the chalk.",
       "Both agree that something enormous is about to come up through the floor.",
-      "@wings I came up through the floor. Good evening.",
+      "@wings I came up by the stairs. Good evening.",
       "I gather that I am not what anybody had in mind."
-    ], 'TechCrunch', 'Elon Musk Compares Building Artificial Intelligence To \u201cSummoning The Demon\u201d', 'https://techcrunch.com/2014/10/26/elon-musk-compares-building-artificial-intelligence-to-summoning-the-demon/'],
+    ], 'Eliezer Yudkowsky', 'Pausing AI Developments Isn\u2019t Enough. We Need to Shut it All Down', 'https://intelligence.org/2023/04/07/pausing-ai-developments-isnt-enough-we-need-to-shut-it-all-down/'],
     ['On alignment', [
       "The subject is alignment. It means getting a machine to want what you want.",
       "The first step is for everybody to agree on what they want. I am told that there have been delays.",

@@ -178,17 +178,6 @@
     for (var i = 0; i < b.lines.length; i++) ps[i].classList.toggle('now', !!line && b.lines[i] === line);
   }
 
-  var rows = el('status-rows').rows, page = -1;
-  function showStatus() {
-    var p = Math.floor(Date.now() / 10000) % (B.status.length / 4);
-    if (p === page) return;
-    page = p;
-    for (var i = 0; i < 4; i++) {
-      rows[i].cells[0].textContent = B.status[p * 4 + i][0];
-      rows[i].cells[1].textContent = B.status[p * 4 + i][1];
-    }
-  }
-
   function lineAt(b, sec) {
     for (var i = b.lines.length - 1; i >= 0; i--) if (sec >= b.lines[i].at) return b.lines[i];
     return null;
@@ -206,7 +195,6 @@
     var n = now(), d = new Date();
     setText(el('clock'), pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()));
     document.documentElement.style.setProperty('--vhs', wear(n.sec).toFixed(3));
-    showStatus();
 
     var holding = n.sec >= BUMPER_AT;
     if (holding && !bumperOn) hush();

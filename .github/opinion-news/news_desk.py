@@ -35,9 +35,10 @@ OFF_LIMITS = re.compile(
     r"\b(dead|deaths?|dies|died|dying|deadly|fatal\w*|kill\w*|murder\w*|manslaughter|homicide|suicid\w*|self-harm|"
     r"bod(?:y|ies) found|funeral\w*|mourn\w*|tribute\w*|obituar\w*|grie(?:f|ving)|victims?|surviv\w+|injur\w*|wounded|"
     r"hospitali[sz]ed|cancer|terminal(?:ly)? ill|stab\w*|shoot\w*|shot|gunm[ae]n|massacre\w*|terror\w*|bomb\w*|"
-    r"missiles?|air ?strikes?|war|wars|warfare|troops|ceasefire|invasion|hostages?|genocide|famine|refugees?|asylum|"
+    r"missiles?|air ?strikes?|war|wars|warfare|troops|ceasefire|invasion|front ?lines?|bunkers?|soldiers?|military|drones?|ukrain\w*|gaza\w*|hostages?|genocide|famine|refugees?|asylum|"
     r"rap(?:e|es|ed|ist)|sexual\w*|assault\w*|abus\w+|violen\w+|traffick\w+|kidnap\w*|abduct\w*|missing|"
     r"court\w*|trial|trials|charged|accused|alleg\w*|jury|jail\w*|prison\w*|sentenc\w*|convict\w*|inquest|lawsuit|sued|"
+    r"hearings?|tribunal\w*|stole|stolen|theft\w*|robb\w+|burgl\w+|fraud\w*|heartbroken|"
     r"arrest\w*|police|child|children|kids?|bab(?:y|ies)|toddlers?|teen\w*|schoolgirls?|schoolboys?|pupils?|"
     r"crash\w*|collision|derail\w*|earthquakes?|tsunami|cyclones?|hurricanes?|typhoons?|floods?|flooding|bushfires?|"
     r"wildfires?|landslides?|disasters?|outbreaks?|evacuat\w*)\b", re.I)
@@ -245,7 +246,8 @@ def report(start, end, feeds, stories, passed, dropped, note):
     out += ["## Feeds", ""]
     for outlet, found, error in feeds:
         fresh = sum(start <= s["published"] < end for s in found)
-        out.append(f"- {outlet}: " + (f"failed ({md(error)})" if error else f"{len(found)} stories, {fresh} in this period"))
+        newest = f", newest {max(s['published'] for s in found):%d %b %H:%M}" if found else ""
+        out.append(f"- {outlet}: " + (f"failed ({md(error)})" if error else f"{len(found)} stories, {fresh} in this period{newest}"))
     out += ["", f"## Headlines left after the subject filter ({len(stories)})", ""]
     out += [f"- {md(s['outlet'])}: {md(s['title'])}" for s in stories]
     return "\n".join(out) + "\n"

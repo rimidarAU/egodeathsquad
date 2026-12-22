@@ -50,7 +50,8 @@ class Feeds(unittest.TestCase):
 
     def test_hour_filter_and_repeats(self):
         stories = [story(1), story(1), story(2, minutes=-1), story(3, minutes=60),
-                   story(4, title="Man charged over bench"), story(5, summary="Two people were killed.")]
+                   story(4, title="Man charged over bench"), story(5, summary="Two people were killed."),
+                   story(6, title="320 days in a bunker on Ukraine's frontline")]
         self.assertEqual([s["link"] for s in desk.suitable(stories, START, END)], ["https://example.com/1"])
 
 

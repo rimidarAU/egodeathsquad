@@ -1,7 +1,6 @@
-/* KNN 24 Opinion: the channel clock. Reads a briefing every three minutes with the browser's voice, and the host
-   goes back to its book in between, looking up now and then to remark on something. Like KNN 24 it runs on one clock for everybody (seconds of the UTC hour), and shows a holding
-   card with the track for the last five minutes. The hour opens with the titles (../intro.js), in place of the
-   first briefing, so the first is read at three minutes past. Nothing sounds until the viewer presses Start. */
+/* KNN 24 Opinion: the channel clock. Reads with the browser's voice without a break, from the end of the titles to 55:00,
+   then shows a holding card with the track for the last five minutes. Like KNN 24 it runs on one clock for everybody
+   (seconds of the UTC hour). The hour opens with the titles (../intro.js). Nothing sounds until the viewer presses Start. */
 (function () {
   'use strict';
 
@@ -216,11 +215,10 @@
   /* ---------- the clock ---------- */
   function now() {
     var ms = Date.now(), sec = (ms % 3600000) / 1000, hour = Math.floor(ms / 3600000);
-    var slot = Math.floor(sec / B.every), b = sec >= B.devoted ? B.devotion(hour, sec) : slot > 0 && slot < B.perHour ? B.briefing(hour, slot) : null;
-    var live = !!b && sec < b.end;
-    return { sec: sec, hour: hour, slot: slot, b: b, live: live, on: live ? b : B.remark(hour, sec) };   // on: whatever is being said
+    var on = B.at(hour, sec);                        // on: whatever is being read
+    return { sec: sec, hour: hour, on: on, live: !!on && !!on.main };
   }
-  function untilNext(n) { return n.slot + 1 < B.perHour ? (n.slot + 1) * B.every - n.sec : 3600 + B.every - n.sec; }
+  function untilNext(n) { return B.nextMain(n.hour, n.sec) - n.sec; }
 
   function tick() {
     var n = now(), d = new Date();
@@ -236,9 +234,9 @@
     if (utter && Date.now() - spokeAt > spokeFor) hush();
 
     var on = n.on, line = on ? lineAt(on, n.sec) : null;
-    if (n.live && chimeFor !== n.b.start + n.hour * 3600) {
-      chimeFor = n.b.start + n.hour * 3600;
-      if (started && n.sec - n.b.start < 1.5) chime(n.b);
+    if (on && (on.main || on.devotion) && chimeFor !== on.start + n.hour * 3600) {
+      chimeFor = on.start + n.hour * 3600;
+      if (started && n.sec - on.start < 1.5) chime(on);
     }
     // the bell waits for the sentence it interrupts, and the next line waits for the bell
     var due = on ? bellDue(on, n.sec) : null;
@@ -256,15 +254,15 @@
     var service = n.sec >= B.devoted && !holding;
     set.classList.toggle('service', service);
     set.classList.toggle('cross', service && !!line && line.cue === 'cross');
-    var briefing = service || (!!on && on === n.b);     // one unbroken piece, so the picture does not tear between verses
+    var briefing = service || n.live;     // one unbroken piece, so the picture does not tear between verses
     if (wasBriefing !== null && wasBriefing !== briefing) { warpUntil = Date.now() + 900; warpStyle = Math.random() < 0.5 ? 'warp-hard' : 'warp-soft'; }
     wasBriefing = briefing;
 
     showStories(n.hour);
-    var source = briefing && n.b ? n.b.source : null;
+    var source = on ? on.source : null;
     el('satire').hidden = !source;
     if (source) setText(el('satire'), source.idea ? 'Satire \u00b7 Real idea' : 'Satire \u00b7 Real story: ' + source.outlet);
-    if (n.b) { showTranscript(n.b); markTranscript(n.b, line); }
+    if (on) { showTranscript(on); markTranscript(on, line); }
     var next = Math.ceil(untilNext(n));
     setText(el('tag'), on ? on.title : 'KNN 24 Opinion');
     setText(el('next-label'), briefing ? 'On now' : 'Next briefing');

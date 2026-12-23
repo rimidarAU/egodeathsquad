@@ -1,0 +1,49 @@
+from kit import *
+def leaves(): return leafmat('needles', '#22381f', '#56692f', .35), bark()
+def light(m, brass):   # the lantern of the lighthouse
+    return glow('lamp', '#ffe0a0', 60)
+def lighthouse_model(b, k=1., lit=True):
+    white = plaster('lwhite', ['#efe9dc'], .35); red = plaster('lred', ['#a3231c'], .35); iron = plain('iron', '#1e2226', .45, .6); gl = panes('lpane', 0); cu = plain('lroof', '#7c1f19', .5); st = masonry('lstone', '#8f887a', '#a49c8c', 1.2, .5)
+    H = 34.; r0, r1 = 5.0, 3.0; b.lathe([(6.6, -2), (6.6, 1.2), (6.0, 1.5), (5.2, 1.5)], st, 64); R = lambda z: r1 + (r0 - r1) * (1 - z / H) ** 1.35
+    n = 7
+    for i in range(n): z0, z1 = 1.5 + (H - 1.5) * i / n, 1.5 + (H - 1.5) * (i + 1) / n; b.lathe([(R(z0 + (z1 - z0) * j / 5), z0 + (z1 - z0) * j / 5) for j in range(6)], white if i % 2 else red, 72, curve=True)
+    for z, a in ((6, -1.75), (13, -1.4), (20, -1.75), (27, -1.4)): b.win(math.cos(a) * (R(z) - .02), math.sin(a) * (R(z) - .02), z, .9, 1.7, a, gl, st, (1, 1), arch=True)
+    b.win(math.cos(-1.45) * 5.0, math.sin(-1.45) * 5.0, 1.5, 1.5, 3., -1.45, cu, st, (0, 0), False, arch=True)
+    b.lathe([(3.0, H - .6), (3.5, H - .2), (4.6, H + .5), (4.9, H + .5), (4.9, H + .8), (2.6, H + .8)], white, 64)
+    for q in range(28): a = q / 28 * 6.283; b.tube([(math.cos(a) * 4.7, math.sin(a) * 4.7, H + .8), (math.cos(a) * 4.7, math.sin(a) * 4.7, H + 1.95)], .035, iron, 5)
+    for z in (1.95, 1.5, 1.15): P = [(math.cos(q / 48 * 6.283) * 4.7, math.sin(q / 48 * 6.283) * 4.7, H + z) for q in range(49)]; b.tube(P, .035, iron, 5)
+    b.lathe([(2.5, H + .8), (2.5, H + 1.7)], white, 48); 
+    for q in range(12): a = q / 12 * 6.283; b.tube([(math.cos(a) * 2.35, math.sin(a) * 2.35, H + 1.7), (math.cos(a) * 2.35, math.sin(a) * 2.35, H + 5)], .06, iron, 5)
+    for z in (1.7, 3.35, 5): b.tube([(math.cos(q / 36 * 6.283) * 2.35, math.sin(q / 36 * 6.283) * 2.35, H + z) for q in range(37)], .06, iron, 5)
+    b.lathe([(.0, H + 2.2), (.75, H + 2.4), (.95, H + 3.3), (.75, H + 4.2), (0, H + 4.4)], glow('lamp', '#ffdc9a', 90 if lit else 0), 24, curve=True); b.lathe([(2.9, H + 5), (2.7, H + 5.25), (2.0, H + 6.3), (1., H + 7.1), (.25, H + 7.6)], cu, 48, curve=True); b.lathe([(.0, H + 8.6), (.3, H + 8.3), (.35, H + 8), (.25, H + 7.6)], iron, 16, curve=True); b.tube([(0, 0, H + 8.5), (0, 0, H + 11)], .05, iron)
+def cottage(b, lit=.0):
+    w = plaster('cw', ['#e9e2d2'], .45); t = tiles('ct', ('#8c3b26', '#a04a2e', '#4b2a20')); fr = plain('cf', '#d9d4c6', .6); g = panes('cg', lit, power=9.)
+    h = house(3, 11, 6.5, 3.6, 1, w, t, g, fr, .8, None, 'x', masonry('cc', '#8a4a34', '#9b5a40', .25, .09)); M = b.M; n = len(b.v); b.v += [tuple(M @ Vector(v)) for v in h.v]; mi = [b.mi(m) for m in h.mats]; b.f += [[n + i for i in f] for f in h.f]; b.m += [mi[i] for i in h.m]; b.sm += h.sm
+def scene_lighthouse():
+    sky(4.2, 26, .30, 2.4, clouds=.72, seed=5.2, cscale=(.6, 1.0, 1), ctint=(1., .52, .34), cpow=3.6, sunpow=3.2, suncol=(1., .50, .24), sunsize=1.2); C.scene.view_settings.exposure = .25
+    sea('#0b1d2b', .55, scale=.20); X, Y = np.meshgrid(np.linspace(-70, 62, 520), np.linspace(46, -40, 340)); d = np.hypot((X + 6) / 56, (Y - 2) / 30) + .16 * fbm(X * .05, Y * .05, 0, 5); Z = 8.5 * ss(1.04, .55, d) + 2.4 * fbm(X * .07, Y * .07, 3, 6, .55, 1, True) * ss(1.1, .8, d) * ss(.35, .75, d) + .7 * fbm(X * .4, Y * .4, 1, 5) * ss(.4, .8, d) - 3.4 * ss(.9, 1.25, d)
+    Z = np.where(np.hypot(X, Y) < 9, Z * 0 + 8.2, Z); Z = np.where((abs(X + 19) < 9) & (abs(Y - 1) < 6), 7.6, Z); grid('islet', -70, 62, -40, 46, Z, earth('islet', ('#3d4a22', '#6f6c3a'), ('#2a2420', '#776a5c'), .25, (.72, .86), damp=6., bd=1.2))
+    rng = np.random.default_rng(4); rm = rockmat('#2a2521', '#70655a', '#4a4a2a'); a = rng.random(520) * 6.28; k = rng.normal(1.0, .09, 520); x = -6 + np.cos(a) * 56 * k; y = 2 + np.sin(a) * 30 * k; s = rng.gamma(2., 1.0, 520) + .5
+    for q in range(3): i = np.arange(520) % 3 == q; scatter('rk%d' % q, np.c_[x[i], y[i], np.clip(1.4 - (k[i] - .9) * 14, -.8, 2.5), s[i], a[i] * 5], rock(q, rm, 5))
+    gx, gy = rng.uniform(-55, 45, 26000), rng.uniform(-26, 30, 26000); j = ((46 - gy) / 86 * 339).astype(int); i = ((gx + 70) / 132 * 519).astype(int); dd = d[j, i]; m = (dd < .66) & (np.hypot(gx, gy) > 7) & ~((abs(gx + 19) < 7) & (abs(gy - 1) < 4)); gm = leafmat('blades', '#465327', '#8f8648', .4); scatter('g', np.c_[gx[m], gy[m], Z[j, i][m] - .05, rng.uniform(.5, 1.1, m.sum()), rng.random(m.sum()) * 6], tuft(1, gm))
+    b = B(); b.at(0, 0, 8.2); lighthouse_model(b); b.at(-19, 1, 7.7, .12); cottage(b, .9); b.build()
+    X, Y = np.meshgrid(np.linspace(-5200, 5200, 900), np.linspace(5200, 2600, 200)); h = 420 * np.clip(fbm(X / 1500, Y / 1500, 2, 7, .5, 3, True) * .7 + .35 - 1.2 * np.exp(-((X + 700) / 1100) ** 2), 0, 2) * ss(2600, 3300, Y); grid('hills', -5200, 5200, 2600, 5200, h - 6, earth('hl', ('#3c4326', '#5f5c37'), ('#2c2724', '#6b5c50'), .01, bd=20.))
+    haze(.00011, rgb('#ffb58a'), 13000, 700)
+    # the beam, a soft cone of light through the damp air
+    for sgn in (1, -1):
+        m = bpy.data.materials.new('haze-beam'); t, n, l = nodes(m); n.clear(); o = n.new('ShaderNodeOutputMaterial'); v = n.new('ShaderNodeEmission'); vv = n.new('ShaderNodeVolumePrincipled'); g = n.new('ShaderNodeNewGeometry'); vec = n.new('ShaderNodeVectorMath'); vec.operation = 'DISTANCE'; l.new(g.outputs['Position'], vec.inputs[0]); vec.inputs[1].default_value = (0, 0, 45.5); vv.inputs['Density'].default_value = 0.; vv.inputs['Emission Color'].default_value = (1, .72, .38, 1); l.new(math_(n, l, 'DIVIDE', 6., math_(n, l, 'ADD', math_(n, l, 'MULTIPLY', vec.outputs['Value'], math_(n, l, 'MULTIPLY', vec.outputs['Value'], .06)), 10.)), vv.inputs['Emission Strength']); l.new(vv.outputs[0], o.inputs[1]); q = B(); q.put(*(lambda V, F: (V, F))([(sgn * 2.2, math.cos(i / 24 * 6.283) * .8, 45.5 + math.sin(i / 24 * 6.283) * .8) for i in range(24)] + [(sgn * 190, math.cos(i / 24 * 6.283) * 13 - 30 * sgn, 49 + math.sin(i / 24 * 6.283) * 13) for i in range(24)], [tuple(range(24)), tuple(range(24, 48))] + [(i, (i + 1) % 24, 24 + (i + 1) % 24, 24 + i) for i in range(24)]), m, False); q.build('beam')
+    return dict(w=((34, -150, 13.), (-14, 0, 25.), 46), t=((20, -170, 13.), (-3, 0, 28.), 26))
+def scene_coast():
+    sky(9, 105, .26, 1.6, clouds=.66, seed=8.1, cscale=(.5, .9, 1), ctint=(1., .80, .72), cpow=5., sunpow=5.5, suncol=(1., .66, .42)); C.scene.view_settings.exposure = .35
+    sea('#0d2a35', .6, scale=.10); rk = earth('crock', ('#4c5a2b', '#83803f'), ('#4a392c', '#b08d6c'), .10, (.45, .62), strata=.55, damp=7., bd=1.6); tf = earth('ctop', ('#465627', '#80833f'), ('#5b4a38', '#a08465'), .10, (.35, .6), bd=1.)
+    P = [(-330, -60), (-190, -40), (-150, 10), (-165, 60), (-120, 90), (-95, 130), (-118, 170), (-70, 205), (-35, 250), (-52, 300), (10, 350), (52, 420), (30, 480), (95, 560), (120, 700), (60, 900), (160, 1200), (420, 1700)]; hh = lambda x, y: 46 + 12 * fbm(x * .006, y * .006, 0, 3) + 3 * fbm(x * .05, y * .05, 1, 4); cliff(P, hh, rk, rough=8.5, seed=2, ns=2600, nz=170)
+    p = np.array(P); n = 700; X, Y = np.meshgrid(np.linspace(-900, 440, n), np.linspace(1800, -70, n)); ex = np.interp(Y, p[:, 1], p[:, 0]); from scipy.ndimage import distance_transform_edt as dt; ins = X < ex - 2; D = dt(ins) * 2.2; Z = np.where(ins, hh(X, Y) + 26 * ss(10, 420, D) * (1 + .6 * fbm(X * .004, Y * .004, 5, 4)) + .8 * fbm(X * .06, Y * .06, 2, 4) - .6, hh(X, Y) - 90 * ss(0, 22, dt(~ins) * 2.2) - .6); Z = np.where(~ins & (dt(~ins) > 4), -30, Z); grid('top', -900, 440, -70, 1800, Z, tf)
+    def ring(cx, cy, r, s): return [(cx + math.cos(a) * r * (1 + .3 * math.sin(a * 2 + s) + .15 * math.sin(a * 5 + s * 2)), cy + math.sin(a) * r * 1.25 * (1 + .2 * math.cos(a * 3 + s))) for a in np.linspace(0, 6.283, 40, endpoint=False)]
+    for i, (x, y, r, h) in enumerate(((-12, 150, 10, 50), (26, 205, 7, 38), (-46, 95, 7, 17), (74, 300, 9, 48), (2, 98, 5, 9), (110, 430, 13, 34), (50, 160, 4, 7), (-86, 62, 8, 20))): cliff(ring(x, y, r, i * 1.7), h, rk, rough=r * .28, seed=20 + i, ns=420, nz=110, lean=.09, closed=True, capm=tf)
+    rng = np.random.default_rng(2); lf = leafmat('lv', '#2f4320', '#6f7a38', .35); tr = bark(); x, y = rng.uniform(-880, 200, 9000), rng.uniform(-40, 1700, 9000); jj, ii = ((1800 - y) / 1870 * (n - 1)).astype(int), ((x + 900) / 1340 * (n - 1)).astype(int); w = fbm(x * .008, y * .008, 3, 3); m = (D[jj, ii] > 26) & (w > .06); 
+    for q in range(3): i = m & (np.arange(9000) % 3 == q); scatter('t%d' % q, np.c_[x[i], y[i], Z[jj, ii][i] - .3, rng.uniform(6, 13, i.sum()), rng.random(i.sum()) * 6], leafy(q, lf, tr, 26, 150))
+    gm = leafmat('blades', '#4c5a2a', '#98904c', .4); x, y = rng.uniform(-330, -20, 90000), rng.uniform(-40, 330, 90000); jj, ii = ((1800 - y) / 1870 * (n - 1)).astype(int), ((x + 900) / 1340 * (n - 1)).astype(int); m = D[jj, ii] > 2; scatter('g', np.c_[x[m], y[m], Z[jj, ii][m] - .1, rng.uniform(.8, 2.0, m.sum()), rng.random(m.sum()) * 6], tuft(1, gm))
+    rm = rockmat('#3c2f26', '#94785e', '#4a4a2a'); x = np.interp(np.linspace(-40, 700, 700), p[:, 1], p[:, 0]) + rng.gamma(2, 5, 700) + 6; scatter('bl', np.c_[x, np.linspace(-40, 700, 700), rng.uniform(-1, .6, 700), rng.gamma(2., 1.6, 700) + .6, rng.random(700) * 6], rock(1, rm, 5))
+    b = B(); lx, ly = 40, 520; b.at(lx - 14, ly, float(hh(np.array(lx), np.array(ly))) + 1, 0, 1.); lighthouse_model(b, lit=True); b.at(lx - 38, ly + 2, float(hh(np.array(lx), np.array(ly))) + 2, .1); cottage(b); b.build(); so = sailboat(plain('hr', '#7a1f1a', .4), plain('sail', '#ece3d0', .9, 0, .03), plain('wd', '#6b4a2e', .6))
+    for x, y, r, k in ((70, 190, .4, 1.4), (150, 420, 2.6, 1.8)): q = so.build(); q.location = (x, y, 0); q.rotation_euler = (.06, 0, r); q.scale = (k,) * 3
+    haze(.00022, rgb('#f0c9c0'), 9000, 400); return dict(w=((40, -135, 34), (-22, 230, 24), 52), t=((18, -120, 36), (-14, 230, 30), 34))

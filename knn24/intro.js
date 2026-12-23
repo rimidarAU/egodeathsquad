@@ -104,6 +104,7 @@
     o.paper = !!o.paper;
     var c = window.KNNFootage ? window.KNNFootage.draw(o, W, H) : null;
     if (c) { g.drawImage(c, 0, 0, W, H); return true; }
+    if (window.KNNFootage && window.KNNFootage.flat(g, o, W, H)) return true;
     sky(paper ? '#1a0720' : '#0a1230', paper ? '#5a1744' : '#22306a');       // no WebGL: a quiet backdrop, and the lettering
     skyline(42, H * 0.98, paper ? '#2a0f2e' : '#0c1538', u * 0.05, o.t || 0, 0.7, 0.8);
     return false;
@@ -151,9 +152,8 @@
     tower: ['The City Clock', 'in Quillmarsh', 'Quillmarsh', EMBER, 'capital', 'the capital of Kessari']
   };
   var ORDER = ['lighthouse', 'harbour', 'bridge', 'library', 'observatory', 'fountain', 'tower'];
-  var NOWHERE = [[0, 0, 1], [0, 0, 1], [0, 0, 0], [0, 0, 0], 40];
-  function vista(name, t, k, env) { film(path({ name: name, t: t, env: env }, ...(window.KNNFootage ? window.KNNFootage.vistas[name] : NOWHERE), k)); }
-  function landmark(name, n, t, k) { film(path({ name: name, t: t }, ...(window.KNNFootage ? window.KNNFootage.shots[name][n] : NOWHERE), k)); }
+  function vista(name, t, k, hour) { film({ name: name, t: t, shot: 0, k: k, hour: hour }); }
+  function landmark(name, n, t, k) { film({ name: name, t: t, shot: n, k: k }); }
   /* four beats of country, four of the landmark */
   function visit(name, i) {
     var m = MARKS[name];
@@ -276,7 +276,7 @@
   /* a whole day over the capital in eight beats */
   function dayClock(t) {
     var turn = smooth(t / (BEAT * 7)), hour = turn * 24, i;
-    vista('capital', t * 3, 0.2 + t * 0.09, window.KNNFootage ? window.KNNFootage.daylight(hour) : {});
+    vista('capital', t * 3, t / (BEAT * 8), hour);
     foot(0.6, 0.8);
     var R = u * 1.5, cx = Math.max(u * 2.1, W / 2 - u * 5.9), cy = u * 2.1;
     g.beginPath(); g.arc(cx, cy, R * 1.12, 0, 7); g.fillStyle = 'rgba(8,14,40,0.72)'; g.fill();

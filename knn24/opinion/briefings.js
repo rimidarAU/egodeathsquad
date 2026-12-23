@@ -640,7 +640,7 @@
   var MAJOR_AT = [2, 6, 7, 10, 14, 15];     // slots for the long pieces: 7 and 15 give way to the news
 
   var EVERY = 180;        // seconds between the starts of two briefings
-  var LEAD = 3;           // a page turned and two notes, then the first line
+  var LEAD = 0;           // no pause before a briefing: it follows straight on
   var START = 117;        // the titles are over, and from here the host does not stop until the holding card
   var PER_HOUR = 18;      // three-minute slots before the holding card at 55:00; the last (51:00) belongs to the devotions
   var BACK = 8;           // the slot in each hour kept for looking back

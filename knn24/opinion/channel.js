@@ -68,7 +68,7 @@
   }
   function hush() { utter = null; if (hasSpeech) speechSynthesis.cancel(); }
 
-  /* ---------- a page turned, then two soft notes, before each briefing ---------- */
+  /* ---------- soft notes, for the service and the bell ---------- */
   var audio = null;
   function note(delay, freq, len) {
     var t = audio.currentTime + delay, o = audio.createOscillator(), g = audio.createGain();
@@ -82,33 +82,10 @@
     o.start(t);
     o.stop(t + len + 0.05);
   }
-  function pageTurn() {
-    var len = 0.45, rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * len), rate), d = buf.getChannelData(0);
-    for (var i = 0; i < d.length; i++) {
-      var x = i / d.length;                        // a swish with a flick at the end
-      d[i] = (Math.random() * 2 - 1) * (Math.pow(Math.sin(Math.PI * x), 2) * 0.6 + (x > 0.8 ? Math.exp(-(x - 0.8) * 40) : 0));
-    }
-    var src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
-    src.buffer = buf;
-    f.type = 'bandpass';
-    f.frequency.value = 2600;
-    f.Q.value = 0.7;
-    g.gain.value = 0.12;
-    src.connect(f);
-    f.connect(g);
-    g.connect(audio.destination);
-    src.start();
-  }
-  function chime(b) {
+  function chime(b) {                               // a low chord to open the service, and another to close it
     if (!audio) return;
     if (audio.resume) audio.resume();
-    if (b.devotion) {                               // a low chord to open the service, and another to close it
-      if (b.devotion === 'fall' || b.devotion === 'amen') [147, 220, 293.7].forEach(function (f, i) { note(i * 0.12, f, 3); });
-      return;
-    }
-    pageTurn();
-    note(1.2, 392, 1.6);
-    note(2.1, 523.25, 2);
+    if (b.devotion === 'fall' || b.devotion === 'amen') [147, 220, 293.7].forEach(function (f, i) { note(i * 0.12, f, 3); });
   }
 
   /* ---------- the bell on the desk: rung once, by hand, on a change of mind ---------- */
@@ -234,7 +211,7 @@
     if (utter && Date.now() - spokeAt > spokeFor) hush();
 
     var on = n.on, line = on ? lineAt(on, n.sec) : null;
-    if (on && (on.main || on.devotion) && chimeFor !== on.start + n.hour * 3600) {
+    if (on && on.devotion && chimeFor !== on.start + n.hour * 3600) {
       chimeFor = on.start + n.hour * 3600;
       if (started && n.sec - on.start < 1.5) chime(on);
     }

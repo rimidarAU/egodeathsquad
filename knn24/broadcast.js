@@ -294,7 +294,7 @@
   var intro = null, home = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
   function addIntro() {
     var picture = document.querySelector('.set');
-    if (!intro && window.KNNIntro && picture) intro = window.KNNIntro.attach({ set: picture, channel: 'news', track: home + 'titles.mp3' });
+    if (!intro && window.KNNIntro && picture) intro = window.KNNIntro.attach({ set: picture, channel: 'news', track: home + 'titles.mp3', begin: tick });
   }
   addIntro();
   if (!intro) {
@@ -326,6 +326,7 @@
       stopSpeech();
       // stopped by a phone call or the like: take it up again (but not in the last seconds, where it may have finished)
       if (state.started && track && track.paused && !track.ended && sec < 3595 && Date.now() - themeAt > 5000) playTheme();
+      if (intro) intro.update(sec);               // the titles are made ready behind the closing card
       return;
     }
     if (intro && intro.update(sec)) return;       // the script begins when the titles are over

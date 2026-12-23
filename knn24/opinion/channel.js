@@ -11,7 +11,7 @@
   var hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var intro = window.KNNIntro ? window.KNNIntro.attach({ set: set, channel: 'opinion', track: '../titles.mp3' }) : null;
+  var intro = window.KNNIntro ? window.KNNIntro.attach({ set: set, channel: 'opinion', track: '../titles.mp3', begin: tick }) : null;
   var started = false;
   var utter = null, spokeAt = 0, spokeFor = 0;     // the line being spoken, and when to give up on it
   var spoken = null, from = null;                  // the last line handed to the voice, and what it belongs to

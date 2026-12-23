@@ -1,5 +1,5 @@
 /* The host: a bird folded from written pages, with a light inside. Drawn as flat-shaded polygons like the news
-   anchors. It reads between briefings, looks up just before one, and brightens as it speaks. The folded corner of
+   anchors. It looks down when it is not speaking, and brightens as it speaks. The folded corner of
    its head is its crest, and lifts when it has a point to make. channel.js tells it what is happening through window.KNNHost.
    Left alone it reads: it turns the pages, gets caught up, looks to see if you are still there, and now and then stretches. */
 (function () {

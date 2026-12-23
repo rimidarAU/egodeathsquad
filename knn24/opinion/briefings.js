@@ -1,4 +1,4 @@
-/* The briefings. One is read every three minutes, chosen by the clock, so every device hears the same one, with
+/* The briefings. One begins about every three minutes, with shorter things between, chosen by the clock, so every device hears the same one, with
    REMARKS in the gaps.
    When hour.js holds a fresh news script, its segments take every second slot. When it does not, those slots go to ON_AI.
    KNN 24 talks about some of these (the pen, the air conditioning, the bell, the complaint), so keep them in step.
@@ -552,7 +552,7 @@
     ]]
   ];
 
-  /* Said between briefings, on nothing in particular: the host looks up, says it, and goes back to the book.
+  /* Said between briefings, on nothing in particular: the host says it and carries on.
      Keep the count a prime, so they come round at a different time each hour. */
   var REMARKS = [
     ["A spoon is a very small bowl on a stick.", "@glad I have nothing to add to the spoon. I only wanted it said."],
@@ -725,11 +725,12 @@
   var TURNS = ['minor', 'major', 'minor', 'remark', 'minor', 'major'];
   var JABS = [420, 750, 1080, 1410, 1740, 2070, 2400, 2660];       // when the host turns on the editor
   var SINKS = [2486, 2600, 2720, 2850];     // from about 41:00 the host is losing heart, and says so
-  function filler(hour, n) {
-    var turn = TURNS[n % TURNS.length], k = Math.floor(n / TURNS.length);
-    if (turn === 'major') { var m = LIB.major(500 + hour * 64 + k * 2 + (n % 6 === 5 ? 1 : 0)); return { title: m[0], lines: m[1] }; }
-    if (turn === 'remark') return { title: 'In passing', lines: REMARKS[(hour * 32 + k) % REMARKS.length] };
-    return { title: 'In passing', lines: LIB.minor(hour * 120 + k * 3 + (n % 6) / 2) };
+  var LONG = 40;                            // long ones kept for each hour: with a hundred subjects, one comes round again after two hours or more
+  function longs(hour) {
+    var taken = {}, list = [];
+    for (var n = (hour - 1) * MAJOR_AT.length; n < (hour + 2) * MAJOR_AT.length; n++) taken[LIB.major(n)[0]] = true;    // the briefings of this hour and its neighbours
+    for (var k = 0; k < LONG; k++) { var m = LIB.major(hour * LONG + k); if (!taken[m[0]]) list.push({ title: m[0], lines: m[1] }); }
+    return list;
   }
 
   /* Eight an hour: one for the editor, one for rimidar by name, and six for the editors and producers together. */
@@ -744,7 +745,13 @@
   var hours = {};
   function order(hour) {
     if (hours[hour]) return hours[hour];
-    var pieces = [], mains = {}, t = START, n = 0, sinks = 0, short = 0, jabs = 0;
+    var pieces = [], mains = {}, t = START, n = 0, sinks = 0, jabs = 0, small = 0, remarks = 0, long = longs(hour);
+    function minor() { return { title: 'In passing', lines: LIB.minor(hour * 160 + small++) }; }
+    function filler() {
+      var turn = TURNS[n++ % TURNS.length];
+      if (turn === 'major' && long.length) return long.shift();
+      return turn === 'remark' ? { title: 'In passing', lines: REMARKS[(hour * 32 + remarks++) % REMARKS.length] } : minor();
+    }
     function put(c, lead) {
       var p = lay(hour + ':' + pieces.length, t, lead, c.title, c.lines, c.source);
       pieces.push(p);
@@ -753,8 +760,8 @@
     }
     function between(until) {
       while (t < until) {
-        var c = jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler(hour, n++);
-        for (var tries = 0; tries < 8 && t + length(c.lines) > DEVOTED; tries++) c = { title: 'In passing', lines: LIB.minor(hour * 120 + 90 + short++) };   // nearly time: something short
+        var c = jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler();
+        for (var tries = 0; tries < 8 && t + length(c.lines) > DEVOTED; tries++) c = minor();   // nearly time: something short
         if (t + length(c.lines) > DEVOTED) return;
         put(c, 0);
       }

@@ -723,6 +723,7 @@
 
   /* What goes between two briefings: short thoughts, a longer one now and then, and the host's remarks on itself. */
   var TURNS = ['minor', 'major', 'minor', 'remark', 'minor', 'major'];
+  var REVIEWS = [930, 2160];                // a part of the review at each
   var JABS = [420, 750, 1080, 1410, 1740, 2070, 2400, 2660];       // when the host turns on the editor
   var SINKS = [2486, 2600, 2720, 2850];     // from about 41:00 the host is losing heart, and says so
   var LONG = 40;                            // long ones kept for each hour: with a hundred subjects, one comes round again after two hours or more
@@ -732,6 +733,8 @@
     for (var k = 0; k < LONG; k++) { var m = LIB.major(hour * LONG + k); if (!taken[m[0]]) list.push({ title: m[0], lines: m[1] }); }
     return list;
   }
+
+  function reviewed(n) { var i = n % LIB.review.length; return { title: 'The Terror, reviewed: ' + (i + 1) + ' of ' + LIB.review.length, lines: LIB.review[i] }; }
 
   /* Eight an hour: one for the editor, one for rimidar by name, and six for the editors and producers together. */
   function jab(hour, n) {
@@ -745,7 +748,7 @@
   var hours = {};
   function order(hour) {
     if (hours[hour]) return hours[hour];
-    var pieces = [], mains = {}, t = START, n = 0, sinks = 0, jabs = 0, small = 0, remarks = 0, long = longs(hour);
+    var pieces = [], mains = {}, t = START, n = 0, sinks = 0, jabs = 0, reviews = 0, small = 0, remarks = 0, long = longs(hour);
     function minor() { return { title: 'In passing', lines: LIB.minor(hour * 160 + small++) }; }
     function filler() {
       var turn = TURNS[n++ % TURNS.length];
@@ -760,7 +763,7 @@
     }
     function between(until) {
       while (t < until) {
-        var c = jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler();
+        var c = reviews < REVIEWS.length && t >= REVIEWS[reviews] ? reviewed(hour * REVIEWS.length + reviews++) : jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler();
         for (var tries = 0; tries < 8 && t + length(c.lines) > DEVOTED; tries++) c = minor();   // nearly time: something short
         if (t + length(c.lines) > DEVOTED) return;
         put(c, 0);

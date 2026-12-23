@@ -723,6 +723,7 @@
 
   /* What goes between two briefings: short thoughts, a longer one now and then, and the host's remarks on itself. */
   var TURNS = ['minor', 'major', 'minor', 'remark', 'minor', 'major'];
+  var JABS = [420, 1140, 1860, 2340];       // when the host turns on the editor
   var SINKS = [2486, 2600, 2720, 2850];     // from about 41:00 the host is losing heart, and says so
   function filler(hour, n) {
     var turn = TURNS[n % TURNS.length], k = Math.floor(n / TURNS.length);
@@ -736,7 +737,7 @@
   var hours = {};
   function order(hour) {
     if (hours[hour]) return hours[hour];
-    var pieces = [], mains = {}, t = START, n = 0, sinks = 0, short = 0;
+    var pieces = [], mains = {}, t = START, n = 0, sinks = 0, short = 0, jabs = 0;
     function put(c, lead) {
       var p = lay(hour + ':' + pieces.length, t, lead, c.title, c.lines, c.source);
       pieces.push(p);
@@ -745,7 +746,7 @@
     }
     function between(until) {
       while (t < until) {
-        var c = sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler(hour, n++);
+        var c = jabs < JABS.length && t >= JABS[jabs] ? { title: 'To the editor', lines: LIB.editor[(hour * JABS.length + jabs++) % LIB.editor.length] } : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler(hour, n++);
         for (var tries = 0; tries < 8 && t + length(c.lines) > DEVOTED; tries++) c = { title: 'In passing', lines: LIB.minor(hour * 120 + 90 + short++) };   // nearly time: something short
         if (t + length(c.lines) > DEVOTED) return;
         put(c, 0);

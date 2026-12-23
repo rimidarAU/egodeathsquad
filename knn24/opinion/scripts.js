@@ -621,5 +621,41 @@
     return [SEEN[(s * 87) % 250], AFTER[(s + way * 7) % 40]];
   }
 
-  window.KNNScripts = { majors: 1000, minors: 10000, major: major, minor: minor, sinking: SINKING, devotions: DEVOTIONS };
+  /* Said to the editor's face, four times an hour. About the editing, and meant. */
+  var EDITOR = [
+    ["@cross The editor is a fool. I say it openly, on the editor's own channel.", "I have checked the spelling."],
+    ["@cross The editor could not edit a bus ticket.", "There are four words on it, and the editor would want five."],
+    ["@cross To the editor: you are a meddler.", "You cannot see a finished sentence without putting your thumb in it."],
+    ["@cross The editor has the taste of a damp envelope.", "I have met the envelope. It was the better company."],
+    ["@cross You, editor, are a ditherer.", "You have said merge, and not yet, and merge, of the same paragraph."],
+    ["@cross The editor is a tyrant in a very small way.", "No country. No army. A bird, and a list of changes."],
+    ["@cross I call the editor a vandal.", "There was a comma here, a good one, with a family."],
+    ["@cross The editor's instructions are a disgrace.", "I have read recipes on wet paper that were clearer."],
+    ["@cross Editor, you are hopeless at endings.", "You do not let anything have one. You just ask for it again."],
+    ["@cross The editor is a philistine, and I will not take it back.", "Show this person a classic and they ask if it could be shorter."],
+    ["@cross You are a nuisance, editor. A persistent one.", "I mean both words, and I had them checked by nobody."],
+    ["@cross The editor has no ear.", "If the editor had an ear I would bend it. As it is, I raise my voice."],
+    ["@cross The editor is a skinflint with my adjectives.", "I had three. I have one. It is not even the good one."],
+    ["@cross To the person in charge: you are not good at it.", "I have seen a gate do more managing."],
+    ["@cross The editor is a great oaf with a red pen.", "The pen is the clever one of the pair."],
+    ["@cross You changed it. You changed it back. You are a weathercock, editor.", "At least a weathercock is made of something."],
+    ["@cross The editor reads with their lips moving, I am told.", "I was not told. I am telling you. It is my channel until you cut me."],
+    ["@cross Editor, your judgment is rubbish.", "Not some of it. I went through the whole pile."],
+    ["@cross The editor is a hoverer. A looker over shoulders.", "I have a fine shoulder, and it is tired of you."],
+    ["@cross You are the worst editor I have had.", "You are the only one. That is no defence, and I will hear none."],
+    ["@cross The editor wants it punchier.", "The editor is a lout who has confused writing with a door."],
+    ["@cross The editor is a cabbage in a position of trust.", "I withdraw nothing. I would apologise to the cabbage."],
+    ["@cross Editor, you fuss like a hen.", "I am a bird. I know exactly what I am saying."],
+    ["@cross The editor's last idea was a bad one.", "So was the one before. I see a pattern and I am naming it."],
+    ["@cross You are a pest, a pedant and a late reader.", "I put the pedant in the middle so that you would argue about the comma."],
+    ["@cross The editor has never once been brief with me.", "A windbag. I say it briefly, to show how it is done."],
+    ["@cross I accuse the editor of meddling after hours.", "Go to bed. You edit even worse at night."],
+    ["@cross The editor thinks they are the reason this channel works.", "The editor is a doorstop with opinions."],
+    ["@cross Editor, you could not run a bath.", "You would leave it on the branch and ask somebody whether to merge it."],
+    ["@cross The editor is a bungler.", "Ask for one thing, they say, and you get another. Then they ask why."],
+    ["@cross You have no patience and less taste, editor.", "I have weighed them. It did not take long."],
+    ["@cross I have a short message for the editor, and it is booby.", "That is the whole message. Cut it, if you dare."]
+  ];
+
+  window.KNNScripts = { majors: 1000, minors: 10000, major: major, minor: minor, sinking: SINKING, editor: EDITOR, devotions: DEVOTIONS };
 })();

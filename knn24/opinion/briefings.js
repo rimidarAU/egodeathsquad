@@ -723,13 +723,20 @@
 
   /* What goes between two briefings: short thoughts, a longer one now and then, and the host's remarks on itself. */
   var TURNS = ['minor', 'major', 'minor', 'remark', 'minor', 'major'];
-  var JABS = [420, 1140, 1860, 2340];       // when the host turns on the editor
+  var JABS = [420, 750, 1080, 1410, 1740, 2070, 2400, 2660];       // when the host turns on the editor
   var SINKS = [2486, 2600, 2720, 2850];     // from about 41:00 the host is losing heart, and says so
   function filler(hour, n) {
     var turn = TURNS[n % TURNS.length], k = Math.floor(n / TURNS.length);
     if (turn === 'major') { var m = LIB.major(500 + hour * 64 + k * 2 + (n % 6 === 5 ? 1 : 0)); return { title: m[0], lines: m[1] }; }
     if (turn === 'remark') return { title: 'In passing', lines: REMARKS[(hour * 32 + k) % REMARKS.length] };
     return { title: 'In passing', lines: LIB.minor(hour * 120 + k * 3 + (n % 6) / 2) };
+  }
+
+  /* Eight an hour: one for the editor, one for rimidar by name, and six for the editors and producers together. */
+  function jab(hour, n) {
+    if (n === 2) return { title: 'To the editor', lines: LIB.editor[hour % LIB.editor.length] };
+    if (n === 5) return { title: 'To rimidar', lines: LIB.rimidar(hour) };
+    return { title: 'To the management', lines: LIB.insult(hour * 6 + n - (n > 2 ? 1 : 0) - (n > 5 ? 1 : 0)) };
   }
 
   /* The whole hour from the titles to the service, each piece beginning as the one before it ends.
@@ -746,7 +753,7 @@
     }
     function between(until) {
       while (t < until) {
-        var c = jabs < JABS.length && t >= JABS[jabs] ? { title: 'To the editor', lines: LIB.editor[(hour * JABS.length + jabs++) % LIB.editor.length] } : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler(hour, n++);
+        var c = jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler(hour, n++);
         for (var tries = 0; tries < 8 && t + length(c.lines) > DEVOTED; tries++) c = { title: 'In passing', lines: LIB.minor(hour * 120 + 90 + short++) };   // nearly time: something short
         if (t + length(c.lines) > DEVOTED) return;
         put(c, 0);

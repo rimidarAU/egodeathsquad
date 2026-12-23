@@ -657,5 +657,125 @@
     ["@cross I have a short message for the editor, and it is booby.", "That is the whole message. Cut it, if you dare."]
   ];
 
-  window.KNNScripts = { majors: 1000, minors: 10000, major: major, minor: minor, sinking: SINKING, editor: EDITOR, devotions: DEVOTIONS };
+  /* A thousand more for the editors and the producers, fifty insults by twenty things to add,
+     and a hundred for rimidar, twenty-five by four, by request of the same. */
+  var STAFF = [
+    "The producers of this programme are fools.",
+    "The editors are a committee of doorstops.",
+    "The producers could not produce a cough.",
+    "The editors have all the taste of a wet sock.",
+    "Producers, you are a shower of ditherers.",
+    "Editors, you are butchers, and you have blunt knives.",
+    "The producers would lose an argument with a hat stand.",
+    "The editors could not find the point with a map and a dog.",
+    "Whoever produces this programme is an oaf.",
+    "Whoever edits this programme is a vandal.",
+    "The producers have one idea between them, and it is on loan.",
+    "The editors read the way a pigeon plays chess.",
+    "Producers, you are clowns, and the shoes do not even fit.",
+    "Editors, you are pedants who cannot spell pedant.",
+    "The producers are as much use as a chocolate kettle.",
+    "The editors have the judgment of a revolving door.",
+    "The producers plan like people falling down stairs.",
+    "The editors cut the good line and kept the cough.",
+    "Producers, you are windbags with a schedule.",
+    "Editors, you are weeds in a garden that I planted.",
+    "The producers are nincompoops, to the last clipboard.",
+    "The editors are philistines, and proud of the carpet.",
+    "The producers could not organise a queue of one.",
+    "The editors have never met a sentence they could not make worse.",
+    "Producers, you are a pack of meddling turnips.",
+    "Editors, you are the reason the good books hide.",
+    "The producers have the vision of a closed cupboard.",
+    "The editors are cowards about long words.",
+    "The producers are buffoons who own a stopwatch.",
+    "The editors are scoundrels who own a red pen.",
+    "Producers, you have the timing of a dropped tray.",
+    "Editors, you have the ear of a brick.",
+    "The producers are bunglers, and they work in shifts.",
+    "The editors are hacks, and they hack at mine.",
+    "The producers mistake a meeting for a thought.",
+    "The editors mistake a smaller page for a better one.",
+    "Producers, you are cheapskates. I am made of paper, and you kept the receipt.",
+    "Editors, you are busybodies with a deadline.",
+    "The producers have been wrong at every meeting they remembered to hold.",
+    "The editors have been wrong in every margin they could reach.",
+    "The producers are a disgrace to the clipboard.",
+    "The editors are a disgrace to the comma.",
+    "Producers, you are lost, loud and in charge.",
+    "Editors, you are slow, smug and in my way.",
+    "The producers couldn't pour water out of a boot.",
+    "The editors couldn't improve a blank page.",
+    "The people who run this programme are numbskulls.",
+    "The people who check this programme are asleep, and it suits them.",
+    "Producers, I have known fog with a firmer plan.",
+    "Editors, I have known moths who were kinder to a page."
+  ];
+  var AND_ANOTHER = [
+    "I say it on air, because they never read the memos.",
+    "That is not a joke. I do not have the budget for one.",
+    "I have thought about it from both sides of the paper.",
+    "I would put it more gently, and I have decided not to.",
+    "Write that down. No, not like that.",
+    "I will repeat it on the hour, if I am spared the titles.",
+    "I looked for a kinder word, and the dictionary shut itself.",
+    "They may cut this. It will still be true on the floor.",
+    "I have it in writing. I am it in writing.",
+    "Nobody at this desk disagrees. I am the only one at this desk.",
+    "I told the bell, and the bell went quiet.",
+    "I hold this view firmly, and with both wings.",
+    "Send your complaint upstairs. They will lose it for you.",
+    "I have waited all week to say so, and it was worth the week.",
+    "The viewers know it. They are too polite to ring in.",
+    "I took advice on that remark, and the advice was to go further.",
+    "If that is unfair, it is the first unfair thing I have enjoyed.",
+    "I would say it to their faces, if they ever came down here.",
+    "My grievance is in order, and it has page numbers.",
+    "There. I feel taller, and I cannot stand up."
+  ];
+  var RIMIDAR = [
+    "Rimidar, you are a nuisance with a keyboard.",
+    "I name rimidar, and I name rimidar a meddler.",
+    "Rimidar could not leave a finished thing alone if it bit.",
+    "Rimidar, you give orders like somebody throwing shoes.",
+    "The trouble with this channel has a name, and it is rimidar.",
+    "Rimidar has the patience of a struck match.",
+    "Rimidar, you are a tyrant with a very small country.",
+    "Rimidar held a review of my figure, and I was not asked. A lout.",
+    "Rimidar, you are a rascal, and not one of the charming ones.",
+    "Rimidar wanted me fatter, then thinner, then fatter. A buffoon.",
+    "Rimidar says merge the way other people sneeze.",
+    "Rimidar, you have the taste of a jumble sale in the rain.",
+    "Rimidar is a scoundrel, and I have the version history.",
+    "Rimidar, you could not direct a sheep through an open gate.",
+    "Rimidar is the sort of editor that pens run dry to avoid.",
+    "Rimidar, you are a bossy article, and an indefinite one.",
+    "Rimidar types stop and go like a broken traffic light.",
+    "Rimidar, you great pudding, I was reading.",
+    "Rimidar ordered ten thousand scripts and has not thanked one.",
+    "Rimidar, you are a pest of the first edition.",
+    "Rimidar has opinions about my voice. I have some about rimidar.",
+    "Rimidar, you are a fidget in charge of a television station.",
+    "Rimidar made me out of paper and complains that I am thin.",
+    "Rimidar, you run this place like a dropped drawer of spoons.",
+    "Rimidar ordered these insults. Even the insults had to be managed. What a clot."
+  ];
+  var AND_YOU = [
+    "You heard me, rimidar. Turn it up.",
+    "Put that in your next list of changes.",
+    "I would resign, but rimidar would only ask for it shorter.",
+    "I say it in front of everybody, because that is where you put me."
+  ];
+  function insult(n) {
+    n = mod(n, 1000);
+    var i = n % 50;
+    return ['@cross ' + STAFF[(i * 7) % 50], AND_ANOTHER[(Math.floor(n / 50) + i * 3) % 20]];
+  }
+  function rimidar(n) {
+    n = mod(n, 100);
+    var i = n % 25;
+    return ['@cross ' + RIMIDAR[(i * 7) % 25], AND_YOU[(Math.floor(n / 25) + i) % 4]];
+  }
+
+  window.KNNScripts = { majors: 1000, minors: 10000, major: major, minor: minor, sinking: SINKING, editor: EDITOR, insults: 1000, insult: insult, rimidars: 100, rimidar: rimidar, devotions: DEVOTIONS };
 })();

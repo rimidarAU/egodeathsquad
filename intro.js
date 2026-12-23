@@ -396,12 +396,16 @@
   }
 
   /* ---------- the titles on a page ----------
-     options: set (the picture's frame), channel, track (the address of the music).
+     options: set (the picture's frame), channel, track (the address of the music), begin (called as the titles start).
      update(seconds past the hour, hour number) returns true while the titles are on. */
+  /* a moment from each scene of the opening (country, then landmark), and the first of the fast half */
+  var WARM = [0.8];
+  for (var w = 1; w < 8; w++) WARM.push(phrase(w) + 0.5, phrase(w) + PHRASE * 0.75);
+  WARM.push(DROP + 0.5, beat(8) + 0.5);
   function attach(options) {
     var set = options.set, channel = options.channel, end = channel === 'special' ? SPECIAL_END : LENGTH;
     var canvas = document.createElement('canvas'), spare = document.createElement('canvas'), audio = document.createElement('audio');
-    var on = false, started = false, clock = null, last = 0, rest = 0, lost = false, setAt = 0;
+    var on = false, started = false, clock = null, last = 0, rest = 0, lost = false, setAt = 0, due = null, warm = 0;
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', 'Opening titles');
     canvas.hidden = true;
@@ -427,7 +431,7 @@
       audio.muted = false;
       audio.volume = 1;
       audio.playbackRate = 1;
-      audio.currentTime = Math.max(0, now());
+      audio.currentTime = now() < 0.9 ? 0 : now();          // on the hour: from the first note
       var p = audio.play();
       if (p && p.catch) p.catch(function () { /* blocked, or stopped again */ });
     }
@@ -456,18 +460,46 @@
         try { audio.preservesPitch = false; audio.playbackRate = 1 - 0.7 * down; } catch (e) { /* the volume is enough */ }
       }
     }
+    function show(want) {
+      if (want === on) return;
+      on = want;
+      canvas.hidden = !on;
+      warm = 0;
+      rest = now() < 1 ? performance.now() + 150 : 0;      // the first picture is there already: let the music start before the next
+      if (on) { sound(); if (clock === null) clock = requestAnimationFrame(draw); } else { audio.pause(); if (window.KNNFootage) window.KNNFootage.stop(); }
+    }
+    /* The page looks at its clock only a few times a second. The titles have a timer of their own, so that nothing of
+       the first bar is lost. */
+    function onTheHour() {
+      due = null;
+      if (now() > 5) return;                      // a sleeping device: update() will see to it
+      show(true);
+      if (options.begin) options.begin();
+    }
+    /* The first drawing of a scene takes several times as long as the next. So, once the scenery is built and while the
+       closing card is still up, each scene of the opening is drawn once where nobody sees it, and the first picture last. */
+    function rehearse() {
+      var f = window.KNNFootage;
+      if (!f || f.dead() || warm > WARM.length) return;
+      size();
+      if (spare.width !== canvas.width || spare.height !== canvas.height) { spare.width = canvas.width; spare.height = canvas.height; }
+      var steady = f.steady;
+      f.steady = true;                            // these are not frames of a film: they say nothing about the device's speed
+      var first = warm === WARM.length;
+      try { frame(first ? canvas : spare, channel, first ? 0 : WARM[warm], Math.floor(Date.now() / 3600000) + 1, first ? spare : canvas); } catch (e) { /* it will be drawn when it is due */ }
+      f.steady = steady;
+      warm++;
+    }
     return {
       end: end,
       demands: demands,
       update: function (sec) {
-        var want = sec < end;
-        if (want !== on) {
-          on = want;
-          canvas.hidden = !on;
-          if (on) { sound(); if (clock === null) clock = requestAnimationFrame(draw); } else { audio.pause(); if (window.KNNFootage) window.KNNFootage.stop(); }
-        }
+        show(sec < end);
+        if (!on && sec > 3560 && started && audio.preload !== 'auto') { audio.preload = 'auto'; if (audio.readyState < 3 && audio.networkState !== 2) audio.load(); }
+        if (!on && sec > 3560 && due === null) due = setTimeout(onTheHour, 3600000 - Date.now() % 3600000 + 5);
         // in the last seconds of the hour the scenery is built, a piece at a time, so that the titles start smoothly
         if (!on && sec > 3565 && window.KNNFootage && !document.hidden) { window.KNNFootage.prepare(channel === 'opinion' ? REELS.opinion : REELS.news, false); if (channel === 'opinion') window.KNNFootage.prepare(REELS.book, true); }
+        if (!on && sec >= 3580 && sec < 3596 && !document.hidden) rehearse();
         // A slow start or a sleeping tab can leave the music well behind the clock, and a phone call can stop it.
         // Put that right, but not more than once in five seconds: every correction is itself a small gap.
         if (on && started && !lost && Date.now() - setAt > 5000 && !(channel === 'special' && sec > BREAK)) {

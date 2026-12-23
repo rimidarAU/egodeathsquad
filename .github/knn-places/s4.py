@@ -1,0 +1,112 @@
+from s3 import *
+def offices(name, lit=.45, power=2.5, wall='#2a3040', cell=(3.2, 3.6)):
+    """tall buildings seen from far off: a grid of windows, some of them lit"""
+    def f(n, l, p):
+        v, s = wallco(n, l); x = n.new('ShaderNodeSeparateXYZ'); l.new(v, x.inputs[0]); a, b = math_(n, l, 'DIVIDE', x.outputs[0], cell[0]), math_(n, l, 'DIVIDE', x.outputs[1], cell[1]); fa, fb = math_(n, l, 'FRACT', a), math_(n, l, 'FRACT', b); inn = math_(n, l, 'MULTIPLY', math_(n, l, 'MULTIPLY', math_(n, l, 'GREATER_THAN', fa, .16), math_(n, l, 'LESS_THAN', fa, .84)), math_(n, l, 'MULTIPLY', math_(n, l, 'GREATER_THAN', fb, .24), math_(n, l, 'LESS_THAN', fb, .80)))
+        g = n.new('ShaderNodeNewGeometry'); u = n.new('ShaderNodeSeparateXYZ'); l.new(g.outputs['Normal'], u.inputs[0]); inn = math_(n, l, 'MULTIPLY', inn, math_(n, l, 'LESS_THAN', u.outputs[2], .5)); c = n.new('ShaderNodeCombineXYZ'); l.new(math_(n, l, 'FLOOR', a), c.inputs[0]); l.new(math_(n, l, 'FLOOR', b), c.inputs[1]); w = n.new('ShaderNodeTexWhiteNoise'); l.new(c.outputs[0], w.inputs['Vector']); r = w.outputs['Value']
+        l.new(mixc(n, l, inn, rgb(wall), rgb('#0c1220')), p.inputs['Base Color']); l.new(mixc(n, l, inn, (.7,) * 3, (.08,) * 3), p.inputs['Roughness']); l.new(ramp(n, l, r, [(0, rgb('#ffb45c')), (lit, rgb('#ffe9c4'))]), p.inputs['Emission Color']); l.new(math_(n, l, 'MULTIPLY', math_(n, l, 'MULTIPLY', inn, math_(n, l, 'LESS_THAN', r, lit)), power), p.inputs['Emission Strength'])
+    return mat(name, f)
+def clocktower(b, H=52., night=False):
+    br = masonry('cbr', '#8a4a30', '#9f5a3a', .5, .16, .03, .5, grime=.4); st = masonry('cst', '#c9b48e', '#d8c6a2', 1.0, .5, .015, .4, grime=.45); sl = tiles('csl', ('#2f3540', '#3b424e', '#22262e')); gl = panes('ctg', .8, power=1.1); go = gilt(); fc = glow('face', '#ffe7b8', 1.15 if night else 1.5); blk = plain('hand', '#15120f', .4); w = 7.2; B_ = H * .62
+    b.box(0, 0, -2, w + 3.2, w + 3.2, 4.2, st); b.box(0, 0, 2.2, w + 2.0, w + 2.0, 2.0, st, taper=.9); b.box(0, 0, 4, w, w, B_ - 4, br); [b.box(sx * w / 2, sy * w / 2, 4, 1.5, 1.5, B_ + 9 - 4, st) for sx in (-1, 1) for sy in (-1, 1)]
+    for z in (12, 21, B_ - .8): b.box(0, 0, z, w + 1.8, w + 1.8, .7, st)
+    for k in range(4):
+        a = k * math.pi / 2 - math.pi / 2; c, s = math.cos(a), math.sin(a); [b.win(c * w / 2, s * w / 2, z, 1.2, 4.2, a, gl, st, (1, 3), arch=True) for z in (6.2, 14.5, 23.2)]
+    zf = B_ - .1; cw = w + 1.2; b.box(0, 0, zf, cw, cw, 8.6, st); zc = zf + 4.4
+    for k in range(4):
+        a = k * math.pi / 2 - math.pi / 2; o = Vector((math.cos(a), math.sin(a), 0)); u = Vector((-math.sin(a), math.cos(a), 0)); up = Vector((0, 0, 1)); q = o * (cw / 2) + Vector((0, 0, zc)); ring = lambda r, d, n=64: [tuple(q + o * d + u * math.cos(i / n * 6.283) * r + up * math.sin(i / n * 6.283) * r) for i in range(n)]
+        b.poly(ring(3.35, .06), fc); b.put(ring(3.35, .05) + ring(3.75, .05) + ring(3.75, .4) + ring(3.35, .4), [(j * 64 + i, j * 64 + (i + 1) % 64, (j + 1) * 64 + (i + 1) % 64, (j + 1) * 64 + i) for j in range(3) for i in range(64)], go)
+        def bar(r0, r1, ang, ww, d=.14): t = u * math.sin(ang) + up * math.cos(ang); n_ = u * math.cos(ang) - up * math.sin(ang); b.poly([tuple(q + o * d + t * r + n_ * s) for r, s in ((r0, -ww), (r0, ww), (r1, ww), (r1, -ww))], blk)
+        [bar(2.55 if i % 3 else 2.3, 3.1, i / 12 * 6.283, .10 if i % 3 else .17) for i in range(12)]; bar(-.5, 1.85, .0, .20, .2); bar(-.7, 2.8, .02, .12, .24)
+    z = zf + 8.6; b.box(0, 0, z, cw + 1.8, cw + 1.8, .8, st); z += .8; lamp = glow('bell', '#ffb765', 2.6 if night else 2.6)
+    for sx in (-1, 1):
+        for sy in (-1, 1): b.box(sx * 3.2, sy * 3.2, z, 1.5, 1.5, 6.6, st)
+    for k in range(4): a = k * math.pi / 2; c, s = math.cos(a), math.sin(a); [b.box(c * 3.3 - s * t, s * 3.3 + c * t, z, .5, .5, 6., st, a) for t in (-.95, .95)]
+    b.box(0, 0, z, 1.6, 1.6, .5, lamp); b.lathe([(1.5, z + 2.2), (1.35, z + 2.6), (.9, z + 4.), (.6, z + 4.6), (0, z + 4.8)], go, 24, curve=True); b.box(0, 0, z + 5.8, cw + .2, cw + .2, .9, st); b.box(0, 0, z + 6.7, cw + 1.6, cw + 1.6, .5, st); z += 7.2; e = cw / 2 + .5; b.put([(-e, -e, z), (e, -e, z), (e, e, z), (-e, e, z), (-e * .62, -e * .62, z + 4), (e * .62, -e * .62, z + 4), (e * .62, e * .62, z + 4), (-e * .62, e * .62, z + 4), (0, 0, z + 21)], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 8), (5, 6, 8), (6, 7, 8), (7, 4, 8)], sl); b.lathe([(.4 * math.sin(t), z + 21.2 - .4 * math.cos(t)) for t in np.linspace(0, 3.14, 10)], go, 16, curve=True); b.tube([(0, 0, z + 21), (0, 0, z + 24.5)], .08, go)
+    for sx in (-1, 1):
+        for sy in (-1, 1): b.put([(sx * e + dx, sy * e + dy, z) for dx, dy in ((-.7, -.7), (.7, -.7), (.7, .7), (-.7, .7))] + [(sx * e, sy * e, z + 4.6)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], st)
+def protos(lit, power, cols, roofs, hs=((9, 8, 9, 3), (11, 8, 11, 3), (8, 8, 12, 4), (12, 9, 8, 2), (10, 8, 10, 3), (9, 9, 13, 4)), base=3, shut=True):
+    gl = panes('pg', lit, power=power); fr = plain('pf', '#e4ddcf'); ch = masonry('pch', '#8a4a34', '#9b5a40', .25, .09); w = plaster('pw', cols, .45); sh = [plain('ps%d' % i, c, .6) for i, c in enumerate(('#33523f', '#3a5166', '#6b4a33'))]; return [house(40 + i, *h, w, tiles('pr%d' % i, roofs[i % len(roofs)]), gl, fr, .75, sh[i % 3] if shut else None, 'x' if i % 2 else 'y', ch).build('proto%d' % i) for i, h in enumerate(hs)]
+RED = [('#96412a', '#aa5236', '#54301f'), ('#8a3a26', '#9c4a30', '#4a2a20'), ('#a3553a', '#b56a48', '#5c3726')]
+def town(name, P, pr):
+    P = np.asarray(P, float); q = np.arange(len(P)) % len(pr); rng = np.random.default_rng(1); rng.shuffle(q); [scatter('%s%d' % (name, i), P[q == i], o) for i, o in enumerate(pr)]
+def scene_terraces():
+    sky(12, 126, .20, 1.8, clouds=.64, seed=6.9, cscale=(.55, .8, 1), ctint=(1., .72, .56), cpow=4.4, sunpow=7., suncol=(1., .62, .36)); C.scene.view_settings.exposure = .2
+    sea('#0e2a3a', .40, scale=.22); n = 900; X0, X1, Y0, Y1 = -900, 900, -20, 1780; X, Y = np.meshgrid(np.linspace(X0, X1, n), np.linspace(Y1, Y0, n)); f = fbm(X * .004, Y * .004, 2, 5); sl = Y - 14 * np.sin(X / 90.) - 10 * f; Z = 7 * ss(-4, 10, sl) - 4 + 150 * ss(20, 520, sl + .20 * X) * (1 + .3 * f) + 420 * ss(420, 1500, sl) * (.45 + .9 * np.clip(fbm(X * .0022, Y * .0022, 5, 8, .52, 2, True), 0, 1.2)) + 2 * fbm(X * .03, Y * .03, 1, 5); grid('hill', X0, X1, Y0, Y1, Z, earth('tg', ('#5b5a2c', '#a08c4c'), ('#5a483a', '#a78b72'), .05, (.62, .77), bd=2.5)); S = lambda x, y: sample(Z, X0, X1, Y0, Y1, x, y)
+    rng = np.random.default_rng(8); P = []
+    for row in range(17):
+        y0 = 30 + row * 17.5; x = -150 + row * 3 + rng.uniform(0, 8) + 40 * (row / 17) ** 2; lim = 175 - row * 4
+        while x < lim:
+            y = y0 + 14 * math.sin(x / 90.) + rng.uniform(-2.5, 2.5)
+            if rng.random() < .90 and math.hypot(x - 12, y - 170) > 17: P.append((x, y, float(S(x, y - 3)) + .4, rng.uniform(.88, 1.08), rng.normal(0, .10)))
+            x += rng.uniform(10.5, 14.5)
+    P = np.array(P); print('houses', len(P)); pr = protos(.22, 1.6, ['#f0e8d8', '#e9dcc2', '#f2ece0', '#e6cfae', '#efe3d0', '#dcb493'], RED); town('town', P, pr)
+    b = B(); wl = plaster('chw', ['#efe5d0'], .4); st = masonry('chs', '#c9b48e', '#d8c6a2', 1., .5); gl = panes('chg', .9, power=1.6); rf = tiles('chr', RED[0]); fr = plain('chf', '#e4ddcf'); z = float(S(12, 166)); b.at(12, 172, z, 0); b.box(0, 0, -6, 11, 24, 17, wl); b.gable(0, 0, 11, 11, 24, 4.2, rf, wl, .5, 'y'); [b.win(s * 5.5, -8 + i * 5, 3.5, 1.4, 4.4, 0 if s > 0 else math.pi, gl, st, (1, 2), arch=True) for s in (-1, 1) for i in range(4)]; b.win(0, -12, 0, 2.4, 4.6, -math.pi / 2, fr, st, (1, 1), False, arch=True); b.lathe([(0, 0)] * 2, st, 3); b.box(-9, -8, -6, 6, 6, 33, wl); [b.box(-9, -8, h, 6.8, 6.8, .5, st) for h in (13, 21, 27)]; [b.win(-9 + math.cos(a) * 3, -8 + math.sin(a) * 3, 22.2, 2.2, 4., a, gl, st, (0, 0), arch=True) for a in np.arange(4) * math.pi / 2]; b.hip(-9, -8, 27.5, 6, 6, 5.5, rf); b.at()
+    quay = masonry('tq', '#8a7c68', '#a0917a', 1.4, .6, .02, .6, grime=.6); [b.box(-170 + i * 10, 11 + 14 * math.sin((-170 + i * 10) / 90.), -5, 10.6, 9, 7.4, quay, math.atan(14 / 90. * math.cos((-170 + i * 10) / 90.))) for i in range(37)]; b.build('church')
+    lc = leafmat('cy', '#1c2f1a', '#40552a', .2); lb = leafmat('lv', '#3f4c22', '#84823e', .35); tr = bark(); k = 60000; x, y = rng.uniform(X0, X1, k), rng.uniform(24, 1300, k); from scipy.spatial import cKDTree; near = cKDTree(P[:, :2]).query(np.c_[x, y])[0]; w = fbm(x * .008, y * .008, 2, 4); m = (near > 8.5) & (((near < 26) & (rng.random(k) < .28)) | ((w > .06) & (rng.random(k) < .42))); Q = np.c_[x, y, S(x, y) - .4, rng.uniform(5, 10, k), rng.random(k) * 6][m]; print('trees', len(Q)); i = rng.random(len(Q)); woods('t', Q[i > .3], [leafy(1, lb, tr, 26, 150), leafy(2, lb, tr, 26, 150)]); Q[:, 3] *= 1.3; scatter('cy', Q[i <= .3], cypress(1, lc, tr, 2600))
+    so = sailboat(plain('hr', '#7a1f1a', .4), plain('sail', '#eee0c8', .9, 0, .03), plain('wd', '#6b4a2e', .6)).build(); put(so, (-22, -46, 0, .5, 1.1), (52, -12, 0, 2.8, .9), (-88, -10, 0, .3, .9), (104, -30, 0, 2.6, 1.0)); haze(.00020, rgb('#ffc9a6'), 5000, 600); return dict(w=((-46, -150, 34), (14, 120, 52), 56), t=((-8, -170, 34), (10, 120, 62), 40))
+def scene_fountain():
+    sky(.6, 24, .27, 2.4, clouds=.60, seed=4.9, cscale=(.6, .8, 1), ctint=(.95, .42, .56), cpow=.42, sunpow=.55, suncol=(.60, .62, 1.), lamp=(40, 150), sunsize=6.); C.scene.view_settings.exposure = .75
+    st = masonry('fst', '#cdbd9d', '#dccfb2', .8, .45, .008, .25, grime=.5); pav = masonry('fpv', '#8a7a66', '#a08f79', .55, .55, .04, .5, grime=.3); wl = plaster('fwl', ['#d9a27c'], .35); rf = tiles('frf', RED[1]); gl = panes('fgl', .72, power=1.5); fr = plain('ffr', '#ece2d0'); cu = copper(); go = gilt(); b = B(); b.box(0, 20, -.5, 240, 220, .5, pav)
+    # the crescent: an arcade below, two floors of windows above
+    N = 26; R = 46.; a0, a1 = math.radians(-14), math.radians(194); da = (a1 - a0) / N; cyy = 8.; bay = 2 * R * math.tan(da / 2); warm = glow('warm', '#ffb56a', .8); din = plain('din', '#6b4632', .8)
+    for i in range(N):
+        a = a0 + (i + .5) * da; M = Matrix.Translation((math.cos(a) * R, cyy + math.sin(a) * R, 0)) @ Matrix.Rotation(a - math.pi / 2, 4, 'Z'); b.M = M @ Matrix.Translation((-bay / 2, 0, 0)) ; b.arcade(1, bay, 1.4, 4.0, 7.2, 1.2, st, seg=14); b.M = M; b.box(0, 5, 0, bay * 1.12, .4, 7.2, din); b.win(0, 4.8, 0, 2.6, 4.4, -math.pi / 2, gl, fr, (1, 2), False); b.box(0, 2.6, 6.9, bay * 1.1, 5.2, .3, din); b.box(0, 2.4, 6.6, .5, .5, .3, glow('lampin', '#ffc27d', 26)); b.box(0, 3.4, 7.2, bay * 1.09, 7.6, 9.6, wl); b.box(0, -.45, 7.2, bay * 1.02, .5, .5, st); b.box(0, -.5, 11.8, bay * 1.02, .4, .3, st); b.box(0, -.6, 16.5, bay * 1.03, .8, .6, st)
+        [b.win(sx * bay / 4, -.4, z, 1.35, 2.7 if z < 10 else 2.3, -math.pi / 2, gl, fr, (1, 2), True, plain('fsh', '#4a5a48', .6)) for sx in (-1, 1) for z in (8.4, 12.8)]; b.put([(-bay * .55, -1.0, 17.0), (bay * .55, -1.0, 17.0), (bay * .62, 7.6, 21.6), (-bay * .62, 7.6, 21.6)], [(0, 1, 2, 3)], rf)
+        if i % 3 == 0: b.box(bay * .3, 5.2, 18, 1., 1., 5., masonry('fch', '#8a4a34', '#9b5a40', .25, .09))
+    b.at()
+    # the fountain itself
+    wt = mat('fwater', lambda n, l, p: (setattr(p.inputs['Base Color'], 'default_value', (.02, .09, .11, 1)), setattr(p.inputs['Roughness'], 'default_value', .05), bump(n, l, p, noise(n, l, 5., 5, .6, pos(n)), .5, .05))); b.lathe([(11.4, 0), (11.4, .25), (10.9, .25), (10.9, .5), (10.2, .55), (10.1, 1.25), (10.5, 1.4), (10.5, 1.7), (9.5, 1.7), (9.5, .4)], st, 128); b.lathe([(9.6, 1.35), (0, 1.35)], wt, 64)
+    prof = lambda s, z: [(x * s, z + y * s) for x, y in ((1.7, 0), (1.7, .3), (1.25, .5), (.8, 1.0), (.62, 1.8), (.75, 2.5), (1.05, 2.8), (1.6, 3.05), (3.1, 3.5), (4.3, 4.15), (4.65, 4.5), (4.7, 4.75), (4.45, 4.75), (4.35, 4.5), (3.9, 4.35))]
+    b.lathe([(3.2, .4), (3.2, 1.6), (2.6, 1.9)], st, 64); b.lathe(prof(1.0, 1.9), st, 96, curve=True, flute=0); b.lathe([(4.3, 6.45), (0, 6.45)], wt, 64); b.lathe(prof(.56, 6.3), st, 80, curve=True); b.lathe([(2.4, 8.85), (0, 8.85)], wt, 48); b.lathe([(.95, 8.7), (.95, 9.0), (.6, 9.2), (.55, 9.9), (.8, 10.1), (.8, 10.3)], go, 40)
+    z = 10.3; robe = [(.72, 0), (.70, .5), (.56, 1.4), (.46, 2.2), (.44, 2.7), (.52, 3.2), (.50, 3.55), (.34, 3.75), (.15, 3.85), (.13, 4.0)]; b.lathe([(r, z + h) for r, h in robe], cu, 30, curve=True, flute=.10); b.lathe([(.25 * math.sin(t), z + 4.27 - .30 * math.cos(t)) for t in np.linspace(0, 3.14, 14)], cu, 24, curve=True); b.tube([(.42, 0, z + 3.5), (.66, -.05, z + 4.3), (.62, -.08, z + 5.35)], .115, cu, 12); b.tube([(-.42, 0, z + 3.5), (-.78, -.1, z + 2.8), (-.60, -.35, z + 2.2)], .115, cu, 12); b.lathe([(.05, z + 5.3), (.22, z + 5.45), (.24, z + 5.55), (.05, z + 5.55)], go, 16, .62, -.08); b.lathe([(.38 * math.sin(t), z + 5.9 - .38 * math.cos(t)) for t in np.linspace(0, 3.14, 14)], glow('globe', '#ffe3ad', 9), 24, .62, -.08, curve=True)
+    b.build('square'); spray = mat('spray', lambda n, l, p: (setattr(p.inputs['Base Color'], 'default_value', (.85, .92, 1., 1)), setattr(p.inputs['Roughness'], 'default_value', .2), setattr(p.inputs['Alpha'], 'default_value', .55), setattr(p.inputs['Emission Color'], 'default_value', (1., .86, .7, 1)), setattr(p.inputs['Emission Strength'], 'default_value', .16))); rng = np.random.default_rng(3); V = []; 
+    def arc(p0, v, t1, n, sp, sz):
+        t = rng.random(n) ** .8 * t1; q = np.array(p0) + np.outer(t, v); q[:, 2] -= 4.9 * t * t; q += rng.normal(0, sp, (n, 3)) * (t / t1 + .15)[:, None]; V.append(np.c_[q, rng.uniform(.4, 1.5, n) * sz])
+    for i in range(56): a = i / 56 * 6.283; c, s = math.cos(a), math.sin(a); arc((c * 4.68, s * 4.68, 6.62), (c * .55, s * .55, .1), 1.02, 420, .03, .022)
+    for i in range(30): a = i / 30 * 6.283; c, s = math.cos(a), math.sin(a); arc((c * 2.62, s * 2.62, 8.95), (c * .5, s * .5, .1), .68, 300, .025, .02)
+    for i in range(20): a = (i + .5) / 20 * 6.283; c, s = math.cos(a), math.sin(a); arc((c * 9., s * 9., 1.4), (-c * 3.4, -s * 3.4, 6.6), 1.38, 900, .05, .024)
+    q = np.concatenate(V); o = np.array([[1, 0, -.7], [-1, 0, -.7], [0, 1, .7], [0, -1, .7]]) * .7; v = (q[:, None, :3] + o[None] * q[:, None, 3:] * np.array([1, 1, 2.4])).reshape(-1, 3); i = np.arange(len(q))[:, None] * 4; raw('spray', v, np.concatenate([i + np.array(f) for f in ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))]), spray, k=3)
+    b = B(); iron = plain('iron', '#20262b', .45, .6); [(b.lathe([(.3, 0), (.18, .5), (.08, .7), (.07, 4.), (.18, 4.2)], iron, 14, x, y), b.lathe([(.12, 4.2), (.32, 4.4), (.36, 5.), (.05, 5.5)], glow('lm', '#ffd08a', 5), 12, x, y)) for x, y in [(math.cos(a) * 23, 8 + math.sin(a) * 23) for a in np.radians((-20, 15, 50, 90, 130, 165, 200))]]; b.build('lamps')
+    lb = leafmat('lv', '#2f4a1c', '#75883a', .4); tr = bark(); scatter('t', np.array([(math.cos(a) * 31, 8 + math.sin(a) * 31, 0, 8.5 + (i % 3), i) for i, a in enumerate(np.radians((-6, 22, 158, 186)))]), leafy(2, lb, tr, 46, 360, size=.014))
+    for x, y, zz, e, r in ((0, -7.5, 1.6, 260, .4), (6.5, 3, 1.6, 200, .4), (-6.5, 3, 1.6, 200, .4), (0, -2.8, 7.0, 90, .3)): L = bpy.data.lights.new('p', 'POINT'); L.energy = e; L.color = (1., .74, .46); L.shadow_soft_size = r; o = bpy.data.objects.new('p', L); o.visible_camera = o.visible_glossy = False; o.location = (x, y, zz); C.collection.objects.link(o)
+    return dict(w=((3.4, -30, 4.4), (1.8, 0, 8.6), 56), t=((1.5, -40, 4.2), (.3, 0, 9.4), 36))
+def city(night):
+    """streets of red roofs round a square, the river, and the towers of the new town"""
+    rng = np.random.default_rng(12); rv = lambda x: 210 + .22 * x + 26 * np.sin(x / 130.); P = []; ang = .32; c_, s_ = math.cos(ang), math.sin(ang); lamps = []
+    for bx in range(-13, 14):
+        for by in range(-6, 24):
+            ox, oy = bx * 47 + rng.uniform(-3, 3), by * 39 + rng.uniform(-2, 2)
+            for i in range(3):
+                for sd, tn in ((-1, 0), (1, math.pi)): P.append((ox + (i - 1) * 11.3, oy + sd * 9.6, tn))
+            for sd in (-1, 1): P.append((ox + sd * 19.4, oy, math.pi / 2 * sd))
+            lamps += [(ox - 23, oy - 19), (ox, oy - 19)]
+    P = np.array(P); x, y = P[:, 0] * c_ - P[:, 1] * s_, P[:, 0] * s_ + P[:, 1] * c_; m = (np.hypot(x, y) > 32) & (abs(y - rv(x)) > 34) & (y > -150) & (y < 760) & ~((x > 40) & (y > rv(x) + 30) & (np.hypot(x - 230, y - 520) < 210)); Q = np.c_[x, y, 0 * x, rng.uniform(.9, 1.12, len(x)), P[:, 2] + ang + rng.normal(0, .03, len(x))][m]; print('houses', len(Q)); pr = protos(.46 if night else .34, 1.0 if night else 1.25, ['#d9c7a4', '#c98f6a', '#e3d6ba', '#b9785a', '#d3b27e', '#a9b0a6'], RED, shut=False); town('town', Q, pr); la = np.array(lamps); lx, ly = la[:, 0] * c_ - la[:, 1] * s_, la[:, 0] * s_ + la[:, 1] * c_; m = (np.hypot(lx, ly) > 28) & (abs(ly - rv(lx)) > 26) & (ly > -140) & (ly < 420) & (abs(lx) < 420); bb = B(); bb.tube([(0, 0, 0), (0, 0, 4.6)], .07, plain('iron', '#20262b', .45, .6)); bb.lathe([(.12, 4.6), (.40, 4.8), (.44, 5.4), (.05, 5.9)], glow('lm', '#ffb866', 14 if night else 9), 8); scatter('lamps', np.c_[lx, ly, 0 * lx, 0 * lx + 1, 0 * lx][m], bb.build('lampost'))
+    # ground, square and river
+    b = B(); rd = masonry('road', '#4a443e', '#5a534a', .4, .4, .05, .4); b.box(0, 300, -1, 1700, 1100, 1., rd); [b.poly([(xx, rv(xx) - 25, .06), (xx + 20, rv(xx + 20) - 25, .06), (xx + 20, rv(xx + 20) + 25, .06), (xx, rv(xx) + 25, .06)], WAT) for WAT in [mat('river', lambda n, l, p: (setattr(p.inputs['Base Color'], 'default_value', (.02, .04, .06, 1)), setattr(p.inputs['Roughness'], 'default_value', .08), bump(n, l, p, noise(n, l, .5, 5, .6, pos(n)), .3, .3)))] for xx in range(-800, 800, 20)]; st = masonry('qs', '#a3947a', '#b5a68b', 1.2, .5); [b.box(xx, rv(xx) + s * 25.5, 0, 20.5, 1, 1.6, st, .22 + 26 / 130 * math.cos(xx / 130.)) for xx in range(-790, 800, 20) for s in (-1, 1)]
+    for xx in (-120, 40, 230): b.at(xx, float(rv(xx)) - 27, 0, math.pi / 2 + .2); b.arcade(3, 18, 3, 1.0, 9.0, 9, st, z0=-1); b.box(27, 0, 9.0, 56, 10, .5, st); [b.box(27, q * 4.8, 9.5, 56, .5, 1.1, st) for q in (-1, 1)]
+    b.at(); b.lathe([(29, 0), (29, .12), (0, .12)], masonry('sq', '#9a8a72', '#b0a088', .8, .8, .03), 80); [b.lathe([(13 + i * .6, .65 - i * .18), (13 + i * .6, .1)], st, 64) for i in range(3)]; b.lathe([(13, .65), (0, .65)], st, 64); b.at(0, 0, .6, -.12); clocktower(b, night=night); b.at()
+    # new town across the river
+    of = [offices('of%d' % i, .40 if night else .34, 0.62 if night else .60, c) for i, c in enumerate(('#2a3040', '#3b3a40', '#24303c', '#443a38'))]; r2 = random.Random(3)
+    for i in range(74):
+        a = r2.random() * 6.283; rr = 235 * r2.random() ** .6; x, y = 230 + math.cos(a) * rr * 1.15, 520 + math.sin(a) * rr * .8
+        if y < rv(x) + 44: continue
+        h = 34 + 165 * math.exp(-(rr / 135) ** 2) * r2.random() ** .8 + r2.uniform(0, 30); w, d = r2.uniform(15, 25), r2.uniform(15, 25); m = r2.choice(of); b.box(x, y, 0, w, d, h * .72, m, ang); b.box(x, y, h * .72, w * .78, d * .78, h * .2, m, ang); b.box(x, y, h * .92, w * .5, d * .5, h * .08, m, ang)
+        if h > 90: b.tube([(x, y, h), (x, y, h + 18)], .35, plain('mast', '#33363c', .4, .7)); b.lathe([(.9, h + 18), (.9, h + 19), (0, h + 19)], glow('beacon', '#ff3a24', 40), 8, x, y)
+    for i in range(900): x, y = r2.uniform(-1100, 1100), r2.uniform(740, 1500); h = r2.uniform(8, 22) + (r2.random() < .08) * r2.uniform(10, 40); b.box(x, y, 0, r2.uniform(12, 30), r2.uniform(12, 30), h, r2.choice(of), ang)
+    b.build('city'); lb = leafmat('lv', '#2f421c', '#6d7a38', .35); tr = bark(); a = rng.random(26) * 6.283; k = 420; xx = rng.uniform(-420, 420, k); yy = rv(xx) + rng.choice((-1, 1), k) * rng.uniform(29, 32, k); T = np.r_[np.c_[np.cos(a) * 25.5, np.sin(a) * 25.5], np.c_[xx, yy]]; woods('t', np.c_[T, 0 * T[:, 0], rng.uniform(6, 9.5, len(T)), rng.random(len(T)) * 6], [leafy(1, lb, tr, 30, 200), leafy(2, lb, tr, 30, 200)]); return rng
+def sign(x, y, z, k, rz):
+    """KNN 24 on a rooftop, in lights"""
+    c = bpy.data.curves.new('sign', 'FONT'); c.body = 'KNN 24'; c.extrude = .12; c.size = k; c.align_x = 'CENTER'; o = bpy.data.objects.new('sign', c); C.collection.objects.link(o); o.location = (x, y, z); o.rotation_euler = (math.pi / 2, 0, rz); c.materials.append(glow('neon', '#ffd23f', 7)); b = B(); ir = plain('iron', '#20262b', .45, .6); b.at(x, y, z, rz); [b.tube([(i * k * .55, .3, -4), (i * k * .55, .3, k * .75)], .09, ir) for i in range(-3, 4)]; b.tube([(-k * 1.8, .3, -.1), (k * 1.8, .3, -.1)], .09, ir); b.build('frame')
+def scene_capital():
+    sky(3.5, 30, .32, 2.6, clouds=.62, seed=3.1, cscale=(.5, .8, 1), ctint=(1., .58, .50), cpow=2.6, sunpow=3.4, suncol=(1., .52, .32), lamp=(9, 76), sunsize=2.); C.scene.view_settings.exposure = .25; city(False); sys.argv[5] == 'w' and sign(46, 12, 17, 6.5, -.30); haze(.00042, rgb('#ffb79c'), 4600, 220); return dict(w=((-46, -138, 62), (34, 120, 30), 56), t=((-6, -150, 62), (24, 120, 40), 38))
+def scene_tower():
+    sky(-3, 200, 1.2, 1., clouds=.5, seed=8.8, cscale=(.6, .8, 1), ctint=(.35, .42, .75), cpow=.10, sunpow=.42, suncol=(.50, .62, 1.), lamp=(38, 130), sunsize=1.); C.scene.view_settings.exposure = 1.05; city(True); haze(.0006, rgb('#6f86c9'), 4600, 200)
+    for x, y, e in ((9, -14, 1500), (-11, -13, 1500), (13, 8, 1000)): L = bpy.data.lights.new('sp', 'SPOT'); L.energy = e * 6; L.color = (1., .70, .40); L.spot_size = 1.0; L.shadow_soft_size = .5; o = bpy.data.objects.new('sp', L); o.location = (x, y, 1.5); o.rotation_euler = (Vector((0, 0, 30)) - o.location).to_track_quat('-Z', 'Y').to_euler(); C.collection.objects.link(o)
+    return dict(w=((-24, -70, 36), (9, 0, 38.), 56), t=((-20, -78, 33), (1, 0, 37.), 38))
+
+CAP = dict(w=((-46, -138, 62), (34, 120, 30), 56), t=((-6, -150, 62), (24, 120, 40), 38))
+def scene_capitalday():
+    sky(48, 120, .10, .8, clouds=.62, seed=3.1, cscale=(.5, .8, 1), cpow=8.5, sunpow=6.5, suncol=(1., .93, .82)); C.scene.view_settings.exposure = .0; city(False); sys.argv[5] == 'w' and sign(46, 12, 17, 6.5, -.30); haze(.00026, rgb('#cfdff0'), 4600, 220); return CAP
+def scene_capitalnight():
+    sky(-3, 200, 1.1, 1., clouds=.5, seed=3.1, cscale=(.5, .8, 1), ctint=(.35, .42, .75), cpow=.10, sunpow=.42, suncol=(.50, .62, 1.), lamp=(38, 130), sunsize=1.); C.scene.view_settings.exposure = 1.05; city(True); sys.argv[5] == 'w' and sign(46, 12, 17, 6.5, -.30); haze(.0006, rgb('#6f86c9'), 4600, 200); return CAP

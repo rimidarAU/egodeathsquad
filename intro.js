@@ -498,7 +498,7 @@
         if (!on && sec > 3560 && started && audio.preload !== 'auto') { audio.preload = 'auto'; if (audio.readyState < 3 && audio.networkState !== 2) audio.load(); }
         if (!on && sec > 3560 && due === null) due = setTimeout(onTheHour, 3600000 - Date.now() % 3600000 + 5);
         // in the last seconds of the hour the scenery is built, a piece at a time, so that the titles start smoothly
-        if (!on && sec > 3565 && window.KNNFootage && !document.hidden) { window.KNNFootage.prepare(channel === 'opinion' ? REELS.opinion : REELS.news, false); if (channel === 'opinion') window.KNNFootage.prepare(REELS.book, true); }
+        if (!on && sec > 3565 && window.KNNFootage && !document.hidden) { var upright = set.clientHeight > set.clientWidth; window.KNNFootage.prepare(channel === 'opinion' ? REELS.opinion : REELS.news, false, upright); if (channel === 'opinion') window.KNNFootage.prepare(REELS.book, true, upright); }
         if (!on && sec >= 3580 && sec < 3596 && !document.hidden) rehearse();
         // A slow start or a sleeping tab can leave the music well behind the clock, and a phone call can stop it.
         // Put that right, but not more than once in five seconds: every correction is itself a small gap.

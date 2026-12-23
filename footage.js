@@ -745,10 +745,10 @@
   }
 
   /* builds one thing that has not been built yet; called in quiet moments so that no cut has to wait for its scene */
-  function prepare(names, paper) {
+  function prepare(names, paper, upright) {          // upright: the frame is taller than it is wide, whatever the window is
     if (!start() || gl.isContextLost()) return;
     if (names.indexOf('republic') >= 0) { var c = fetchChart(), m = models.republic; if (c.ready && m && !m.relief) { chartTextures(m); return; } }
-    var tall = window.innerHeight > window.innerWidth, mine = names.filter(function (n) { return PLACES[n]; }); if (mine.length) { pictures(tall, true); mine = mine.concat(DAYS); }
+    var tall = upright === undefined ? window.innerHeight > window.innerWidth : upright, mine = names.filter(function (n) { return PLACES[n]; }); if (mine.length) { pictures(tall, true); mine = mine.concat(DAYS); }
     for (var j = 0; j < mine.length; j++) { var p = picture(mine[j], tall); if (p.ready && !(p.tex && p.tex.gl === gl)) { hang(p); return; } }
     for (var i = 0; i < names.length; i++) if (!PLACES[names[i]] && !models[names[i] + (paper ? '*' : '')]) { scene(names[i], paper); return; }
   }

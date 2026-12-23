@@ -190,8 +190,8 @@
     var shoulder = [0.38, -0.78, 0.04], rest = sub([0.67, DESK_Y + 0.17, -0.1], shoulder);
     var elbow = add(shoulder, mul(norm(lerp(rest, lerp([0.4, 0.02, 0.06], [0.24, 0.3, 0.06], steep), spread)), Math.hypot(rest[0], rest[1], rest[2])));
     function aim(low, high, press, open) { return lerp(lerp(lerp(low, high, lift), press, tap), open, spread); }
-    var fore = norm(aim([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], [0.17, 0.16, -0.95], lerp([0.76, 0.64, -0.12], [0.12, 0.98, -0.12], steep))), wrist = add(elbow, mul(fore, 0.47));
-    var d = norm(aim([-0.8, -0.2, -0.5], [-0.05, 1, -0.12], [0.1, -0.3, -0.9], lerp([0.68, 0.76, -0.05], [0.1, 0.99, -0.05], steep)));             // where the feathers point
+    var fore = norm(aim([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], [0.17, 0.16, -0.95], lerp([0.68, 0.72, -0.12], [0.12, 0.98, -0.12], steep))), wrist = add(elbow, mul(fore, 0.47));
+    var d = norm(aim([-0.8, -0.2, -0.5], [-0.05, 1, -0.12], [0.1, -0.3, -0.9], lerp([0.62, 0.8, -0.05], [0.1, 0.99, -0.05], steep)));             // where the feathers point
     var n = aim([0.15, 0.8, -0.75], [0, 0.1, 1], [0, 0.9, -0.3], [0, 0.1, -1]);                                   // the back of the wing-tip
     n = norm(sub(n, mul(d, dot(n, d))));
     var across = cross(d, n);

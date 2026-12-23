@@ -23,7 +23,7 @@
   canvas.width = RW * SCALE;
   canvas.height = RH * SCALE;
 
-  var PAGE = [236, 228, 208], PAGE2 = [214, 204, 184], LINING = [178, 74, 84], GLOW = [255, 168, 74], CARD = [232, 160, 58], CARD2 = [204, 126, 44];
+  var PAGE = [236, 228, 208], PAGE2 = [214, 204, 184], LINING = [178, 74, 84], INKED = [158, 134, 114], GLOW = [255, 168, 74], CARD = [232, 160, 58], CARD2 = [204, 126, 44];
   var DESK_TOP = [104, 58, 44], DESK_FRONT = [70, 34, 34], BRASS = [236, 184, 84], TRIM = [220, 160, 60], METAL = [70, 70, 78];
   var DESK_Y = -1.27, NECK = [0, -0.45, 0.02];
 
@@ -186,32 +186,57 @@
      joint, so nothing stretches. The long feathers lie folded back along the forearm, and fan out as the wing opens. */
   function arm(side, lift, spread, tap) {
     function flip(p) { return [side * p[0], p[1], p[2]]; }
+    var fan = Math.max(0, (spread - 0.4) / 0.6);     // once the arm is clear of the desk
     var shoulder = [0.38, -0.78, 0.04], rest = sub([0.67, DESK_Y + 0.17, -0.1], shoulder);
-    var elbow = add(shoulder, mul(norm(lerp(rest, [0.4, 0.02, 0.06], spread)), Math.hypot(rest[0], rest[1], rest[2])));
+    var elbow = add(shoulder, mul(norm(lerp(rest, lerp([0.4, 0.02, 0.06], [0.24, 0.3, 0.06], steep), spread)), Math.hypot(rest[0], rest[1], rest[2])));
     function aim(low, high, press, open) { return lerp(lerp(lerp(low, high, lift), press, tap), open, spread); }
-    var fore = norm(aim([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], [0.17, 0.16, -0.95], [0.82, 0.55, -0.12])), wrist = add(elbow, mul(fore, 0.47));
-    var d = norm(aim([-0.8, -0.2, -0.5], [-0.05, 1, -0.12], [0.1, -0.3, -0.9], [0.8, 0.6, -0.05]));             // where the feathers point
+    var fore = norm(aim([-0.52, -0.07, -0.85], [0.12, 0.86, -0.5], [0.17, 0.16, -0.95], lerp([0.76, 0.64, -0.12], [0.12, 0.98, -0.12], steep))), wrist = add(elbow, mul(fore, 0.47));
+    var d = norm(aim([-0.8, -0.2, -0.5], [-0.05, 1, -0.12], [0.1, -0.3, -0.9], lerp([0.68, 0.76, -0.05], [0.1, 0.99, -0.05], steep)));             // where the feathers point
     var n = aim([0.15, 0.8, -0.75], [0, 0.1, 1], [0, 0.9, -0.3], [0, 0.1, -1]);                                   // the back of the wing-tip
     n = norm(sub(n, mul(d, dot(n, d))));
     var across = cross(d, n);
     function hand(along, wide, high) { return add(wrist, add(mul(d, along), add(mul(across, wide), mul(n, high)))); }
     // three long feathers, the middle one on top
-    var feathers = [[-0.115, 0.25, 0.015], [0.105, 0.27, 0.015], [-0.005, 0.35, 0.03]].map(function (f, i) {
-      var w = f[0], q = [hand(-0.03, w * 0.35 - 0.04, f[2]), hand(-0.03, w * 0.35 + 0.04, f[2]), hand(f[1] * 0.6, w * 0.8 + 0.06, f[2] + 0.03),
-        hand(f[1], w, f[2] - 0.03), hand(f[1] * 0.6, w * 0.8 - 0.06, f[2] + 0.03)];
+    var feathers = [[-0.14, 0.31, 0.015], [0.13, 0.33, 0.015], [-0.005, 0.44, 0.03]].map(function (f, i) {
+      f = [f[0], f[1] * (1 - 0.35 * fan), f[2]];
+      var w = f[0], q = [hand(-0.03, w * 0.35 - 0.055, f[2]), hand(-0.03, w * 0.35 + 0.055, f[2]), hand(f[1] * 0.6, w * 0.8 + 0.088, f[2] + 0.03),
+        hand(f[1], w, f[2] - 0.03), hand(f[1] * 0.6, w * 0.8 - 0.088, f[2] + 0.03)];
       return { pts: q, col: i === 2 ? PAGE : PAGE2, ctr: null, lit: 0.3, lift: i === 2 ? 0.16 : 0.12, floor: 0.6 };
     });
     var down = [0, -1, 0.12], trail = norm(sub(down, mul(fore, dot(down, fore))));
-    var fan = Math.max(0, (spread - 0.4) / 0.6);     // once the arm is clear of the desk
-    var long = [[0.95, 0.58, 0.45], [0.8, 0.56, 0.78], [0.64, 0.5, 1.08], [0.48, 0.43, 1.36], [0.32, 0.36, 1.62]].map(function (f, i) {
-      var root = add(add(elbow, mul(fore, 0.47 * f[0])), [0, 0, 0.05 + i * 0.012]), a = Math.PI * 0.97 + (f[2] - Math.PI * 0.97) * fan;
-      var out = add(mul(fore, Math.cos(a)), mul(trail, Math.sin(a))), wide = mul(norm(cross(out, [0, 0, 1])), 0.066);
-      function at(k, w) { return add(add(root, mul(out, f[1] * k)), mul(wide, w)); }
-      return { pts: [at(0, -0.6), at(0.65, -1), at(1, 0), at(0.65, 1), at(0, 0.6)], col: i % 2 ? PAGE2 : PAGE, ctr: null, lit: 0.35, lift: -0.25, floor: 0.5, text: 0 };
+    /* Open, it is an eagle's wing: broad feathers along the forearm, a shorter row laid over them, and at the end long
+       separate fingers. Folded, only the first row shows, tucked in along the arm. */
+    function plume(from, len, half, a, finger, col, lift) {
+      var out = add(mul(fore, Math.cos(a)), mul(trail, Math.sin(a))), wide = mul(norm(cross(out, [0, 0, 1])), half);
+      function at(k, w) { return add(add(from, mul(out, len * k)), mul(wide, w)); }
+      function page(pts, c, l) { return { pts: pts, col: c, ctr: null, lit: 0.35, lift: l, floor: 0.5 }; }
+      if (!finger) return [page([at(0, -0.6), at(0.72, -1), at(0.95, -0.55), at(1, 0.1), at(0.9, 0.75), at(0.7, 1), at(0, 0.6)], col, lift)];
+      return [page([at(0, -0.5), at(0.36, -1), at(0.5, -0.56), at(0.5, 0.56), at(0.36, 1), at(0, 0.5)], col, lift),      // broad, then notched to a finger
+        page([at(0.5, -0.56), at(0.86, -0.5), at(1, 0.12), at(0.86, 0.5), at(0.5, 0.56)], INKED, lift)];
+    }
+    var long = [];
+    [0.98, 0.84, 0.7, 0.55, 0.4, 0.25, 0.1].forEach(function (k, i) {
+      var root = add(add(elbow, mul(fore, 0.47 * k)), [0, 0, 0.06 + i * 0.008]), a = Math.PI * 0.97 + (1.12 + i * 0.1 - Math.PI * 0.97) * fan;
+      long = long.concat(plume(root, 0.3 + (0.36 - i * 0.012) * fan, 0.06 + 0.04 * fan, a, false, i % 2 ? PAGE2 : PAGE, -0.25));
+      if (fan > 0.05) long = long.concat(plume(add(root, [0, 0, -0.05]), 0.34 * fan, 0.075, a - 0.08, false, i % 2 ? PAGE : PAGE2, -0.12));
     });
-    var upper = tube(shoulder, elbow, 0.054, 0.09, 6, PAGE2, 0.25), lower = tube(elbow, wrist, 0.09, 0.07, 6, PAGE, 0.25);
+    if (fan > 0.05) [[-0.36, 0.68], [-0.12, 0.8], [0.12, 0.87], [0.35, 0.87], [0.58, 0.82], [0.8, 0.75], [1, 0.68]].forEach(function (f, i) {
+      var root = add(add(wrist, mul(fore, 0.05 - i * 0.012)), [0, 0, 0.03 + i * 0.006]);
+      long = long.concat(plume(root, f[1] * (0.33 + 0.59 * fan) * (1 - 0.06 * steep), 0.07, (f[0] * (1 - 0.35 * steep) - 0.3 * steep) * fan + (1 - fan) * 0.4, true, i % 2 ? PAGE2 : PAGE, -0.18));
+    });
+    var upper = tube(shoulder, elbow, 0.064, 0.112, 6, PAGE2, 0.25), lower = tube(elbow, wrist, 0.112, 0.088, 6, PAGE, 0.25);
     var cuff = { pts: lower.map(function (f) { return f.pts[3]; }), col: LINING, ctr: elbow, lit: 0.1 };
     return long.concat(upper, lower, [cuff], feathers).map(function (f) { f.pts = f.pts.map(flip); if (f.ctr) f.ctr = flip(f.ctr); return f; });
+  }
+
+  /* the rest of the wing: long feathers folded behind the shoulder, reaching past the elbow. They swing up as the wing opens. */
+  function folded(side, spread) {
+    return [0, 1, 2, 3, 4, 5].map(function (i) {
+      var a = 0.16 + i * 0.155 + spread * (0.12 + i * 0.05), len = 0.98 - i * 0.045, root = [0.27 + i * 0.012, -0.72 + i * 0.022, 0.2 - i * 0.015];
+      var out = [Math.sin(a), -Math.cos(a), 0.06], wide = [Math.cos(a) * 0.105, Math.sin(a) * 0.105, 0];
+      function at(k, w) { var p = add(add(root, mul(out, len * k)), mul(wide, w)); return [side * p[0], p[1], p[2]]; }
+      return { pts: [at(0, -0.5), at(0.68, -1), at(1, 0), at(0.68, 1), at(0, 0.5)], col: i % 2 ? PAGE : PAGE2, ctr: null, lit: 0.3, floor: 0.42 + i * 0.03 };
+    });
   }
 
   /* pages drifting behind the desk, waiting to be used */
@@ -228,7 +253,7 @@
   }
 
   /* ---------- drawing ---------- */
-  var camera = 0, light = 0.3;
+  var camera = 0, light = 0.3, steep = 0;             // steep: 1 where the picture is cut narrow, so that open wings go up and not out
   function view(p) { p = turn(p, [0, 0, 0], camera, 0, 2); return [p[0], p[1], p[2] + CAM_Z]; }
   function project(p) { var k = FOCAL / p[2]; return [CX + p[0] * k, CY - p[1] * k]; }
   function trace(pts) {
@@ -334,6 +359,8 @@
   }
 
   function draw(t, still) {
+    var frame = canvas.parentElement.getBoundingClientRect();
+    steep = frame.width && frame.width < frame.height * 0.85 ? 1 : 0;
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.clearRect(0, 0, RW, RH);
     function place(p) {
@@ -342,6 +369,8 @@
       return turn(p, NECK, pose.tilt, 0, 1);
     }
     paint(leaves(still ? 2 : t));
+    paint(folded(1, pose.wings));
+    paint(folded(-1, pose.wings));
     paint(coat);
     paint(ruff, place);
     paint(crest(pose.crest), place);

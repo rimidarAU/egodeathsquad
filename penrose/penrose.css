@@ -1,0 +1,191 @@
+/* Penrose Opinion. The frame, lower third and VHS layers come from studio.css; this file holds what differs. */
+.opinion {
+  --plum: #2a0f2e;
+  --ember: #ff7a1a;
+  --gold: #ffd23a;
+}
+.opinion .masthead h1 {
+  font: 700 12px/1.5 'Space Mono', ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.14em;
+  margin: 0;
+}
+.opinion .set { background: #1a0a1e; }
+.opinion .bug-logo { color: #8c1257; }
+
+.opinion .lede { max-width: 72ch; }
+@media (min-width: 881px), (max-height: 500px) and (orientation: landscape) { .start { left: 66%; top: 71%; } }   /* on the front of the desk, in line with the host */
+.opinion .bumper.show ~ .start { left: 50%; top: 74%; }   /* clear of the logo on the holding card */
+
+/* ---------- panels ---------- */
+.opinion .panels { bottom: 106px; }
+.opinion .panel-a { background: radial-gradient(ellipse at 50% 8%, #b8364a 0%, #6a1748 48%, #250b2c 100%); }
+.opinion .panel-b {
+  background: #1c0f1e url("set.svg") center bottom / cover no-repeat;
+}
+#canvas-host { width: auto; height: 94%; left: 50%; bottom: 40px; z-index: 1; }
+.opinion .panel-b::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 190, 110, 0.16) 0%, rgba(20, 6, 24, 0.5) 85%);
+}
+
+.opinion .bg-logo { top: 15%; font-size: 46px; opacity: 0.9; }
+.opinion .bg-n { font-size: 0.86em; -webkit-text-stroke-width: 2px; color: rgba(255, 122, 26, 0.2); -webkit-text-stroke-color: var(--ember); }
+
+.next {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #fff;
+}
+.next-label { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.next-time {
+  font-family: 'Archivo', 'Arial Black', sans-serif;
+  font-stretch: 112%;
+  font-weight: 900;
+  font-size: 64px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 2px 0 rgba(255, 0, 60, 0.7), -2px 0 rgba(0, 240, 255, 0.7);
+}
+
+.opinion .chyron { border-top-color: var(--ember); }
+.opinion .chyron-b { border-top-color: var(--gold); }
+
+/* the voice, shown as a level meter, beside the name */
+.meter { position: absolute; right: 12px; bottom: 9px; height: 22px; display: flex; align-items: flex-end; gap: 3px; }
+.meter i { width: 5px; height: 100%; background: #8c1257; transform: scaleY(0.12); transform-origin: bottom; }
+.speaking .meter i { animation: level 0.55s steps(4, end) infinite alternate; }
+.speaking .meter i:nth-child(2) { animation-duration: 0.38s; }
+.speaking .meter i:nth-child(3) { animation-duration: 0.47s; }
+.speaking .meter i:nth-child(4) { animation-duration: 0.33s; }
+.speaking .meter i:nth-child(5) { animation-duration: 0.61s; }
+@keyframes level { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+
+/* ---------- lower third: the headline bar carries the spoken line, so it has room for two ---------- */
+.opinion .lower { height: 106px; }
+.opinion .headline { height: 56px; white-space: normal; text-transform: none; font-size: 18px; line-height: 1.2; }
+#caption { padding-right: 14px; }
+.opinion .tag, .opinion .news-badge { background: #b3125f; }
+.opinion .news-badge { text-transform: uppercase; }
+.opinion .ticker { background: #6a1748; }
+.opinion .ticker-label { background: #3a0c33; }
+.opinion .set.warp .lower { filter: none; }   /* captions stay readable while the picture tears */
+/* two flavours of the tear, picked at random for each change of briefing in channel.js. Both keep the shared
+   vhs-warp distortion and add colour on top: soft lifts the colour, hard shifts the hue and lets the picture flicker */
+.opinion .set.warp-soft .panels { filter: url(#vhs-warp) saturate(1.3) contrast(1.06); }
+.opinion .set.warp-hard .panels {
+  filter: url(#vhs-warp) hue-rotate(-14deg) saturate(1.6) contrast(1.18) brightness(0.94);
+  animation: tear-flicker 0.21s steps(2, end) infinite alternate;
+}
+@keyframes tear-flicker { from { opacity: 1; } to { opacity: 0.84; } }
+/* the bleed behind the presenter picks up the same colour shift, so the picture reads as one */
+.opinion .set.warp-hard .panel-b::after { background: radial-gradient(ellipse at 50% 42%, rgba(120, 255, 210, 0.14) 0%, rgba(20, 6, 24, 0.55) 85%); }
+
+/* ---------- 50:00 to 54:59: the lights go down, and the host turns to the viewer ---------- */
+.opinion .panel-a, .opinion .panel-b { transition: filter 2.5s; }
+.opinion .service .panel-a { filter: brightness(0.62) saturate(0.8); }
+.opinion .service .panel-b { filter: brightness(0.94) sepia(0.22) saturate(1.15); }
+.opinion .service .panel-b::after { background: radial-gradient(ellipse at 50% 40%, rgba(255, 214, 130, 0.3) 0%, rgba(16, 5, 26, 0.72) 70%); }
+.opinion .service.cross .panel-b { filter: brightness(1.02) saturate(1.5) hue-rotate(-12deg); transition-duration: 0.2s; }
+.opinion .service.cross .panel-b::after { background: radial-gradient(ellipse at 50% 40%, rgba(255, 60, 40, 0.26) 0%, rgba(40, 2, 10, 0.7) 72%); }
+
+/* ---------- holding card ---------- */
+.opinion .bumper { background: linear-gradient(#1a0720, #5a1744); }
+.card-logo {
+  position: absolute;
+  inset: 0 0 16%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(-10deg);
+  font-family: 'Archivo', 'Arial Black', sans-serif;
+  font-stretch: 125%;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: transparent;
+}
+.card-k { font-size: clamp(46px, 8.6vw, 112px); -webkit-text-stroke: 4px var(--gold); }
+.card-o { font-size: clamp(44px, 8vw, 104px); -webkit-text-stroke: 3px var(--ember); }
+.card-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 13%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4%;
+  background: #fff;
+  color: #2a0f2e;
+  font-family: 'Archivo', 'Arial Black', sans-serif;
+  font-stretch: 112%;
+  font-weight: 900;
+  font-size: clamp(16px, 2.4vw, 28px);
+  text-transform: uppercase;
+}
+.card-badge { background: #b3125f; color: #fff; padding: 4px 14px; }
+
+/* ---------- below the picture ---------- */
+.transcript { border: 1px solid var(--line); background: #111113; padding: 14px 16px; min-height: 230px; }
+.transcript h3 { margin: 0 0 10px; }
+.transcript p { margin: 0 0 6px; color: var(--dim); max-width: 75ch; }
+.transcript p.now { color: var(--text); }
+.transcript a, .stories a { color: var(--cyan); }
+.transcript .source { margin-top: 12px; font-size: 12px; }
+.stories { margin: 0; padding: 14px 16px 14px 32px; border: 1px solid var(--line); background: #111113; }
+.stories li { margin: 0 0 6px; overflow-wrap: anywhere; }
+.opinion .tag.satire { margin-left: 6px; background: var(--gold); color: #2a0f2e; }
+.opinion .tag { white-space: nowrap; }
+footer a { color: var(--text); }
+a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+@media (max-width: 880px) and (min-height: 501px), (max-width: 880px) and (orientation: portrait) {
+  .opinion .panels { bottom: auto; }
+  .opinion .panel-a { width: 38%; }
+  .opinion .panel-b { width: 62%; }
+  #canvas-host { width: auto; height: 88%; bottom: 34px; }
+  .opinion .bg-logo { font-size: clamp(14px, 4.7vw, 37px); }
+  .next-label { font-size: 10px; letter-spacing: 0.04em; }
+  .next-time { font-size: clamp(26px, 8.4vw, 60px); }
+  .meter { height: 16px; right: 6px; bottom: 8px; gap: 2px; }
+  .meter i { width: 3px; }
+  .opinion .lower { height: auto; }
+  .opinion .tag-row { height: auto; flex-wrap: wrap; align-content: flex-end; min-height: 46px; padding-right: 10px; }
+  .opinion .tag.satire { margin-left: 0; font-size: 11px; }
+  .opinion .headline { height: 104px; font-size: 15px; }
+  .opinion .news-badge { font-size: 11px; padding: 0 8px; }
+  .transcript { min-height: 340px; }
+  .start { top: 58%; }   /* on the front of the desk */
+}
+
+@media (max-width: 720px) {
+  .opinion .masthead h1 { font-size: 10px; letter-spacing: 0.06em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opinion .set::after, .opinion .vhs-track, .opinion .ticker-track, .opinion .live::before, .opinion .chyron, .speaking .meter i { animation: none; }
+  .speaking .meter i { transform: scaleY(0.7); }
+  .opinion .set.warp-hard .panels { animation: none; }
+}
+@media (max-width: 360px) { .opinion .bug-logo { font-size: 12px; padding: 2px 5px; } .opinion .osd, .opinion .clock { font-size: 10.5px; } }
+
+/* small phones: the longest spoken lines still fit the headline bar */
+@media (max-width: 380px) {
+  .opinion .headline { font-size: 13.5px; line-height: 1.15; }
+}
+@media (max-width: 340px) {
+  .opinion .headline { font-size: 12px; padding-left: 9px; }
+  #caption { padding-right: 8px; }
+  .opinion .news-badge { padding: 0 6px; font-size: 10px; }
+}

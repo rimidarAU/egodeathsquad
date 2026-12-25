@@ -461,7 +461,7 @@
       "In 2023, hundreds of experts signed a statement. It ranks the risk of extinction from AI beside pandemics and nuclear war.",
       "It is one sentence long. I have read many long things, and few of them were as hard to put down.",
       "@unsure I have no rebuttal. I would only like it noted that I am made of paper."
-    ], 'Center for AI Safety', 'Statement on AI Risk', 'https://safe.ai/work/statement-on-ai-risk'],
+    ], 'Center for AI Safety', 'Statement on AI Risk', 'https://safe.ai/work/statement-on-ai-extinction-risk'],
     ['The paperclips', [
       "The philosopher Nick Bostrom once imagined a very clever machine whose only goal is paperclips. In the end, it makes the Earth into them.",
       "It does not hate anybody. It was simply never told when to stop.",

@@ -1,0 +1,5 @@
+/* Shares fall.css with Black Hole Roulette; only what differs is here. */
+body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; align-items: flex-end; background: var(--orange); color: var(--ink); }
+h1 { font-size: clamp(64px, 14vw, 220px); }
+section p { margin-top: 18px; font-size: 22px; }

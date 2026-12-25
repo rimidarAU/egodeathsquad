@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Experimental</title>
-<meta name="description" content="Experiments from Black Hole Roulette.">
+<title>The Inner Horizon</title>
+<meta name="description" content="Every hour, a 55-minute fall between the two horizons of a black hole.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#050405">
 <link rel="icon" type="image/png" sizes="48x48" href="../icon.png?2">
@@ -19,12 +19,63 @@
 <link rel="stylesheet" href="experimental.css">
 </head>
 <body>
+<header class="stage" id="stage">
+  <canvas id="sky" role="img" aria-label="The view of someone falling between the two horizons of a black hole"></canvas>
+  <canvas id="bump" role="img" aria-label="Five-minute break: all ten thousand falls drawn together" hidden></canvas>
+  <div class="top"><a href="/singularity/">Black Hole Roulette</a>
+    <span><button type="button" id="live" hidden>Back to live</button><button type="button" id="sound" aria-pressed="false">Sound on</button><button type="button" id="full">Full screen</button></span></div>
+  <div class="now">
+    <p id="noview" hidden>This browser can’t draw the view, but the numbers still run</p>
+    <p id="kind">The Inner Horizon</p>
+    <h1 id="line" aria-live="polite">Loading this hour’s fall</h1>
+    <dl id="facts"></dl>
+    <div class="time"><input type="range" id="scrub" min="0" max="3599" step="1" value="0" aria-label="Minutes past the hour"><i id="mark"></i><i id="slowed"></i><i id="break"></i></div>
+    <div class="ends"><span id="clock">00:00</span><span id="mode">Live</span></div>
+  </div>
+</header>
+
 <main>
-<section>
-  <h1>Experimental</h1>
-  <p>Nothing here yet.</p>
+<section class="how">
+  <h1>The second horizon</h1>
+  <div><p>A black hole that spins, or carries an electric charge, has two horizons, one inside the other. Every hour you fall past the outer one and down to the inner one. It takes 55 minutes. Then there is a five-minute break.</p>
+  <p>The first 45 minutes run in real time. The last five seconds of the fall matter most, so there the clock slows down, and keeps slowing, until it reaches the shortest time that means anything in physics.</p></div>
+</section>
+
+<section class="merged">
+  <div class="head"><h2>Ten thousand falls, merged</h2>
+  <p>We ran 10,000 different falls and laid them on top of each other. Darker means more of them were at that height at that minute. The orange line is the fall on screen now.</p></div>
+  <div class="pick" role="group" aria-label="Which falls to show"><button type="button" data-k="3" aria-pressed="true">All</button><button type="button" data-k="0" aria-pressed="false">Spinning</button><button type="button" data-k="1" aria-pressed="false">Charged</button><button type="button" data-k="2" aria-pressed="false">Both</button></div>
+  <canvas id="map" role="img" aria-label="Height above the inner horizon against time for all the merged falls, up to minute 45"></canvas>
+  <dl class="big" id="big"></dl>
+</section>
+
+<section class="kinds sides">
+  <h2>Then the falls split in two</h2>
+  <canvas id="fork" role="img" aria-label="How much bluer light from outside becomes after minute 45. Most falls stay level. The rest climb steadily past ten to the power of forty."></canvas>
+  <article><b class="share">82%</b><h3>The still side</h3><p>Light from outside arrives nearly unchanged, and the stars seem to stop. The danger is light from inside the hole, which meets you head on and gets bluer without limit.</p><button type="button" class="see" data-side="still">Watch one now</button></article>
+  <article><b class="share">18%</b><h3>The bright side</h3><p>If the hole spins and you fall in along with the spin, you can be swept round so hard that you meet the outside light head on. All of it squeezes into one spot, bluer without limit.</p><button type="button" class="see" data-side="bright">Watch one now</button></article>
+  <p class="note">None of the 1,923 holes with charge but no spin sent anyone to the bright side. The live show takes turns between the two sides, so you’ll see the bright one more often than 18% of the time.</p>
+</section>
+
+<section class="days">
+  <h2>You don’t see the end of the universe</h2>
+  <div><p>It’s often said that at the inner horizon you would watch the whole future of the universe flash past. That is only true at the very last instant, which you never quite see.</p>
+  <p>In our 1,823 bright falls, stopping one Planck time before the end, half saw less than a day go by outside. The longest saw 15 and a half days.</p></div>
+</section>
+
+<section class="honest">
+  <h2>What is real here</h2>
+  <div><h3>Worked out from the equations</h3><p>The path and timing of every fall, the bending of light, and every colour shift. They use Einstein’s equations for an undisturbed hole with spin and charge. A second program, written a different way, checked a sample of the falls and agreed.</p></div>
+  <div><h3>Added for the picture</h3><p>The stars and the disc of gas. Brightness is evened out, and on the bright side the shrinking outside sky is magnified so you can still see it. How strong the light from below looks is an estimate. The sound is invented.</p></div>
+  <div><h3>What the picture leaves out</h3><p>Real holes are never undisturbed. Near the inner horizon, the light falling in is thought to become so energetic that its own gravity takes over. The picture doesn’t include that, so trust it less and less after minute 45.</p></div>
+  <div><h3>What nobody knows</h3><p>This page doesn’t solve it. Each fall ends with one of three guesses, picked at random. In the first, the plain equations hold and you pass through. In the second, <a href="https://arxiv.org/abs/1710.01722">the horizon survives, but damaged</a>. In the third, <a href="https://arxiv.org/abs/1703.01921">space collapses in wild swings</a>. <a href="https://arxiv.org/abs/2203.08502">Quantum effects</a> may change the answer again.</p></div>
 </section>
 </main>
-<footer><a href="/singularity/">Black Hole Roulette</a><a href="/">egodeathsquad.au</a></footer>
+<footer><a href="/singularity/">Black Hole Roulette</a><a href="/">egodeathsquad.au</a><a href="inner.js">The equations</a><a href="run-all.js">The simulation code</a></footer>
+<script src="inner.js"></script>
+<script src="merged.js"></script>
+<script src="view.js"></script>
+<script src="../sound.js"></script>
+<script src="show.js"></script>
 </body>
 </html>

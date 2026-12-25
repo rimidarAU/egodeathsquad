@@ -32,7 +32,8 @@
   function km(v) { return v >= 1e6 ? whole(v / 1e6) + ' million km' : v >= 1e4 ? whole(Math.round(v / 1e3) * 1e3) + ' km' : whole(v) + ' km'; }
   function shift(w) { return Math.abs(w - 1) < 0.05 ? 'Unchanged' : w < 1 ? (1 / w).toFixed(1) + ' times redder' : (w < 100 ? w.toFixed(1) : w < 1e6 ? whole(w) : sci(w)) + ' times bluer'; }
   function little(s) { return s >= 60 ? mmss(s) : s >= 1 ? s.toFixed(1) + ' seconds' : s >= 1e-3 ? (s < 0.01 ? (s * 1e3).toFixed(1) : whole(s * 1e3)) + ' thousandths of a second' : sci(s) + ' seconds'; }
-  function past(s) { return s < 5400 ? whole(s / 60) + ' minutes' : s < 172800 ? (s / 3600).toFixed(1) + ' hours' : (s / 86400).toFixed(1) + ' days'; }
+  /* measured by the light reaching you, which for a few falls against the spin left slightly earlier than at the start */
+  function past(s) { return s < 60 ? 'Hardly any' : s < 5400 ? whole(s / 60) + ' minutes' : s < 172800 ? (s / 3600).toFixed(1) + ' hours' : (s / 86400).toFixed(1) + ' days'; }
 
   function say(f, e, sec) {
     var to = f.cross - sec, i = Math.floor(sec / 40), w = e.w0;
@@ -78,7 +79,7 @@
     if (s !== words) { el('line').setAttribute('aria-live', inBreak ? 'off' : 'polite'); text('line', s); }
     words = s;
     text('kind', (inBreak ? 'Next: ' : '') + NAMES[g.kind] + ', ' + whole(g.mass / 1e6) + ' million Suns');
-    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000'], ['Crosses the outer horizon at', mmss(g.cross)], ['Reaches the inner horizon on', g.bright ? 'The bright side' : 'The still side']]);
+    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['Crosses the outer horizon at', mmss(g.cross)], ['Reaches the inner horizon on', g.bright ? 'The bright side' : 'The still side']]);
     else if (over) facts([['Known physics', 'Has run out'], ['Time left', 'Less than any clock could measure'], ['Passed outside since the start', past(I.outside(f, e))]].concat(lens));
     else if (sec >= I.SLOW) {
       facts([['To the inner horizon', little(e.left)], ['Light from outside', shift(e.w0)], ['Light from below', V ? shift(V.below) : ''], ['Passed outside since the start', past(I.outside(f, e))]].concat(lens));
@@ -173,7 +174,7 @@
     if (at >= 0 && at <= 1) { x.lineWidth = 0.01; var p = trace(x, path(f, set), at, 0, T, w, H); x.beginPath(); x.arc(p[0], p[1], 10, 0, 7); x.fillStyle = line; x.fill(); x.lineWidth = 3; x.strokeStyle = INK; x.stroke(); }
   }
   function charts() { plot(map, 'maps', ORANGE); plot(fork, 'forks', CREAM); }
-  /* the break: the ten thousand as a cloud, with single falls dropping through it */
+  /* the break: the ten million as a cloud, with single falls dropping through it */
   function breakPicture(w) {
     var k = Math.min(1.5, window.devicePixelRatio || 1); size(bump, k);
     var x = bump.getContext('2d'), W = bump.clientWidth, H = bump.clientHeight, t = w.sec - I.FALL, top = 80, h = H * (W < 820 ? 0.36 : 0.42), i, part = Math.floor(t / 20) % 2, set = part ? 'forks' : 'maps', c = cloudOf(set, 3);
@@ -184,7 +185,7 @@
       x.globalAlpha = calm ? 1 : 1 - smooth(0.86, 1, p); x.strokeStyle = i % 3 ? ORANGE : CREAM; x.lineWidth = i % 3 ? 4 : 5;
       var end = trace(x, path(f, set), calm ? 1 : Math.min(1, p * 1.12), 0, top, W, h); x.beginPath(); x.arc(end[0], end[1], 9, 0, 7); x.fillStyle = INK; x.fill();
     }
-    x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 18px ' + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000 falls: how blue light gets' : 'All 10,000 falls: outer horizon to inner', Math.max(18, W * 0.05), W < 820 ? top + h + 28 : top + 12);
+    x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 18px ' + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000,000 falls: how blue light gets' : 'All 10,000,000 falls: outer horizon to inner', Math.max(18, W * 0.05), W < 820 ? top + h + 28 : top + 12);
     x.fillRect(0, H - 8, W * t / 300, 8);
   }
   var slots = []; function fall9(n, i) { if (!slots[i] || slots[i].n !== n) slots[i] = I.make(n); return slots[i]; }

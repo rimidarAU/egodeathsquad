@@ -32,7 +32,8 @@
   function km(v) { return v >= 1e6 ? whole(v / 1e6) + ' million km' : v >= 1e4 ? whole(Math.round(v / 1e3) * 1e3) + ' km' : whole(v) + ' km'; }
   function shift(w) { return Math.abs(w - 1) < 0.05 ? 'Unchanged' : w < 1 ? (1 / w).toFixed(1) + ' times redder' : (w < 100 ? w.toFixed(1) : w < 1e6 ? whole(w) : sci(w)) + ' times bluer'; }
   function little(s) { return s >= 60 ? mmss(s) : s >= 1 ? s.toFixed(1) + ' seconds' : s >= 1e-3 ? (s < 0.01 ? (s * 1e3).toFixed(1) : whole(s * 1e3)) + ' thousandths of a second' : sci(s) + ' seconds'; }
-  function past(s) { return s < 5400 ? whole(s / 60) + ' minutes' : s < 172800 ? (s / 3600).toFixed(1) + ' hours' : (s / 86400).toFixed(1) + ' days'; }
+  /* measured by the light reaching you, which for a few falls against the spin left slightly earlier than at the start */
+  function past(s) { return s < 60 ? 'Hardly any' : s < 5400 ? whole(s / 60) + ' minutes' : s < 172800 ? (s / 3600).toFixed(1) + ' hours' : (s / 86400).toFixed(1) + ' days'; }
 
   function say(f, e, sec) {
     var to = f.cross - sec, i = Math.floor(sec / 40), w = e.w0;

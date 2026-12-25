@@ -27,7 +27,10 @@
   .barcode { width: 150px; height: 44px; flex: none; background: repeating-linear-gradient(90deg, var(--bg) 0 2px, transparent 2px 5px, var(--bg) 5px 6px, transparent 6px 10px, var(--bg) 10px 14px, transparent 14px 16px, var(--bg) 16px 17px, transparent 17px 21px); }
   h1 { margin: auto 0 0; padding-top: 24px; font-family: 'Archivo', 'Arial Black', sans-serif; font-stretch: 125%; font-weight: 900; font-size: clamp(44px, min(12.5vw, 26vh), 170px); line-height: 0.84; letter-spacing: -0.045em; text-transform: uppercase; margin-left: -0.04em; }
   h1 .dot { color: var(--pink); }
-  .bottom { margin-top: 16px; padding-top: 12px; border-top: 3px solid var(--bg); }
+  .bottom { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 16px; padding-top: 12px; border-top: 3px solid var(--bg); }
+  .bottom a { margin: -12px 0; padding: 12px 0; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .bottom a:hover { text-decoration-color: var(--pink); }
+  .bottom a:focus-visible { outline: 3px solid var(--bg); outline-offset: 2px; }
   .hazard { height: 12px; background: repeating-linear-gradient(-45deg, var(--lime) 0 14px, var(--bg) 14px 28px); }
   @media (max-width: 720px) { .status, footer, main { padding-left: 16px; padding-right: 16px; } }
   @media (max-height: 480px) { main { min-height: 0; padding-top: 16px; padding-bottom: 14px; } h1 { padding-top: 12px; font-size: clamp(36px, min(12.5vw, 19vh), 170px); } }
@@ -42,7 +45,7 @@
       <div class="barcode" aria-hidden="true"></div>
     </div>
     <h1>Ego death<br>squad<span class="dot">.</span></h1>
-    <div class="bottom mono-label">Australia</div>
+    <div class="bottom mono-label"><span>Australia</span><a href="https://rimidar.au/" referrerpolicy="origin">rimidar.au</a></div>
   </main>
   <div class="hazard" aria-hidden="true"></div>
   <footer class="mono-label"><span>End of file</span><span>egodeathsquad.au///</span></footer>

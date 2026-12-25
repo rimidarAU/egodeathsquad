@@ -4,7 +4,8 @@
    What is new here is the faller's speed. Next to the inner horizon it can pass any number a graphics chip can hold, so the job is split:
      1. rays are traced for a calm companion at the same place (no spin of its own, falling from rest), whose view stays well behaved;
      2. the faller's view is the companion's, squeezed and recoloured by the exact rule for relative motion.
-   e^h is the shift dead ahead. Past h = LENS the picture is magnified to keep the outside world visible; the true shift still sets the colours. */
+   e^h is the shift dead ahead. On the bright side, past h = LENS, the picture is magnified to keep the
+   outside world visible; the true shift still sets the colours. The still side is never magnified. */
 (function (root) {
   'use strict';
   var LENS = 1.6;
@@ -34,8 +35,10 @@
     var b = [1, 2, 3].map(function (i) { return dot(m, F, ax[i]); }), n = Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]) || 1e-12;
     return { x: x, e: ax, m: m, F: F, b: b.map(function (y) { return y / n; }), h: Math.asinh(n), gamma: -dot(m, F, u), below: e.P > 0 ? (e.P + e.root) / Math.abs(e.s * (e.s - f.D)) : (r * r + f.K) / (e.root - e.P) };
   }
+  /* the h to draw with; e^(E.h - drawn) is the magnification */
+  function drawn(f, E) { return f.bright ? Math.min(E.h, LENS) : E.h; }
   /* where the overwhelming light comes from: outside on the bright side, below on the still side */
-  function glare(f, E) { return turn(f.bright ? [-1, 0, 0] : [1, 0, 0], E.b, Math.min(E.h, LENS)); }
+  function glare(f, E) { return turn(f.bright ? [-1, 0, 0] : [1, 0, 0], E.b, drawn(f, E)); }
   /* a direction in the companion's view, moved to the faller's */
   function turn(d, b, h) {
     var c = d[0] * b[0] + d[1] * b[1] + d[2] * b[2], g = Math.cosh(h), s = Math.sinh(h), k = g + s * c;
@@ -45,7 +48,7 @@
   var VS = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}';
   var FS = `#version 300 es
 precision highp float; precision highp int; out vec4 o;
-uniform vec2 R,squash; uniform vec3 X,B,hd; uniform vec4 E0,E1,E2,E3; uniform mat3 V; uniform float a,q,zoom,T,seed,white,h0,M,spin,halo; uniform int N,test;
+uniform vec2 R,squash; uniform vec3 X,B,hd; uniform vec4 E0,E1,E2,E3; uniform mat3 V; uniform float a,q,zoom,T,seed,white,fine,h0,M,spin,halo; uniform int N,test;
 uint hs(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return v.x^v.z;}
 float h(vec3 p){return float(hs(uvec3(ivec3(floor(p))+4096))>>8u)/16777216.;}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
@@ -84,16 +87,17 @@ vec3 disc(vec3 p,vec3 k,float k0,float r,float W){
 void main(){
  vec2 p=(gl_FragCoord.xy-.5*R)/min(R.x,R.y*1.25)*2.*zoom*squash;vec3 n1=normalize(V*vec3(1.,p.y,p.x));       // in, up, across: the faller's own view
  vec3 w=n1-B;float cm=.5*dot(w,w),cp=2.-cm,ep=exp(h0),em=1./ep,D=.5*(ep*cm+em*cp);                          // cm = 1 - cos, kept exact when small
- vec3 n=normalize((n1-(1.-cm)*B)+.5*(em*cp-ep*cm)*B);float W=M/(1.+cm/max(cp,1e-6)*step(1.5,M))/D;          // the companion's view, and the shift between them
+ vec3 n=normalize((n1-(1.-cm)*B)+.5*(em*cp-ep*cm)*B);float t2=cm/max(cp,1e-6),W=M*((1.+t2/M/M)/(1.+t2))/D;          // the companion's view, and the shift between them
  vec4 K=-E0+n.x*E1+n.y*E2+n.z*E3;                                                                           // the ray, backwards in time
- vec3 x=X,k,dx,dk,d2,k2;float r=rad(x);{float A=r*r+a*a,D=r*r*r*r+a*a*x.z*x.z,f=r*r*(2.*r-q*q)/D;vec3 l=vec3((r*x.x+a*x.y)/A,(r*x.y-a*x.x)/A,x.z/r);float s=f*(K.x+dot(l,K.yzw));k=K.yzw+s*l;K.x=-K.x+s;}
+ vec3 x=X,k,dx,dk,d2,k2,d3,k3,d4,k4;float r=rad(x);{float A=r*r+a*a,D=r*r*r*r+a*a*x.z*x.z,f=r*r*(2.*r-q*q)/D;vec3 l=vec3((r*x.x+a*x.y)/A,(r*x.y-a*x.x)/A,x.z/r);float s=f*(K.x+dot(l,K.yzw));k=K.yzw+s*l;K.x=-K.x+s;}
  float k0=K.x,tr=1.,far=45.;vec3 c=vec3(0.);bool out_=false;float rin=max(1.5,6.-4.2*a-1.2*q);
  for(int i=0;i<N;i++){
   go(x,k,k0,dx,dk,r);if(r>far&&dot(x,dx)>0.){out_=true;break;}
   float sp=length(dx),H=(r>12.?.13:.085)*r/max(sp,1e-4);H=min(H,.22*length(k)/max(length(dk),1e-6)+.002*r/max(sp,1e-4));
-  float r1;go(x+dx*H*.5,k+dk*H*.5,k0,d2,k2,r1);vec3 y=x+d2*H;k+=k2*H;
+  H*=fine;float r1;go(x+dx*H*.5,k+dk*H*.5,k0,d2,k2,r1);go(x+d2*H*.5,k+k2*H*.5,k0,d3,k3,r1);go(x+d3*H,k+k3*H,k0,d4,k4,r1);
+  vec3 y=x+(dx+2.*(d2+d3)+d4)*H/6.;k+=(dk+2.*(k2+k3)+k4)*H/6.;
   if(x.z*y.z<0.&&test==0){vec3 m=mix(x,y,x.z/(x.z-y.z));float rr=rad(m);if(rr>rin&&rr<17.){float e=smoothstep(rin,rin*1.15,rr)*smoothstep(17.,9.,rr);vec3 g=disc(m,k,k0,rr,W)*e;c+=tr*g;tr*=1.-.82*e*clamp(g.r+.25,0.,1.);}}
-  x=y;if(length(k)>900.*max(abs(k0),.02)||tr<.02)break;}
+  x=y;if(length(k)>1e6*max(abs(k0),.02)||tr<.02)break;}
  if(out_){go(x,k,k0,dx,dk,r);vec3 d=normalize(dx);float px=clamp(max(length(dFdx(d)),length(dFdy(d))),1e-4,.4);
   if(test==1){o=vec4(d*.5+.5,1.);return;}
   float cs=cos(spin),sn=sin(spin);d.xy=mat2(cs,sn,-sn,cs)*d.xy;c+=tr*sky(d,W/max(abs(k0),.03),px);}
@@ -107,22 +111,24 @@ void main(){
     function part(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
     var P = gl.createProgram(); gl.attachShader(P, part(gl.VERTEX_SHADER, VS)); gl.attachShader(P, part(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P);
     if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P));
-    var U = {}; ['R', 'squash', 'X', 'B', 'hd', 'E0', 'E1', 'E2', 'E3', 'V', 'a', 'q', 'zoom', 'T', 'seed', 'white', 'h0', 'M', 'spin', 'halo', 'N', 'test'].forEach(function (k) { U[k] = gl.getUniformLocation(P, k); });
-    /* o: yaw, pitch (0 looks at the hole, pi looks back out), zoom, time (outside time in units of the hole's mass), white, squash, steps */
+    var U = {}; ['R', 'squash', 'X', 'B', 'hd', 'E0', 'E1', 'E2', 'E3', 'V', 'a', 'q', 'zoom', 'T', 'seed', 'white', 'fine', 'h0', 'M', 'spin', 'halo', 'N', 'test'].forEach(function (k) { U[k] = gl.getUniformLocation(P, k); });
+    /* o: yaw, pitch (0 looks at the hole, pi looks back out), zoom, time (outside time in units of the hole's mass), white, squash */
     this.draw = function (f, e, o) {
-      var E = eye(f, e), cy = Math.cos(o.yaw), sy = Math.sin(o.yaw), cp = Math.cos(o.pitch), sp = Math.sin(o.pitch), h0 = Math.min(E.h, LENS), i;
+      var E = eye(f, e), cy = Math.cos(o.yaw), sy = Math.sin(o.yaw), cp = Math.cos(o.pitch), sp = Math.sin(o.pitch), h0 = drawn(f, E), i;
       var hd = glare(f, E), k = f.bright ? e.w0 : E.below, glow = Math.max(0, Math.log10(k) - 1.5);
+      /* on the still side, some falls see all outside light along nearly one line through the hole; those rays need finer steps */
+      var fine = f.bright || E.h < 2.5 ? 1 : E.h < 5 ? 0.5 : 0.35;
       gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(P);
       gl.uniform2f(U.R, canvas.width, canvas.height); gl.uniform2fv(U.squash, o.squash || [1, 1]); gl.uniform3fv(U.X, E.x); gl.uniform3fv(U.B, E.b); gl.uniform3fv(U.hd, hd);
       for (i = 0; i < 4; i++) gl.uniform4fv(U['E' + i], E.e[i]);
       gl.uniformMatrix3fv(U.V, false, [cp * cy, sp, cp * sy, -sp * cy, cp, -sp * sy, -sy, 0, cy]);
       gl.uniform1f(U.a, f.a); gl.uniform1f(U.q, f.q); gl.uniform1f(U.zoom, o.zoom || 0.95); gl.uniform1f(U.T, o.time || 0); gl.uniform1f(U.spin, (o.spin || 0) % (2 * Math.PI));
       gl.uniform1f(U.h0, h0); gl.uniform1f(U.M, Math.min(1e30, Math.exp(E.h - h0))); gl.uniform1f(U.halo, glow * (f.bright ? 0.012 : 0.05));
-      gl.uniform1f(U.seed, Math.floor(f.look * 97)); gl.uniform1f(U.white, o.white || 0); gl.uniform1i(U.N, o.steps || 170); gl.uniform1i(U.test, o.test ? 1 : 0);
+      gl.uniform1f(U.seed, Math.floor(f.look * 97)); gl.uniform1f(U.white, o.white || 0); gl.uniform1f(U.fine, fine); gl.uniform1i(U.N, Math.round(230 / fine)); gl.uniform1i(U.test, o.test ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return E;
     };
     this.gl = gl;
   }
-  root.View = View; View.eye = eye; View.dot = dot; View.glare = glare; View.LENS = LENS;
+  root.View = View; View.eye = eye; View.dot = dot; View.glare = glare; View.drawn = drawn;
 })(typeof window === 'undefined' ? globalThis : window);

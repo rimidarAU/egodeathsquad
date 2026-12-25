@@ -72,21 +72,21 @@
   var dragging = false;
   function tick() {
     var w = where(), f = fall(w.n), sec = w.sec, inBreak = sec >= I.FALL, g = inBreak ? fall(w.next) : f, e = I.state(f, Math.min(sec, I.STOP)), over = sec >= I.STOP;
+    var V = window.View && View.eye(f, e), big = V ? Math.exp(V.h - View.drawn(f, V)) : 1, lens = big > 1.05 ? [['Outside sky magnified', (big < 10 ? big.toFixed(1) : big < 1e4 ? whole(big) : sci(big)) + ' times']] : [];
     stage.classList.toggle('bumper', inBreak); sky.hidden = inBreak; bump.hidden = !inBreak;
     var s = inBreak ? 'The next fall begins in ' + mmss(I.HOUR - sec) : say(f, e, sec);
     if (s !== words) { el('line').setAttribute('aria-live', inBreak ? 'off' : 'polite'); text('line', s); }
     words = s;
     text('kind', (inBreak ? 'Next: ' : '') + NAMES[g.kind] + ', ' + whole(g.mass / 1e6) + ' million Suns');
     if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000'], ['Crosses the outer horizon at', mmss(g.cross)], ['Reaches the inner horizon on', g.bright ? 'The bright side' : 'The still side']]);
-    else if (over) facts([['Known physics', 'Has run out'], ['Time left', 'Less than any clock could measure'], ['Passed outside since the start', past(I.outside(f, e))]]);
+    else if (over) facts([['Known physics', 'Has run out'], ['Time left', 'Less than any clock could measure'], ['Passed outside since the start', past(I.outside(f, e))]].concat(lens));
     else if (sec >= I.SLOW) {
-      var V = window.View && View.eye(f, e), big = V ? Math.exp(V.h - View.LENS) : 1;
-      facts([['To the inner horizon', little(e.left)], ['Light from outside', shift(e.w0)], ['Light from below', V ? shift(V.below) : ''], ['Passed outside since the start', past(I.outside(f, e))]].concat(f.bright && big > 1.05 ? [['Outside sky magnified', big < 1e4 ? whole(big) + ' times' : sci(big) + ' times']] : []));
-    } else facts([['Above the inner horizon', km(e.s * f.mass * I.KM)], sec < f.cross ? ['Outer horizon in', mmss(f.cross - sec)] : ['Past the outer horizon for', mmss(sec - f.cross)], ['Inner horizon in', mmss(e.left)], ['Light from outside', shift(e.w0)]]);
+      facts([['To the inner horizon', little(e.left)], ['Light from outside', shift(e.w0)], ['Light from below', V ? shift(V.below) : ''], ['Passed outside since the start', past(I.outside(f, e))]].concat(lens));
+    } else facts([['Above the inner horizon', km(e.s * f.mass * I.KM)], sec < f.cross ? ['Outer horizon in', mmss(f.cross - sec)] : ['Past the outer horizon for', mmss(sec - f.cross)], ['Inner horizon in', mmss(e.left)], ['Light from outside', shift(e.w0)]].concat(lens));
     if (!dragging) scrub.value = sec;
     scrub.setAttribute('aria-valuetext', mmss(sec) + (inBreak ? ', break' : ', falling'));
     el('mark').style.left = 'calc(8px + (100% - 16px) * ' + (f.cross / 3599).toFixed(4) + ')';
-    text('clock', mmss(sec) + (inBreak || sec < I.SLOW ? '' : over ? ', time stopped' : ', time slowed ' + (function (k) { return k < 1e4 ? whole(k) : sci(k); })(Math.max(1, I.C / e.left)) + ' times'));
+    text('clock', mmss(sec) + (inBreak || sec < I.SLOW ? '' : I.C / e.left < 2 ? ', time slowing' : over ? ', time stopped' : ', time slowed ' + (function (k) { return k < 1e4 ? whole(k) : sci(k); })(Math.max(1, I.C / e.left)) + ' times'));
     text('mode', (skip ? 'Not live' : 'Live') + '. Simulation no. ' + whole(f.n + 1)); el('live').hidden = !skip;
     if (window.Sound) Sound.set(inBreak ? 0 : over ? 1 : sec < I.SLOW ? 0.25 + 0.5 * sec / I.SLOW : 0.75 + 0.25 * (sec - I.SLOW) / (I.STOP - I.SLOW), inBreak, sec);
     if (shown !== f.n + ':' + Math.floor(sec / 10)) { shown = f.n + ':' + Math.floor(sec / 10); charts(); }

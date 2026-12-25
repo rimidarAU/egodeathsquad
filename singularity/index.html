@@ -3,384 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>EgoDeathSquad</title>
-<meta name="description" content="What a black hole looks like from outside the horizon, and from inside it.">
+<title>Fall into a black hole</title>
+<meta name="description" content="Every hour, a new 55-minute fall into a black hole, in real time.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0A0A0B">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0B'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23EDEDE6' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#050405">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050405'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23000' stroke='%23ffc845' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
-<style>
-  :root { --bg:#0A0A0B; --panel:#131315; --line:#2B2B2F; --text:#EDEDE6; --dim:#9A9A92; --lime:#C8FF2E; --pink:#FF2D95; --cyan:#19E3FF; --sun:#FFD36B; --red:#FF3B3B; }
-  * { box-sizing:border-box; }
-  html, body { margin:0; background:var(--bg); }
-  html { scroll-behavior:smooth; }
-  body { color:var(--text); font-family:'Space Mono',ui-monospace,Menlo,Consolas,monospace; font-size:14px; line-height:1.6; }
-  a { color:inherit; }
-  a:focus-visible { outline:3px solid var(--cyan); outline-offset:3px; }
-  .mono-label { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
-  .display { font-family:'Archivo','Arial Black',sans-serif; font-stretch:125%; font-weight:900; text-transform:uppercase; letter-spacing:-.04em; line-height:.88; }
-  .shell { max-width:1200px; margin:0 auto; border-left:1px solid var(--line); border-right:1px solid var(--line); }
-  .status, footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 24px; padding:12px 24px; color:var(--dim); }
-  .status { border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(10,10,11,.92); backdrop-filter:blur(6px); z-index:10; }
-  footer { border-top:1px solid var(--line); }
-  .credit { margin:0; padding:0 24px 14px; color:var(--dim); font-size:11px; line-height:1.6; }
-  .addendum { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 24px; padding:18px 24px; border-top:1px solid var(--line); background:var(--panel); }
-  .addendum .mono-label { color:var(--dim); }
-  .addendum a { color:var(--text); text-decoration:underline; text-decoration-color:var(--pink); text-underline-offset:4px; }
-  .addendum a:hover { color:var(--pink); }
-  .status .live::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; background:var(--pink); }
-  .status a { text-decoration:underline; }
-  .status a:hover { color:var(--lime); }
-  .hazard { height:12px; background:repeating-linear-gradient(-45deg,var(--lime) 0 14px,var(--bg) 14px 28px); }
-  .hazard.pink { background:repeating-linear-gradient(-45deg,var(--pink) 0 14px,var(--bg) 14px 28px); }
-
-  /* starfield */
-  .stars { position:absolute; inset:0; pointer-events:none; overflow:hidden;
-    background-image:
-      radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 37% 72%, #fff 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 63% 28%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 83% 81%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 48% 9%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 91% 41%, #fff 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 7% 58%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 72% 62%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 26% 39%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 55% 88%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 18% 92%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 95% 12%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 41% 51%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 66% 5%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 3% 33%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 23%, #fff 50%, transparent 51%);
-    background-size: 100% 100%, 90% 90%, 80% 80%, 70% 70%, 60% 60%, 110% 110%, 95% 95%, 85% 85%, 75% 75%, 65% 65%, 120% 120%, 105% 105%, 88% 88%, 77% 77%, 93% 93%, 69% 69%;
-    opacity:.55; }
-
-  /* ===== HERO ===== */
-  .hero { position:relative; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; padding:24px; overflow:hidden; }
-  .hero .top { position:relative; z-index:2; display:flex; justify-content:space-between; gap:16px; }
-  .hole { position:absolute; left:50%; top:46%; width:min(66vmin,560px); aspect-ratio:1; transform:translate(-50%,-50%); pointer-events:none; }
-  .hole .halo { position:absolute; inset:-34%; border-radius:50%;
-    background:radial-gradient(circle, transparent 36%, rgba(237,237,230,.09) 37%, rgba(237,237,230,.16) 41%, rgba(237,237,230,.05) 48%, transparent 60%);
-    filter:blur(2px); animation:breathe 9s ease-in-out infinite; }
-  .hole .ring { position:absolute; inset:0; border-radius:50%;
-    box-shadow:0 0 0 2px rgba(237,237,230,.95), 0 0 18px 4px rgba(237,237,230,.55), 0 0 60px 14px rgba(237,237,230,.18), inset 0 0 40px 8px rgba(237,237,230,.12); }
-  .hole .ring::after { content:""; position:absolute; inset:0; border-radius:50%;
-    background:conic-gradient(from 200deg, transparent 0 55%, rgba(255,255,255,.75) 68%, transparent 80% 100%);
-    -webkit-mask:radial-gradient(circle, transparent 97.5%, #000 98.5%); mask:radial-gradient(circle, transparent 97.5%, #000 98.5%);
-    animation:spin 22s linear infinite; }
-  .hole .shadow { position:absolute; inset:1.5%; border-radius:50%; background:#000; box-shadow:inset 0 0 40px 10px #000; }
-  @keyframes spin { to { transform:rotate(360deg);} }
-  @keyframes breathe { 0%,100% { transform:scale(1); opacity:.9;} 50% { transform:scale(1.03); opacity:1;} }
-  .hero h1 { position:relative; z-index:2; margin:auto 0 0; padding-top:24px; font-size:clamp(46px, min(13vw,24vh), 176px); margin-left:-.04em; mix-blend-mode:difference; }
-  .hero h1 .dot { color:var(--pink); text-decoration:none; outline-offset:6px; }
-  .hero h1 .dot:hover { color:var(--red); }
-  .hero .bottom { position:relative; z-index:2; margin-top:16px; padding-top:12px; border-top:3px solid var(--text); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 32px; }
-
-  /* ===== generic section ===== */
-  section { position:relative; border-bottom:1px solid var(--line); }
-  .head { display:flex; justify-content:space-between; gap:16px; padding:16px 24px; border-bottom:1px solid var(--line); color:var(--dim); }
-  .head b { color:var(--lime); }
-  .body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-  .body.one { grid-template-columns:1fr; }
-  .copy { padding:28px 24px 32px; }
-  .copy h2 { margin:0 0 18px; font-size:clamp(30px,4.5vw,56px); }
-  .copy h3 { margin:22px 0 8px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--lime); }
-  .copy p { margin:0 0 14px; max-width:56ch; }
-  .copy p.dim { color:var(--dim); }
-  .copy .k { color:var(--lime); } .copy .p { color:var(--pink); } .copy .c { color:var(--cyan); }
-  .eq { display:inline-block; margin:6px 0 14px; padding:10px 14px; border:1px solid var(--line); background:var(--panel); font-size:15px; letter-spacing:.02em; }
-  .eq sub, .eq sup { font-size:.65em; }
-  .vis { position:relative; min-height:360px; border-left:1px solid var(--line); overflow:hidden; background:#000; display:grid; place-items:center; }
-  .cap { position:absolute; left:16px; bottom:12px; color:var(--dim); font-size:11px; line-height:1.4; z-index:2; max-width:60%; }
-  .vis.block { display:block; min-height:0; place-items:unset; }
-  .strip { width:100%; }
-  .tw { overflow-x:auto; }
-  .tw table { min-width:520px; }
-  table { border-collapse:collapse; width:100%; font-size:13px; }
-  th, td { text-align:left; padding:10px 24px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--dim); font-weight:700; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
-  td.n { font-variant-numeric:tabular-nums; color:var(--text); white-space:nowrap; }
-  td.hi { color:var(--lime); }
-  .note { border-left:3px solid var(--pink); padding:10px 14px; margin:0 0 14px; max-width:56ch; color:var(--text); background:var(--panel); }
-  .note.c { border-left-color:var(--cyan); }
-
-  /* 01 scale strip */
-  .strip { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border-top:1px solid var(--line); }
-  .cell { position:relative; aspect-ratio:1; display:grid; place-items:center; border-right:1px solid var(--line); background:#000; overflow:hidden; }
-  .cell:last-child { border-right:0; }
-  .cell .lbl { position:absolute; left:12px; top:10px; font-size:11px; color:var(--dim); line-height:1.35; }
-  .cell .lbl b { display:block; color:var(--text); }
-  .body-disc { position:relative; border-radius:50%; width:var(--d); aspect-ratio:1; background:radial-gradient(circle at 40% 38%, #fff6d6, var(--sun) 55%, #e07a1f 100%); box-shadow:0 0 var(--g) rgba(255,211,107,.5); }
-  .lens { position:absolute; border-radius:50%; width:var(--r); aspect-ratio:1; left:50%; top:50%; transform:translate(-50%,-50%); box-shadow:0 0 0 1px rgba(237,237,230,var(--a)), 0 0 10px 1px rgba(237,237,230,calc(var(--a) * .5)); }
-  .cell.dark .body-disc { background:radial-gradient(circle, #1a0d08 0 48%, #6b2a12 58%, #ffb35c 70%, #fff6d6 74%, transparent 76%); box-shadow:none; }
-  .cell.bh .body-disc { background:#000; box-shadow:0 0 0 1.5px rgba(237,237,230,.95), 0 0 14px 3px rgba(237,237,230,.5); }
-
-  /* 02 anatomy svg */
-  .anat { width:min(96%,540px); height:auto; display:block; }
-
-  /* 04 frozen */
-  .frozen { position:relative; width:min(60%,300px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, #050505 0 10%, #2a1a12 36%, #a6512a 58%, #f3d9b8 70%, #ffffff 76%, transparent 78%); animation:fade 10s ease-in-out infinite alternate; }
-  .frozen::after { content:""; position:absolute; inset:-3%; border-radius:50%; box-shadow:0 0 0 1px rgba(255,255,255,.9), 0 0 24px 4px rgba(190,220,255,.35); }
-  @keyframes fade { from { filter:brightness(1.1) saturate(1.1);} to { filter:brightness(.55) saturate(.6) hue-rotate(-18deg);} }
-
-  /* 05 hawking */
-  .hawk { position:relative; width:min(62%,300px); aspect-ratio:1; }
-  .hawk .disc { position:absolute; inset:0; border-radius:50%; background:#000; box-shadow:0 0 0 1.5px rgba(237,237,230,.9), 0 0 18px 3px rgba(237,237,230,.35); animation:shrinkslow 40s linear infinite; }
-  @keyframes shrinkslow { from { transform:scale(1);} to { transform:scale(.84);} }
-  .hawk .q { position:absolute; left:50%; top:50%; width:5px; height:5px; margin:-2px; border-radius:50%; background:var(--lime); box-shadow:0 0 8px 2px rgba(200,255,46,.6); animation:emit 6s linear infinite; opacity:0; }
-  .hawk .q.b { background:var(--pink); box-shadow:0 0 8px 2px rgba(255,45,149,.6); }
-  @keyframes emit { 0% { transform:rotate(var(--a)) translateX(50%) scale(0); opacity:0;} 8% { opacity:1;} 100% { transform:rotate(var(--a)) translateX(240px) scale(1); opacity:0;} }
-
-  /* 06 timeline */
-  .tl { list-style:none; margin:0; padding:0 24px 24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0; }
-  .tl li { padding:18px 20px 18px 0; border-top:1px solid var(--line); }
-  .tl b { display:block; color:var(--pink); font-size:22px; font-family:'Archivo',sans-serif; font-stretch:112%; font-weight:800; letter-spacing:-.01em; margin-bottom:6px; }
-  .tl span { color:var(--dim); font-size:13px; }
-
-  /* addendum / end */
-  .addendum { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 24px; padding:18px 24px; border-top:1px solid var(--line); background:var(--panel); }
-  .addendum .mono-label { color:var(--dim); }
-  .addendum a { color:var(--text); text-decoration:underline; text-decoration-color:var(--pink); text-underline-offset:4px; }
-  .addendum a:hover { color:var(--pink); }
-  .end { background:var(--pink); color:var(--bg); padding:28px 24px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px 32px; align-items:end; }
-  .end .display { font-size:clamp(28px,5vw,64px); }
-  .end a { text-decoration:none; border-bottom:3px solid var(--bg); }
-  .end a:hover { color:var(--text); border-color:var(--text); }
-
-  @media (prefers-reduced-motion:reduce) { .hole .ring::after, .hole .halo, .frozen, .hawk .disc, .hawk .q { animation:none; } .hawk .q { opacity:.6; transform:rotate(var(--a)) translateX(120px); } }
-  @media (max-width:820px) {
-    .body { grid-template-columns:1fr; }
-    .vis { border-left:0; border-top:1px solid var(--line); min-height:300px; }
-    .strip { grid-template-columns:repeat(3,minmax(0,1fr)); }
-    .cell:nth-child(3) { border-right:0; }
-    .cell:nth-child(-n+3) { border-bottom:1px solid var(--line); }
-    .cell .body-disc, .cell .lens { transform:translate(0,6%) scale(.82); }
-    .cell .lens { transform:translate(-50%,-44%) scale(.82); }
-    .end { grid-template-columns:1fr; }
-    .status, footer, .hero, .copy, .head, .end, .addendum, .credit { padding-left:16px; padding-right:16px; }
-    th, td { padding-left:16px; padding-right:16px; }
-    .tl { padding-left:16px; padding-right:16px; }
-    .hole { top:42%; }
-    .cap { max-width:90%; }
-  }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="fall.css">
 </head>
 <body>
-<div class="shell">
-  <div class="status mono-label"><span class="live">Point of no return</span><a href="/">&larr; egodeathsquad.au</a></div>
-
-  <header class="hero">
-    <div class="stars" aria-hidden="true"></div>
-    <div class="hole" aria-hidden="true"><div class="halo"></div><div class="ring"></div><div class="shadow"></div></div>
-    <div class="top mono-label">
-      <div>File 002 / Restricted<br>Subject: singularity</div>
-      <div>Compactness: 100%</div>
-    </div>
-    <h1 class="display">Singu-<br>larity<a class="dot" href="/singularity/subevent/" aria-label="Sub-event">.</a></h1>
-    <div class="bottom mono-label">
-      <span>Nothing you see here is the hole. It is the light that nearly escaped.</span>
-      <span>/singularity</span>
-    </div>
-  </header>
-  <div class="hazard" aria-hidden="true"></div>
-
-  <!-- 01 -->
-  <section id="what">
-    <div class="head mono-label"><span><b>01</b> &nbsp;What a black hole is</span><span>A region, not an object</span></div>
-    <div class="body">
-      <div class="copy">
-        <h2 class="display">Gravity with<br>no way out.</h2>
-        <p>A black hole is a region of spacetime where gravity is strong enough that nothing, not even light, can leave. The boundary of that region is the <span class="k">event horizon</span>. It is not a surface you could touch. It is the set of points from which no signal can ever reach the outside; a line on a map, not a wall.</p>
-        <p>For a non-spinning mass <i>M</i>, the horizon sits at the <span class="k">Schwarzschild radius</span>:</p>
-        <div class="eq">r<sub>s</sub> = 2GM / c<sup>2</sup></div>
-        <p>It scales with mass alone. Double the mass, double the radius. The density needed to make a black hole falls as the mass grows: a stellar one is denser than an atomic nucleus, while a supermassive one can be less dense than water.</p>
-        <p class="dim">Anything compressed inside its own Schwarzschild radius becomes a black hole. For the Sun that radius is 3 km. For Earth, 9 mm.</p>
-      </div>
-      <div class="vis block">
-        <div class="tw"><table>
-          <thead><tr><th>Object</th><th>Mass</th><th>Horizon radius</th></tr></thead>
-          <tbody>
-          <tr><td>Earth</td><td class="n">6.0 × 10<sup>24</sup> kg</td><td class="n hi">8.9 mm</td></tr>
-          <tr><td>Sun</td><td class="n">1 M<sub>☉</sub></td><td class="n hi">2.95 km</td></tr>
-          <tr><td>Typical stellar black hole</td><td class="n">10 M<sub>☉</sub></td><td class="n hi">30 km</td></tr>
-          <tr><td>Sagittarius A* (Milky Way centre)</td><td class="n">4.3 × 10<sup>6</sup> M<sub>☉</sub></td><td class="n hi">1.3 × 10<sup>7</sup> km &nbsp;(18 solar radii)</td></tr>
-          <tr><td>M87* (first imaged)</td><td class="n">6.5 × 10<sup>9</sup> M<sub>☉</sub></td><td class="n hi">1.9 × 10<sup>10</sup> km &nbsp;(~130 au)</td></tr>
-          </tbody>
-        </table></div>
-      </div>
-    </div>
-    <div class="strip" aria-hidden="true">
-      <div class="cell"><div class="lbl">Ø 1,390,000 km<b>0.0002%</b></div><div class="body-disc" style="--d:58%;--g:20px"></div></div>
-      <div class="cell"><div class="lbl">Ø 2,780 km<b>0.1%</b></div><div class="body-disc" style="--d:40%;--g:16px"></div><div class="lens" style="--r:76%;--a:.25"></div></div>
-      <div class="cell"><div class="lbl">Ø 139 km<b>2%</b></div><div class="body-disc" style="--d:30%;--g:14px"></div><div class="lens" style="--r:70%;--a:.6"></div></div>
-      <div class="cell dark"><div class="lbl">Ø 9 km<b>32%</b></div><div class="body-disc" style="--d:62%"></div><div class="lens" style="--r:80%;--a:.5"></div></div>
-      <div class="cell dark"><div class="lbl">Ø 6 km<b>50%</b></div><div class="body-disc" style="--d:66%;filter:saturate(.7) brightness(.8)"></div><div class="lens" style="--r:84%;--a:.4"></div></div>
-      <div class="cell bh"><div class="lbl">Ø 3 km<b>100%</b></div><div class="body-disc" style="--d:56%"></div><div class="lens" style="--r:80%;--a:.2"></div></div>
-    </div>
-    <p style="margin:0;padding:10px 24px 16px;color:var(--dim);font-size:11px;border-top:1px solid var(--line)">The Sun squeezed to ever smaller radii at fixed mass. Compactness is the Schwarzschild radius divided by the actual radius; at 100% the horizon forms.</p>
-  </section>
-
-  <!-- 02 -->
-  <section id="anatomy">
-    <div class="head mono-label"><span><b>02</b> &nbsp;Anatomy</span><span>From the outside in</span></div>
-    <div class="body">
-      <div class="copy">
-        <h2 class="display">Rings around<br>a hole.</h2>
-        <h3>Accretion disc</h3>
-        <p>Infalling gas spirals in and heats by friction to millions of degrees, shining in X-rays. Most black holes we detect, we detect this way. A black hole with nothing falling in is dark.</p>
-        <h3>Innermost stable circular orbit · 3 r<sub>s</sub></h3>
-        <p>Inside this radius no stable orbit exists; matter plunges. The inner edge of the disc sits roughly here.</p>
-        <h3>Photon sphere · 1.5 r<sub>s</sub></h3>
-        <p>Light can orbit, unstably. Light that grazes it loops once or many times before escaping, producing the thin bright <span class="k">photon ring</span> seen in images.</p>
-        <h3>Shadow · about 2.6 r<sub>s</sub></h3>
-        <p>What a distant camera sees as dark is larger than the horizon, because lensing bends rays from behind the hole around it. The shadow is the horizon's magnified silhouette.</p>
-        <h3>Event horizon · 1 r<sub>s</sub></h3>
-        <p>The point of no return. Locally, nothing marks it.</p>
-        <h3>Singularity</h3>
-        <p class="dim">Where general relativity predicts infinite curvature and its own equations stop. Most physicists expect quantum gravity to replace this with something else. Nobody yet knows what.</p>
-        <div class="note c">Spinning black holes (nearly all real ones) add an <span class="c">ergosphere</span> outside the horizon, where spacetime itself is dragged around faster than light can resist. Energy can be extracted from it.</div>
-      </div>
-      <div class="vis" aria-hidden="true">
-        <svg class="anat" viewBox="0 0 540 420">
-          <defs><radialGradient id="disc" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="#0A0A0B"/><stop offset="62%" stop-color="#5a1d0c"/><stop offset="75%" stop-color="#e0702a"/><stop offset="88%" stop-color="#ffd36b"/><stop offset="100%" stop-color="#0A0A0B"/></radialGradient></defs>
-          <ellipse cx="210" cy="210" rx="205" ry="60" fill="url(#disc)" opacity=".9" transform="rotate(-12 210 210)"/>
-          <circle cx="210" cy="210" r="190" fill="none" stroke="#2B2B2F" stroke-width="1" stroke-dasharray="3 5"/>
-          <circle cx="210" cy="210" r="108" fill="none" stroke="#9A9A92" stroke-width="1" stroke-dasharray="4 4"/>
-          <circle cx="210" cy="210" r="94" fill="none" stroke="#19E3FF" stroke-width="1" opacity=".8"/>
-          <circle cx="210" cy="210" r="54" fill="none" stroke="#C8FF2E" stroke-width="1.5"/>
-          <circle cx="210" cy="210" r="36" fill="#000" stroke="#EDEDE6" stroke-width="2"/>
-          <circle cx="210" cy="210" r="2.5" fill="#FF2D95"/>
-          <g font-family="Space Mono, monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#9A9A92">
-            <text x="320" y="36">ISCO · 3 r<tspan baseline-shift="sub" font-size="7">s</tspan></text>
-            <text x="320" y="82" fill="#19E3FF">SHADOW · 2.6 r<tspan baseline-shift="sub" font-size="7">s</tspan></text>
-            <text x="320" y="128" fill="#C8FF2E">PHOTON SPHERE · 1.5 r<tspan baseline-shift="sub" font-size="7">s</tspan></text>
-            <text x="320" y="174" stroke="#000" stroke-width="3" stroke-linejoin="round" paint-order="stroke" fill="#EDEDE6">HORIZON · r<tspan baseline-shift="sub" font-size="7">s</tspan></text>
-            <text x="320" y="220" stroke="#000" stroke-width="3" stroke-linejoin="round" paint-order="stroke" fill="#FF2D95">SINGULARITY</text>
-            <text x="14" y="300" fill="#e0702a">ACCRETION DISC</text>
-          </g>
-          <g stroke="#2B2B2F" stroke-width="1">
-            <line x1="316" y1="32" x2="210" y2="20"/><line x1="316" y1="78" x2="210" y2="116"/><line x1="316" y1="124" x2="210" y2="156"/><line x1="316" y1="170" x2="210" y2="174"/><line x1="316" y1="216" x2="214" y2="210"/>
-          </g>
-        </svg>
-        <div class="cap">Radii for a non-spinning (Schwarzschild) black hole, to scale with each other.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 -->
-  <section id="formation">
-    <div class="head mono-label"><span><b>03</b> &nbsp;How they form</span><span>Three routes</span></div>
-    <div class="body">
-      <div class="copy">
-        <h2 class="display">When pressure<br>loses.</h2>
-        <h3>Stellar collapse</h3>
-        <p>A star holds itself up against gravity with the pressure of fusion. When a massive star (roughly 20 solar masses or more at birth) exhausts its fuel, the core collapses. Below about 1.4 M<sub>☉</sub> electron pressure stops it: a white dwarf. Below about 2 to 3 M<sub>☉</sub> neutron pressure stops it: a neutron star. Above that nothing known can. The core falls through its own horizon in under a second. The outer layers rebound as a supernova, or in some cases fall in silently.</p>
-        <h3>Supermassive growth</h3>
-        <p>The millions-to-billions solar mass black holes at galaxy centres grew by swallowing gas and merging with each other over billions of years. How they got so large so early in the universe's history is an open problem; some may have started from the direct collapse of enormous gas clouds.</p>
-        <h3>Primordial</h3>
-        <p class="dim">Density fluctuations in the first second after the Big Bang might have produced black holes of almost any mass. None has been confirmed. If they exist, small ones would be evaporating now (see 05).</p>
-      </div>
-      <div class="vis" aria-hidden="true" style="padding:24px;background:var(--panel)">
-        <svg viewBox="0 0 1000 360" style="width:100%;height:auto;display:block">
-          <defs><pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#C8FF2E" opacity=".35"/><circle cx="4" cy="4" r=".8" fill="#C8FF2E" opacity=".2"/></pattern></defs>
-          <path d="M60 60 C 260 60, 420 100, 560 180 C 420 260, 260 300, 60 300 Z" fill="url(#grain)"/>
-          <path d="M60 60 C 260 60, 420 100, 560 180" fill="none" stroke="#C8FF2E" stroke-width="2.5"/>
-          <path d="M60 300 C 260 300, 420 260, 560 180" fill="none" stroke="#C8FF2E" stroke-width="2.5"/>
-          <path d="M440 180 L 520 130 L 960 130" fill="none" stroke="#FF3B3B" stroke-width="2"/>
-          <path d="M440 180 L 520 230 L 960 230" fill="none" stroke="#FF3B3B" stroke-width="2"/>
-          <rect x="560" y="131" width="400" height="98" fill="#FF3B3B" opacity=".08"/>
-          <polyline points="560,180 575,172 590,188 605,172 620,188 635,172 650,188 665,172 680,188 695,172 710,188 725,172 740,188 755,172 770,188 785,172 800,188 815,172 830,188 845,172 860,188 875,172 890,188 905,172 920,188 935,172 950,188 960,180" fill="none" stroke="#FF2D95" stroke-width="2.5"/>
-          <g stroke="#9A9A92" stroke-width="1" opacity=".7"><line x1="300" y1="200" x2="420" y2="90"/><line x1="360" y1="190" x2="460" y2="95"/><line x1="470" y1="175" x2="540" y2="165"/><line x1="490" y1="200" x2="560" y2="195"/><line x1="300" y1="160" x2="420" y2="270"/><line x1="360" y1="170" x2="460" y2="265"/></g>
-          <line x1="60" y1="330" x2="960" y2="330" stroke="#EDEDE6" stroke-width="1.5"/><polygon points="960,330 948,324 948,336" fill="#EDEDE6"/>
-          <g font-family="Space Mono, monospace" font-size="13" font-weight="700" letter-spacing="1.5">
-            <text x="120" y="48" fill="#C8FF2E">SURFACE OF THE STAR</text><text x="560" y="118" fill="#FF3B3B">EVENT HORIZON</text><text x="700" y="162" fill="#FF2D95">SINGULARITY</text>
-            <text x="300" y="215" fill="#9A9A92" font-size="11">light escaping</text><text x="470" y="150" fill="#9A9A92" font-size="11">light trapped</text><text x="905" y="352" fill="#EDEDE6">TIME</text>
-          </g>
-        </svg>
-        <div class="cap" style="left:40px;bottom:30px">Spacetime diagram of a collapse. The horizon (red) forms inside the star before the surface reaches it; the singularity (pink) lies in the future of everything inside.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 -->
-  <section id="seeing">
-    <div class="head mono-label"><span><b>04</b> &nbsp;What you would see</span><span>Outside, and inside</span></div>
-    <div class="body">
-      <div class="copy">
-        <h2 class="display">Frozen from here.<br>Finite from there.</h2>
-        <p><span class="k">From outside</span>, anything falling toward the horizon appears to slow down, turn red, and fade. Light climbing out of the gravitational well loses energy (<span class="p">gravitational redshift</span>) and arrives ever later (<span class="p">time dilation</span>). You never see the crossing. The infalling object dims to black in a fraction of a millisecond without ever quite disappearing.</p>
-        <p><span class="c">From inside</span>, the horizon is uneventful. You cross it in finite time on your own clock, feeling nothing in particular if the hole is large. The outside universe does not go dark; it shrinks into a bright disc behind you. Inside, the radial direction becomes time-like: the singularity is not a place you could avoid but a moment in your future.</p>
-        <p class="dim">Near a stellar-mass hole, tidal forces (the difference in gravity between your head and feet) would tear you apart well before the horizon. Near a supermassive one you would pass the horizon intact and have hours before the end.</p>
-      </div>
-      <div class="vis" aria-hidden="true">
-        <div class="stars"></div>
-        <div class="frozen"></div>
-        <div class="cap">A collapsing surface as seen from outside: frozen at the horizon, redshifting toward black.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 -->
-  <section id="hawking">
-    <div class="head mono-label"><span><b>05</b> &nbsp;Hawking radiation</span><span>Black holes are not quite black</span></div>
-    <div class="body">
-      <div class="copy">
-        <h2 class="display">They glow.<br>Barely.</h2>
-        <p>In 1974 Stephen Hawking showed that when quantum field theory is applied near an event horizon, a black hole must emit thermal radiation. The popular picture: pairs of virtual particles constantly appear and vanish in empty space; near the horizon one partner can fall in while the other escapes, carrying energy away. The picture is a heuristic; the real calculation is about how the vacuum looks different to observers near the horizon and far from it. But the conclusion holds: a black hole has a temperature.</p>
-        <div class="eq">T = ħc<sup>3</sup> / (8πGMk<sub>B</sub>)</div>
-        <p>The temperature is <span class="k">inversely</span> proportional to mass. A solar-mass black hole sits at about 60 billionths of a kelvin, far colder than the 2.7 K cosmic microwave background. It absorbs more than it emits and grows. Only a black hole lighter than about the Moon (around 4.5 × 10<sup>22</sup> kg) is hot enough to lose mass today.</p>
-        <p>As it radiates, it loses mass, gets hotter, and radiates faster. The lifetime scales as the cube of the mass:</p>
-        <div class="eq">t<sub>evap</sub> ≈ 2 × 10<sup>67</sup> yr × (M / M<sub>☉</sub>)<sup>3</sup></div>
-        <p>For a solar-mass hole that is roughly 10<sup>57</sup> times the current age of the universe. The final moments, by contrast, are explosive: the last few hundred tonnes go in about a second, in a flash of gamma rays. No such flash has been seen.</p>
-        <div class="note">Hawking's result also gave black holes an <span class="p">entropy</span>, proportional to the horizon's area rather than its volume (Bekenstein, 1973). That is strange for a thermodynamic object, and it is the root of the <span class="p">information paradox</span>: if a black hole evaporates completely into thermal radiation, what happened to the detailed information about everything that fell in? Quantum mechanics says it cannot simply be erased. Work since 2019 on the "Page curve" suggests the information does come out, encoded in subtle correlations in the radiation, but how is still debated.</div>
-      </div>
-      <div class="vis" aria-hidden="true">
-        <div class="stars"></div>
-        <div class="hawk">
-          <div class="disc"></div>
-          <div class="q" style="--a:20deg;animation-delay:0s"></div><div class="q b" style="--a:95deg;animation-delay:1.1s"></div><div class="q" style="--a:160deg;animation-delay:2.3s"></div>
-          <div class="q b" style="--a:230deg;animation-delay:3.2s"></div><div class="q" style="--a:300deg;animation-delay:4.4s"></div><div class="q b" style="--a:345deg;animation-delay:5.1s"></div>
-        </div>
-        <div class="cap">Thermal quanta leaving the horizon. For any astrophysical black hole the rate is absurdly small; this is not to scale in any dimension.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 -->
-  <section id="evidence">
-    <div class="head mono-label"><span><b>06</b> &nbsp;How we know</span><span>Evidence, not inference</span></div>
-    <div class="body one">
-      <div class="copy" style="padding-bottom:8px">
-        <h2 class="display">Seen, heard,<br>and weighed.</h2>
-        <p>For most of the twentieth century black holes were a prediction with no confirmed example. They are now routine observations.</p>
-      </div>
-      <ul class="tl">
-        <li><b>1916</b><span>Karl Schwarzschild solves Einstein's equations for a point mass, weeks after general relativity is published, while serving on the Eastern Front.</span></li>
-        <li><b>1939</b><span>Oppenheimer and Snyder show that a sufficiently massive star must collapse past its own horizon.</span></li>
-        <li><b>1971</b><span>Cygnus X-1: an X-ray source orbiting a blue supergiant, with a companion too heavy to be a neutron star. The first strong candidate.</span></li>
-        <li><b>1974</b><span>Hawking publishes "Black hole explosions?", predicting that black holes radiate.</span></li>
-        <li><b>2002–2018</b><span>Genzel's and Ghez's teams track stars whipping around Sagittarius A* at thousands of km/s, weighing it at 4 million solar masses in a region smaller than the solar system.</span></li>
-        <li><b>2015</b><span>LIGO detects GW150914: gravitational waves from two black holes of 36 and 29 solar masses merging into one of 62. Three solar masses became energy in a fifth of a second.</span></li>
-        <li><b>2019</b><span>The Event Horizon Telescope releases the first image of a black hole's shadow, M87*, 55 million light-years away.</span></li>
-        <li><b>2020</b><span>Nobel Prize in Physics to Penrose (for proving collapse to a singularity is generic), Genzel and Ghez.</span></li>
-        <li><b>2022</b><span>EHT images Sagittarius A*. Its ring is the size predicted for 4 million solar masses to within a few percent.</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <div class="hazard pink" aria-hidden="true"></div>
-  <div class="end">
-    <div class="display">The horizon is a one-way door.<br>The singularity is when it closes.</div>
-    <a class="mono-label" href="/">&larr; Back to egodeathsquad.au</a>
+<header class="stage" id="stage">
+  <canvas id="sky" role="img" aria-label="The view of someone falling into a black hole"></canvas>
+  <canvas id="bump" role="img" aria-label="Five-minute break: all ten million falls drawn together" hidden></canvas>
+  <div class="top"><a href="https://singularity.egodeathsquad.au/">Singularity</a>
+    <span><button type="button" id="live" hidden>Back to live</button><button type="button" id="sound" aria-pressed="false">Sound on</button><button type="button" id="full">Full screen</button></span></div>
+  <div class="now">
+    <p id="kind">Fall into a black hole</p>
+    <h1 id="line" aria-live="polite">Loading this hour’s fall</h1>
+    <dl id="facts"></dl>
+    <div class="time"><input type="range" id="scrub" min="0" max="3599" step="1" value="0" aria-label="Minutes past the hour"><i id="mark"></i><i id="break"></i></div>
+    <div class="ends"><span id="clock">00:00</span><span id="mode">Live</span></div>
   </div>
+</header>
 
-  <div class="addendum">
-    <span class="mono-label">Addendum</span>
-    <a href="/singularity/subevent/">Learn more about the centre of a black hole here &rarr;</a>
-  </div>
+<main>
+<section class="how">
+  <h1>Every hour, one real-time fall</h1>
+  <div><p>A new fall begins at the top of each hour and lasts exactly 55 minutes on the faller’s own watch. Then there is a five-minute break before the next one. Everyone watching sees the same fall at the same moment.</p>
+  <p>These holes are giants, from 10 to 150 million times the mass of the Sun. That is why the fall takes so long. You can drag the picture to look around, or drag the time bar to skip ahead.</p></div>
+</section>
 
-  <footer class="mono-label">
-    <span>End of file</span>
-    <span>egodeathsquad.au/singularity///</span>
-  </footer>
-  <p class="credit">Collapse sequence informed by ScienceClic English, “Visualizing the birth of a Black Hole” (simulation Alessandro Roussel); rendered here in CSS, no footage used. Figures: Schwarzschild radii from r<sub>s</sub> = 2GM/c²; Hawking temperature and lifetime from the standard formulae; Sgr A* mass from Genzel/Ghez; M87* mass and GW150914 parameters from the EHT and LIGO collaborations.</p>
-</div>
+<section class="merged">
+  <div class="head"><h2>Ten million falls, merged</h2>
+  <p>We ran 10,000,000 different falls and laid them on top of each other. Darker means more of them were at that distance at that minute. The orange line is the fall on screen now.</p></div>
+  <div class="pick" role="group" aria-label="Which falls to show"><button type="button" data-k="3" aria-pressed="true">All</button><button type="button" data-k="0" aria-pressed="false">Simple</button><button type="button" data-k="1" aria-pressed="false">Pulsar-style</button><button type="button" data-k="2" aria-pressed="false">Magnetar-style</button></div>
+  <canvas id="map" role="img" aria-label="Distance from the hole against time for all the merged falls"></canvas>
+  <dl class="big" id="big"></dl>
+</section>
+
+<section class="kinds">
+  <h2>Three kinds of hole</h2>
+  <article><b class="share">70%</b><h3>Simple</h3><p>No spin and no charge. The fall ends at the singularity, where everything is crushed to a point.</p><p class="n" id="n0"></p><button type="button" class="see" data-k="0">Watch one now</button></article>
+  <article><b class="share">20%</b><h3>Pulsar-style</h3><p>It spins, and drags space around with it. Two beams sweep past like a lighthouse, as they do on a pulsar.</p><p class="n" id="n1"></p><button type="button" class="see" data-k="1">Watch one now</button></article>
+  <article><b class="share">10%</b><h3>Magnetar-style</h3><p>It spins and carries an electric charge, which gives it a magnetic field. The glowing arcs trace that field.</p><p class="n" id="n2"></p><button type="button" class="see" data-k="2">Watch one now</button></article>
+</section>
+
+<section class="honest">
+  <h2>What is real here</h2>
+  <div><h3>Worked out from the equations</h3><p>The path and timing of every fall, the size of the hole in the sky, the way light bends around it, and the shift in colour as you speed up. Each pixel traces a ray of light back through curved space.</p></div>
+  <div><h3>Added for the picture</h3><p>The stars, the disc of gas, the beams and the glowing arcs. Brightness is evened out so you can see both the dark and the bright parts. The sound is invented too: space is silent.</p></div>
+  <div><h3>What nobody knows</h3><p>In a hole that spins or has charge, the equations stop being reliable at a second, inner horizon. The simulation stops there, with a flash. In a simple hole it runs to the singularity itself.</p></div>
+  <div><h3>About the names</h3><p>Pulsars and magnetars are neutron stars, not black holes. The names here only describe the style. Real black holes do spin, but they probably carry almost no charge.</p></div>
+</section>
+</main>
+<footer><a href="/">egodeathsquad.au</a><a href="/singularity/subevent/">The centre of a black hole</a><a href="https://singularity.egodeathsquad.au/">Singularity</a><a href="https://singularity.egodeathsquad.au/formation/">How a black hole is formed</a><a href="simulate.c">The simulation code</a></footer>
+<script src="physics.js"></script>
+<script src="merged.js"></script>
+<script src="view.js"></script>
+<script src="sound.js"></script>
+<script src="show.js"></script>
 </body>
 </html>

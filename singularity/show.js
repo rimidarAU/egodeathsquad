@@ -32,15 +32,15 @@
   function pullWords(g) { return g < 1e-6 ? 'Under a millionth of 1 g' : g < 0.001 ? whole(g * 1e6) + ' millionths of 1 g' : g < 1 ? g.toFixed(3) + ' g' : whole(g) + ' g'; }
   function say(f, r, sec) {
     var to = f.cross - sec, end = F.FALL - sec, ergo = 1 + Math.sqrt(Math.max(0, 1 - f.q * f.q - f.a * f.a * f.c * f.c));
-    if (end < 12) return f.kind ? 'The inner horizon. Past here, the equations can’t be trusted' : 'In a tenth of a second, the stretch goes from bearable to fatal';
+    if (end < 12) return f.kind ? 'The inner horizon. Past here, the equations can’t be trusted' : 'In the last tenth of a second, the stretch goes from bearable to fatal';
     if (end < 60) return 'Less than a minute left';
     if (to < -40) return Math.floor(sec / 40) % 3 === 0 ? 'Every direction you can move now leads further in' : Math.floor(sec / 40) % 3 === 1 ? 'Light from the stars still reaches you. Yours will never reach them' : 'Firing a rocket would not get you out';
     if (to < 0) return 'You have crossed the event horizon. You felt nothing';
     if (to < 60) return 'Less than a minute to the event horizon';
     if (f.kind && r < ergo) return 'Space is being dragged around here. Nothing can stand still';
-    if (r < 3) return 'Close in, light itself can circle the hole';
-    if (r < 6) return 'Gas this close can’t hold a steady orbit. It spirals in';
-    if (sec < 90) return 'You let go, and begin to fall';
+    if (r < (f.kind ? f.rh * 1.35 : 3)) return 'Close in, light itself can circle the hole';
+    if (r < (f.kind ? Math.max(f.rh * 1.35, 6 - 4.2 * f.a) : 6)) return 'Gas this close can’t hold a steady orbit. It spirals in';
+    if (sec < 90) return 'You are already falling, and picking up speed';
     var idle = ['You are weightless. Nothing pushes on you as you fall', 'The hole bends light, so you can see over and behind it', f.kind === 1 ? 'The beams sweep around as the hole spins' : f.kind === 2 ? 'The glowing arcs follow the hole’s magnetic field' : 'The dark circle is wider than the hole itself'];
     return idle[Math.floor(sec / 45) % 3];
   }

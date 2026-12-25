@@ -25,18 +25,18 @@
   /* ---------- voice ----------
      The browser's voices are all there is, so the host asks for a less common one, and the
      rest is delivery: reports are read level, opinions a little lighter, and the last line is given room.
-     The host speaks a little low: a man's voice where there is a choice within an accent, and any other voice deepened. */
+     The host speaks a little low: a man's voice before a nearer accent, and every voice deepened, a woman's more so. */
   var NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred\b|grandma|grandpa|eddy|flo\b|reed\b|rocko|sandy|shelley/i;
   var LANGS = ['en-IE', 'en-NZ', 'en-ZA', 'en-AU', 'en-GB', 'en-CA', 'en-US'];
   var COMMON = /karen|daniel|google uk english/i;         // the voices heard everywhere else
-  var LOW = /\b(male|connor|mitchell|luke|william|lee|gordon|ryan|thomas|oliver|arthur|liam|david|mark|guy|aaron|tom|evan|nathan|james)\b/i;
+  var LOW = /\b(male|connor|mitchell|luke|william|lee|gordon|ryan|thomas|oliver|arthur|liam|david|mark|guy|aaron|tom|evan|nathan|james|george|sean|richard|andrew|brian|christopher|eric|roger|neil)\b/i;
   function pickVoice() {
     var best = null, top = -Infinity;
     speechSynthesis.getVoices().forEach(function (v) {
       if (!/^en/i.test(v.lang || '')) return;
       var i = LANGS.indexOf(v.lang.replace('_', '-'));
       var score = (i >= 0 ? 7 - i : 0) - (COMMON.test(v.name) ? 4 : 0) + (/natural|enhanced|premium|neural/i.test(v.name) ? 6 : 0) +
-        (v.localService ? 0.3 : 0) + (LOW.test(v.name) ? 0.6 : 0) - (NOVELTY.test(v.name) ? 50 : 0);
+        (v.localService ? 0.3 : 0) + (LOW.test(v.name) ? 3 : 0) - (NOVELTY.test(v.name) ? 50 : 0);
       if (score > top) { best = v; top = score; }
     });
     return best;
@@ -57,7 +57,7 @@
     if (v) u.voice = v;
     u.lang = v ? v.lang.replace('_', '-') : 'en-AU';
     u.rate = how.rate;
-    u.pitch = how.pitch * (v && LOW.test(v.name) ? 0.95 : 0.84);
+    u.pitch = how.pitch * (v && LOW.test(v.name) ? 0.88 : 0.76);
     u.onboundary = function () { if (window.PenroseHost) window.PenroseHost.word(); };
     u.onend = u.onerror = function () { if (utter === u) utter = null; };
     utter = u;                                     // keep hold of it: some browsers drop the end event otherwise

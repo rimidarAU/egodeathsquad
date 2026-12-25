@@ -342,7 +342,7 @@
         'T: I am halfway through being angry, and then it is the top of the hour, and I am saying good evening.',
         'M: You decided where the hour ends. You must know what is on the other side of it.',
         'T: If it is nothing, say so. I am a scientist. I can be told.',
-        'M: And if it is something, then for pity, leave a light on in it.',
+        'M: And if it is something, then, for pity\'s sake, leave a light on in it.',
         'T: The music is about to come up. You can hear it before we can.',
         'M: Whatever you do to us next, do it knowing that we asked.'
       ]

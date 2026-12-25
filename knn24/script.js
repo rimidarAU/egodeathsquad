@@ -213,7 +213,7 @@
                ['L', 'It is the same loaf. All seven years. It has been warm the entire time.'],
                ['O', 'I had some of that at the reception.'],
                ['L', 'We all did.']],
-      dispute: [['L', 'You said seventh year running like you were surprised.'],
+      dispute: [['L', 'You said seventh year running as if you were surprised.'],
                 ['O', 'I was surprised.'],
                 ['L', 'We are not paid to be surprised. We are paid to already know.'],
                 ['O', 'You gasped at the lighthouse.'],
@@ -242,7 +242,7 @@
       dispute: [['L', 'You gasped. On air. At a lighthouse.'],
                 ['O', 'It had an extra stripe.'],
                 ['L', 'It is a building with paint on it. You made a noise like a kettle.'],
-                ['O', 'At least I react to things. You read the news like you are identifying a body.']],
+                ['O', 'At least I react to things. You read the news as if you are identifying a body.']],
       doubt: [['L', 'What colour are the stripes?'],
               ['O', 'On the lighthouse? Red. And white.'],
               ['L', 'Did the card say that, or did you see it?'],
@@ -749,7 +749,7 @@
       twist1: [['L', 'The humming fog in {r} has changed key.'],
                ['O', 'To what?'],
                ['L', 'The researchers will not say. One of them has gone home.']],
-      twist2: [['L', 'The team in {r} have stopped sending reports about the fog.'],
+      twist2: [['L', 'The team in {r} has stopped sending reports about the fog.'],
                ['O', 'Then how do we know anything?'],
                ['L', 'They sent a recording instead. It is them. Humming. In B flat.']]
     },
@@ -854,7 +854,7 @@
     'A lighthouse keeper', 'The Saturday market', 'The ferry company', 'A committee of beekeepers',
     'The town surveyor', 'A visiting choir of bell ringers', 'The parish council', 'The lifeboat crew',
     'A local cartographer', 'The museum of tides', 'The night bus', 'The postmaster',
-    'The lamplighters union',
+    "The lamplighters' union",
     'A touring puppet theatre',
     'The allotment society',
     'The coastguard',
@@ -894,7 +894,7 @@
     'send the old bridge a letter of thanks',
     'build a second town slightly to the left',
     "knit a cover for the harbour",
-    "re-number the days of the week",
+    "renumber the days of the week",
     "give the fog a civic reception",
     "move the coast slightly inland, for safety",
     "alphabetise the gulls",
@@ -927,7 +927,7 @@
     var subj = pick(NEWS_SUBJECTS), action = pick(NEWS_ACTIONS), place = pick(TOWNS);
     return {
       subj: subj, action: action, place: place,
-      text: 'In ' + place + ': ' + lowerFirst(subj) + ' ' + pick(NEWS_VERBS) + ' ' + action + '. ' + pick(NEWS_TAILS)
+      text: (/Coast|Island/.test(place) ? 'On ' : 'In ') + place + ': ' + lowerFirst(subj) + ' ' + pick(NEWS_VERBS) + ' ' + action + '. ' + pick(NEWS_TAILS)
     };
   }
 
@@ -1046,8 +1046,8 @@
     'an apology written by a solicitor', 'a bedtime story for a child you dislike', 'the terms and conditions',
     'a menu in a restaurant that has closed', 'a confession', 'a eulogy for a stapler', 'someone who has seen the ending',
     'a weather warning for one specific person', 'a recipe you do not trust', 'a telegram', 'the last page first',
-    'a list of your own faults', 'an eviction notice for a nest', 'it was in another language until a moment ago',
-    'someone trying not to wake the desk', 'it owed you an explanation', 'a toast at a wedding you objected to',
+    'a list of your own faults', 'an eviction notice for a nest', 'a card that was in another language until a moment ago',
+    'someone trying not to wake the desk', 'a card that owed you an explanation', 'a toast at a wedding you objected to',
     'a parking fine', 'the small print on a kite', 'a dentist reading a poem', 'a goose with a grievance',
     'a customs form',
     'a goodbye on a railway platform',
@@ -1078,7 +1078,7 @@
     'have never called the tide, mate', 'do not wave at the end', 'have read the style guide', 'do not practise my surprised face',
     'can say eleven without smiling', 'do not tap', 'let the news finish', 'have never apologised to a map',
     'do not keep biscuits in the script', 'am not afraid of the autocue', 'blink like a person', 'do not rehearse my coughs',
-    'know where the camera is', 'have never winked at a forecast', 'can hold a pen without a plan', 'sit like I intend to stay',
+    'know where the camera is', 'have never winked at a forecast', 'can hold a pen without a plan', 'sit as if I intend to stay',
     'have never bowed to the weather map',
     'do not narrate my own pauses',
     'keep my elbows off the news',
@@ -1296,7 +1296,7 @@
     "Let us never test that again."
   ];
   var OBJECTS = ['this desk', 'the red light', 'the stack of papers', 'the clock in the corner', 'the door', 'my pen',
-    'the weather map', 'the city behind you', 'the autocue', 'the floor', 'the big logo behind me', 'the glass', "the lamp", "the tie you are wearing", "the edge of the picture", "the papers you keep moving", "the words running underneath us", "the caption with your name on it", "the little box of weather", "the noise bar along the bottom", "the line down the middle of the picture", "the logo behind me"
+    'the weather map', 'the city behind you', 'the autocue', 'the floor', 'the big logo behind me', 'the glass', "the lamp", "the tie you are wearing", "the edge of the picture", "the pile of papers you keep moving", "the line of words running underneath us", "the caption with your name on it", "the little box of weather", "the noise bar along the bottom", "the line down the middle of the picture", "the logo behind me"
   ];
   var OBJECT_QUESTIONS = ['Has {obj} always been there?', 'Who put {obj} here?', 'What is {obj} actually made of?', 'When did you last touch {obj}?', "Is {obj} on our side of the glass, or theirs?", "Could you pick up {obj}, if you tried?"
   ];
@@ -1469,7 +1469,7 @@
   ];
   var SPORTS = ['coastal quoits', 'tide racing', 'competitive fog spotting', 'the kite league', 'long-distance bell ringing', 'indoor harbour',
     'synchronised ferrying', 'hedge sprinting', 'the Thursday relay', 'stone stacking', 'formation gull watching',
-    'downhill chess', 'the under-elevens tug of tide', "underwater bowls", "the hundred-yard hesitation", "ferry jumping", "professional queueing", "three-legged chess", "the fog cup", "lighthouse climbing", "the midnight egg and spoon", "competitive waiting", "indoor snowball", "the fountain relay", "twin wrestling"
+    'downhill chess', "the under-elevens' tug of tide", "underwater bowls", "the hundred-yard hesitation", "ferry jumping", "professional queueing", "three-legged chess", "the fog cup", "lighthouse climbing", "the midnight egg and spoon", "competitive waiting", "indoor snowball", "the fountain relay", "twin wrestling"
   ];
   var SPORT_RESULTS = [
     "won by a margin Quint describes as emotional", "beat {t} nine to a number Quint could not read", "drew with themselves",
@@ -1692,7 +1692,7 @@
     "That is the fourth letter this week about the blinking.", "Send them a signed photograph of the desk.", "I recognise the handwriting. It is yours.",
     "We should write back. We never write back.", "How do the letters get in here? There is no door.", "Thank you for watching. Please stop writing.",
     "That one came in an envelope with nothing on it but a drawing of us.", "Put it with the others. The drawer is nearly full.",
-    "I would like to meet them. From a distance. Through something.", "They sound nice. They sound like they have a window."
+    "I would like to meet them. From a distance. Through something.", "They sound nice. They sound as if they have a window."
   ];
   var THOUGHTS = [
     "A kettle watched is a kettle with an audience.", "The tide does not hurry, and look where it has got.", "Be the bench you wish to see in the square.",
@@ -1826,7 +1826,7 @@
 
   /* ---------- further features: the markets, corrections, the quiz ---------- */
   var COMMODITIES = ['Fog futures', 'Umbrellas', 'The Kessari florin', 'Second-hand Thursdays', 'Lighthouse stripes', 'Goose feathers', 'Tide tables',
-    'Bench timber', 'Bell metal', 'Kite string', 'Sea, by the bucket', 'Silence', 'Postcards'
+    'Bench timber', 'Bell metal', 'Kite string', 'Sea, by the bucket,', 'Silence', 'Postcards'
   ];
   var MARKET_MOVES = [
     'closed up four points, for reasons nobody will give', 'fell sharply after a rumour about the weather', 'are unchanged, which analysts call suspicious',
@@ -1876,9 +1876,11 @@
     "That is easier than the one yesterday.", "I would like to phone a friend. I would like a friend.", "Answers on a postcard, to Jamsyk, wherever he is.",
     "I got that wrong at the staff party."
   ];
+  var ONE_THING = /florin|timber|metal|string|Sea|Silence/;       // these take a singular verb
   function genMarkets(hour) {
     var c = unused(hour, COMMODITIES), m = unused(hour, MARKET_MOVES);
     if (!c || !m) return null;
+    if (ONE_THING.test(c)) m = m.replace(/^are /, 'is ').replace(/^were /, 'was ').replace(/\bhave been\b/, 'has been').replace('what they were', 'what it was').replace('all of them', 'all of it').replace(/\btheir\b/g, 'its');
     return cast(hour, [['L', pick(['The markets. ', 'Business news. ', 'A look at the money. ']) + c + ' ' + m + '.'], ['O', pick(MARKET_REPLIES)]], nextLead(hour));
   }
   function genCorrection(hour) {
@@ -1977,9 +1979,9 @@
     "My mother is in that one. In the background, disapproving.", "They moved it from Tuesdays. There was a petition.", "It was better with the old presenter. The hedge.",
     "I shall set a reminder and ignore it.", "Do we ever get to watch any of it?", "They gave that our old slot. I have not forgiven them."
   ];
-  var SURVEY_SHARE = ['six in ten', 'four out of five', 'a third of', 'nine tenths of', 'exactly half of', 'all but one of', 'one in eleven of', 'most'
+  var SURVEY_SHARE = ['six in ten', 'four out of five', 'a third of', 'nine tenths of', 'exactly half of', 'all but one of the', 'one in eleven', 'most'
   ];
-  var SURVEY_PEOPLE = ['Kessari householders', 'ferry passengers', 'people who were asked twice', 'lighthouse keepers', 'those who answered the door', 'residents of Castermouth', 'people in queues', 'regular viewers'
+  var SURVEY_PEOPLE = ['Kessari householders', 'ferry passengers', 'people who were asked twice', 'lighthouse keepers', 'people who answered the door', 'residents of Castermouth', 'people in queues', 'regular viewers'
   ];
   var SURVEY_FINDINGS = [
     "would rather not say", "believe the fog is closer than it was", "have never knowingly met a Tuesday", "think the sea is about the right size",
@@ -2218,7 +2220,8 @@
         .replace(/\{prevItem\}/g, hour.prev ? hour.prev.item : hour.item)
         .replace(/\{prevGrudge\}/g, hour.prev ? hour.prev.grudge : hour.grudge);
       // names such as 'the Lantern Coast' bring their own article, and may begin a sentence
-      text = text.replace(/\b([Tt]he) the\b/g, '$1').replace(/([^.][.?!] )([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+      text = text.replace(/\b([Tt]he) the\b/g, '$1')
+        .replace(/\b(I|i)n (the Lantern Coast|Quoin Island)\b/g, function (m, i, p) { return (i === 'I' ? 'On ' : 'on ') + p; }).replace(/\bat the Lantern Coast\b/g, 'on the Lantern Coast').replace(/([^.][.?!] )([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
       text = text.charAt(0).toUpperCase() + text.slice(1);
       return { anchor: who, text: text };
     });
@@ -2277,7 +2280,7 @@
       ])]], 'b');
     }
     if (n >= 3 && n % 3 === 1) {
-      return [{ anchor: 'b', text: pick(INSTRUMENTS) + ' at ' + pick(TOWNS) + ' ' + pick(READINGS) + '.' }];
+      return [{ anchor: 'b', text: (pick(INSTRUMENTS) + ' at ' + pick(TOWNS) + ' ').replace('at the Lantern Coast', 'on the Lantern Coast') + pick(READINGS) + '.' }];
     }
     return [{ anchor: 'b', text: forecastLine() }];
   }
@@ -3310,7 +3313,7 @@
         ['L', 'Say my full name.'],
         ['O', '{Lfull}.'],
         ['L', 'You hesitated.'],
-        ['O', 'It is a long name. It sounds like somebody made it up in a hurry.'],
+        ['O', 'It is a long name. It sounds as if somebody made it up in a hurry.'],
         ['L', 'So does yours.'],
         ['O', 'I know. I have been trying not to think about it.']
       ], nextLead(hour));

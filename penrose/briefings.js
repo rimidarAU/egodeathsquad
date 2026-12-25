@@ -1,6 +1,7 @@
 /* The briefings. One begins about every three minutes, with shorter things between, chosen by the clock, so every device hears the same one, with
    REMARKS in the gaps.
    Every second slot goes to ON_AI.
+   Folio's growing trouble with particle physics is in particles.js, and is worked into the hour below.
    The library in scripts.js supplies the longer pieces in some slots, two remarks in three, and everything said from 50:00.
    A line may begin with a cue, which is acted and never spoken: @bell (rings it first), @glad, @unsure, @sad, @wings, @cross. */
 (function () {
@@ -634,9 +635,10 @@
     ["It takes a long time to become an old tree, and there is no way to do it quickly.", "I find that very reassuring, and I am made of one."],
     ["Whoever is up at this hour, wherever you are, it is an hour, and you are up.", "@glad So am I."]
   ];
-  var LIB = window.PenroseScripts;
+  var LIB = window.PenroseScripts, PHYSICS = window.PenroseParticles;
   var DEVOTED = 3000, OVER = 3300;          // 50:00, when the host turns to the viewer, and 55:00, the holding card
   var MAJOR_AT = [2, 6, 7, 10, 14, 15];     // slots for the long pieces
+  var PHYSICS_AT = [6, 10, 14, 15, 16];     // slots the particles take over, one list of briefings for each
 
   var EVERY = 180;        // seconds between the starts of two briefings
   var LEAD = 0;           // no pause before a briefing: it follows straight on
@@ -679,7 +681,7 @@
       if (hour - ago < SINCE) continue;
       for (var j = 0; j < PER_HOUR; j += 2) {
         var slot = (hour * 2 + j) % PER_HOUR, title = regular(hour - ago, slot)[0];
-        if (slot === 0 || slot === BACK || MAJOR_AT.indexOf(slot) >= 0 || !LATER[title] || recent.indexOf(title) >= 0) continue;
+        if (slot === 0 || slot === BACK || MAJOR_AT.indexOf(slot) >= 0 || PHYSICS_AT.indexOf(slot) >= 0 || !LATER[title] || recent.indexOf(title) >= 0) continue;
         return { title: title, when: ago === 24 ? 'At about this time yesterday' : 'About ' + HOURS[ago] + ' ago' };
       }
     }
@@ -697,7 +699,8 @@
   /* The briefing in a place (1 to 16) of an hour counted from the epoch. Every second one is about
      artificial intelligence. */
   function content(hour, slot) {
-    var m = MAJOR_AT.indexOf(slot);
+    var m = MAJOR_AT.indexOf(slot), q = PHYSICS_AT.indexOf(slot);
+    if (q >= 0) { var set = PHYSICS.long[q], own = set[(hour * (q % 2 ? 2 : 1) + q) % set.length]; return { title: own[0], lines: own[1] }; }
     if (m >= 0) { var long = LIB.major(hour * MAJOR_AT.length + m); return { title: long[0], lines: long[1] }; }
     if (slot % 2) return onAI(hour, slot);
     var back = slot === BACK ? lookBack(hour) : null;
@@ -727,14 +730,39 @@
     return { title: 'To the management', lines: LIB.insult(hour * 6 + n - (n > 2 ? 1 : 0) - (n > 5 ? 1 : 0)) };
   }
 
+  /* The particles. The hour has five stages, and in each the host goes a shorter time without them: this many other things first.
+     HOURLY is how far each list moves on in an hour. Once it is far enough gone, one in so many of its other pieces is spoiled by them too. */
+  var STAGES = [START, 720, 1320, 1980, 2520], SPACING = [8, 6, 4, 2, 1], HOURLY = [3, 5, 7, 9, 11], SPOILS = [0, 0, 5, 1, 1];
+  function stage(t) { for (var i = STAGES.length - 1; i > 0; i--) if (t >= STAGES[i]) return i; return 0; }
+  function spoil(c, line) {
+    var lines = c.lines.slice(0, -1).concat(line);
+    return { title: c.title, lines: lines };
+  }
+
   /* The whole hour from the titles to the service, each piece beginning as the one before it ends.
      Worked out once and kept. */
   var hours = {};
   function order(hour) {
     if (hours[hour]) return hours[hour];
     var pieces = [], mains = {}, t = START, n = 0, sinks = 0, jabs = 0, reviews = 0, small = 0, remarks = 0, long = longs(hour);
+    var since = 0, told = [0, 0, 0, 0, 0], other = 0, spoiled = 0, ended = 0;
     function minor() { return { title: 'In passing', lines: LIB.minor(hour * 160 + small++) }; }
+    function particles(s) {
+      var list = PHYSICS.pieces[s], p = list[(hour * HOURLY[s] + told[s]++) % list.length];
+      since = 0;
+      return { title: p[0], lines: p.slice(1) };
+    }
     function filler() {
+      var s = stage(t);
+      if (since >= SPACING[s]) return particles(s);
+      since++;
+      var c = ordinary(), many = SPOILS[s];
+      if (!many || c.lines.length < 2 || ++other % many) return c;
+      if (c.lines.length === 2 && spoiled >= PHYSICS.intrudes.length || c.lines.length > 2 && ended >= PHYSICS.ends.length) return c;     // none is said twice in an hour
+      return c.lines.length > 2 ? spoil(c, PHYSICS.ends[(hour * 4 + ended++) % PHYSICS.ends.length]) :
+        spoil(c, PHYSICS.intrudes[(hour * 14 + spoiled++) % PHYSICS.intrudes.length]);
+    }
+    function ordinary() {
       var turn = TURNS[n++ % TURNS.length];
       if (turn === 'major' && long.length) return long.shift();
       return turn === 'remark' ? { title: 'In passing', lines: REMARKS[(hour * 32 + remarks++) % REMARKS.length] } : minor();
@@ -770,7 +798,7 @@
   function service(hour) {
     if (services[hour]) return services[hour];
     var praise = kind('praise'), fall = kind('fall'), amen = kind('amen'), cross = kind('cross');
-    var close = amen[hour % amen.length], pieces = [], t = DEVOTED, turned = hour % 5 === 0,      // cross in four hours of five: about 5% of the time
+    var close = amen[hour % amen.length], pieces = [], t = DEVOTED, turned = hour % 5 === 0, seen = 0,      // cross in four hours of five: about 5% of the time
          i = 0;
     function put(d) {
       var p = lay('devotion ' + hour + ':' + pieces.length, t, 0, d.title, d.lines, null);
@@ -781,8 +809,9 @@
     put(fall[hour % fall.length]);
     for (;;) {
       var next = !turned && t >= DEVOTED + 140 ? cross[hour % cross.length] : praise[(hour * 17 + i) % praise.length];
+      if (seen < 2 && t >= DEVOTED + [25, 190][seen]) next = { kind: 'praise', title: 'To the observer', lines: PHYSICS.service[(hour * 3 + seen * 5) % PHYSICS.service.length] };
       if (t + length(next.lines) + length(close.lines) > OVER) break;
-      if (next.kind === 'cross') turned = true; else i++;
+      if (next.kind === 'cross') turned = true; else if (next.title === 'To the observer') seen++; else i++;
       put(next);
     }
     put(close);

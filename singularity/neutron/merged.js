@@ -1,6 +1,7 @@
 /* Made by simulate.c: 10000000 mergers, merged. Lists of five are lowest, 5%, middle, 95%, highest. Each has eight sets:
    the four groups, all, then neither spin nor charge, spin but no charge, any charge.
-   start: km apart at minute 0. turns: orbits left at minute 0. pitch: Hz at contact. hole: mass in Suns. rate: turns a second at minute 0. speed: closing round each other at contact, 1 = light.
+   start: km apart at minute 0. turns: orbits left at minute 0. pitch: Hz at contact. hole: mass in Suns. rate: turns a second at minute 0.
+   speed: how fast one star passes the other at contact, 1 = light. mass: both stars together, in Suns.
    maps: every 20 s to minute 52, by distance, 0 to 2600 km. ends: the last 40 ms, by pitch, 0 to 2400 Hz. */
 window.MERGED = {
   total: 10000000, failed: 0, rows: 90, far: 2600, high: 2400,

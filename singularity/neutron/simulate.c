@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
   #pragma omp parallel for schedule(dynamic, 1)
   for (int i = 0; i < 64; i++) five(v[i / 8], in, i % 8, text[i]);
   const char *name[8] = {"start", "turns", "pitch", "hole", "spin", "rate", "speed", "mass"};
-  printf("/* Made by simulate.c: %d mergers, merged. Lists of five are lowest, 5%%, middle, 95%%, highest. Each has eight sets:\n   the four groups, all, then neither spin nor charge, spin but no charge, any charge.\n   start: km apart at minute 0. turns: orbits left at minute 0. pitch: Hz at contact. hole: mass in Suns. rate: turns a second at minute 0. speed: closing round each other at contact, 1 = light.\n   maps: every 20 s to minute 52, by distance, 0 to %.0f km. ends: the last 40 ms, by pitch, 0 to %.0f Hz. */\nwindow.MERGED = {\n", TOTAL, FAR, HIGH);
+  printf("/* Made by simulate.c: %d mergers, merged. Lists of five are lowest, 5%%, middle, 95%%, highest. Each has eight sets:\n   the four groups, all, then neither spin nor charge, spin but no charge, any charge.\n   start: km apart at minute 0. turns: orbits left at minute 0. pitch: Hz at contact. hole: mass in Suns. rate: turns a second at minute 0.\n   speed: how fast one star passes the other at contact, 1 = light. mass: both stars together, in Suns.\n   maps: every 20 s to minute 52, by distance, 0 to %.0f km. ends: the last 40 ms, by pitch, 0 to %.0f Hz. */\nwindow.MERGED = {\n", TOTAL, FAR, HIGH);
   printf("  total: %d, failed: %ld, rows: %d, far: %.0f, high: %.0f,\n  count: [%ld, %ld, %ld, %ld],\n  pairs: [", TOTAL, failed, ROWS, FAR, HIGH, count[0], count[1], count[2], count[3]);
   for (int i = 0; i < 16; i++) printf("%s%ld", i ? ", " : "", pairs[i]);
   printf("],\n");

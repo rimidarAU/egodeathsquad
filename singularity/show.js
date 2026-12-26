@@ -6,6 +6,7 @@
   var stage = el('stage'), sky = el('sky'), bump = el('bump'), map = el('map'), scrub = el('scrub');
   var NAMES = ['Simple black hole', 'Pulsar-style black hole', 'Magnetar-style black hole'];
   var INK = '#1b0c05', ORANGE = '#f4701f', FONT = '"Sofia Sans", sans-serif';
+  var SPAN = Math.log2(24) + 4;                     // the charts run from 1/16 to 24 horizon widths
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- which fall, and when ---------- */
@@ -26,8 +27,8 @@
   function whole(n) { return Math.round(n).toLocaleString('en-AU'); }
   function km(v) { return v >= 1e6 ? whole(v / 1e6) + ' million km' : v >= 1e4 ? whole(Math.round(v / 1e3) * 1e3) + ' km' : whole(v) + ' km'; }
   function pull(f, r) {                             // difference in pull between the head and feet of someone 2 m tall, in g
-    var z = f.a * f.a * f.c * f.c, S = r * r + z, L = f.mass * F.KM * 1000;
-    return Math.abs(2 * r * (r * r - 3 * z) / (S * S * S)) * 2 * 8.98755e16 / (L * L) / 9.80665;
+    var z = f.a * f.a * f.c * f.c, S = r * r + z, q = f.q * f.q, L = f.mass * F.KM * 1000;
+    return Math.abs((2 * r * (r * r - 3 * z) - 2 * q * (r * r - z)) / (S * S * S) - q / (S * S)) * 2 * 8.98755e16 / (L * L) / 9.80665;
   }
   function pullWords(g) { return g < 1e-6 ? 'Under a millionth of 1 g' : g < 0.001 ? whole(g * 1e6) + ' millionths of 1 g' : g < 1 ? g.toFixed(3) + ' g' : whole(g) + ' g'; }
   function say(f, r, sec) {
@@ -111,7 +112,7 @@
     x.putImageData(d, 0, 0); return cloud[k] = c;
   }
   /* minutes across; distance up, in horizon widths, each step double the last */
-  function yOf(f, sec, y, h) { return y + h - h * Math.max(0, Math.min(1, (Math.log2(F.radius(f, sec) / f.rh) + 4) / 8)); }
+  function yOf(f, sec, y, h) { return y + h - h * Math.max(0, Math.min(1, (Math.log2(F.radius(f, sec) / f.rh) + 4) / SPAN)); }
   function trace(x, f, to, X, Y, W, H) { x.beginPath(); for (var s = 0; s <= to; s += s < 3000 ? 60 : 10) x.lineTo(X + W * s / F.FALL, yOf(f, s, Y, H)); x.lineTo(X + W * to / F.FALL, yOf(f, to, Y, H)); x.stroke(); }
   function chart() {
     if (!map.clientWidth) return;
@@ -120,8 +121,8 @@
     x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     x.drawImage(cloudOf(pick), 0.5, 0, M.cols - 1, M.rows, L, T, W, H);
     x.fillStyle = INK; x.strokeStyle = INK; x.font = '600 15px ' + FONT; x.lineWidth = 2;
-    var hz = T + H / 2; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(0, hz); x.lineTo(w, hz); x.stroke(); x.setLineDash([]);
-    x.textAlign = 'left'; x.fillText('Event horizon', 0, hz - 9); x.fillText(small ? '16 times as far out' : '16 times as far out as the horizon', 0, T - 9);
+    var hz = T + H * (1 - 4 / SPAN); x.setLineDash([8, 6]); x.beginPath(); x.moveTo(0, hz); x.lineTo(w, hz); x.stroke(); x.setLineDash([]);
+    x.textAlign = 'left'; x.fillText('Event horizon', 0, hz - 9); x.fillText(small ? '24 times as far out' : '24 times as far out as the horizon', 0, T - 9);
     (small ? [0, 15, 30, 45, 55] : [0, 10, 20, 30, 40, 50, 55]).forEach(function (m) { x.textAlign = m === 0 ? 'left' : m === 55 ? 'right' : 'center'; x.fillText(m === 0 ? 'Start' : m === 55 ? '55 min' : String(m), W * m / 55, h - 8); });
     x.strokeStyle = ORANGE; x.lineWidth = 5; x.lineJoin = 'round'; trace(x, f, F.FALL, L, T, W, H);
     if (sec < F.FALL) { x.beginPath(); x.arc(W * sec / F.FALL, yOf(f, sec, T, H), 10, 0, 7); x.fillStyle = ORANGE; x.fill(); x.lineWidth = 3; x.strokeStyle = INK; x.stroke(); }

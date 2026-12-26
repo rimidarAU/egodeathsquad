@@ -11,7 +11,8 @@
 #define SUN 4.925490947e-6
 #define STEPS 96
 #define COLS 166     /* one every 20 seconds, 0 to 55 minutes */
-#define ROWS 72      /* distance in horizon widths, 1/16 to 16, on a doubling scale */
+#define ROWS 78      /* distance in horizon widths, 1/16 to 24, on a doubling scale */
+#define SPAN 8.584962500721156   /* doublings from 1/16 to 24. The farthest start is about 21 */
 #define TB 3300      /* seconds, for the horizon crossing */
 typedef struct { int kind; double mass, a, q, c, rh, end, unit, T, dx, start, cross, r[STEPS + 1], t[STEPS + 1]; } Sim;
 
@@ -65,11 +66,11 @@ int main(int argc, char **argv) {
     if (f.t[STEPS] < f.T || !(f.cross > 0 && f.cross < FALL)) { bad++; continue; }
     cross[k][(int)f.cross]++; if (f.cross < low[k]) low[k] = f.cross; if (f.cross > high[k]) high[k] = f.cross;
     for (int m = 0; m < COLS; m++) {
-      double y = (log2(radius(&f, m * 20.0) / f.rh) + 4) / 8 * ROWS; int b = y < 0 ? 0 : y >= ROWS ? ROWS - 1 : (int)y; grid[k][m][b]++;
+      double y = (log2(radius(&f, m * 20.0) / f.rh) + 4) / SPAN * ROWS; if (y >= 0 && y < ROWS) grid[k][m][(int)y]++;   /* the last moments are off the bottom */
     }
   }
   static const char *D = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  printf("/* Made by simulate.c: %d falls, merged. Grids: 166 times, 20 seconds apart, by 72 steps of distance, square root of the share, 0 to 63. */\n", TOTAL);
+  printf("/* Made by simulate.c: %d falls, merged. Grids: 166 times, 20 seconds apart, by 78 steps of distance, 1/16 to 24 horizon widths, square root of the share, 0 to 63. */\n", TOTAL);
   printf("window.MERGED = {\n  total: %d, failed: %ld, cols: %d, rows: %d,\n  count: [%ld, %ld, %ld],\n", TOTAL, bad, COLS, ROWS, count[0], count[1], count[2]);
   printf("  cross: [");                          /* earliest, 5%%, middle, 95%%, latest horizon crossing, in seconds; last row is all of them */
   for (int k = 0; k < 4; k++) {

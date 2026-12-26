@@ -78,7 +78,7 @@
       'Gravity pulls you as hard as ' + tonnes(A.MASS * f.M * C * C * 1000 / (r * r)) + ' would weigh on Earth. Falling, you feel none of it',
       'This light left the stars ' + (r / C).toFixed(1) + ' seconds ago',
       'Without your visor’s zoom, that orbit would look as wide as a 10-cent coin ' + whole(0.0236 * r / m.e.r) + ' metres away',
-      'You weigh 150 kg, suit included. They weigh ' + suns(f.a.ms + f.b.ms),
+      'You weigh 300 kg, suit included. They weigh ' + suns(f.a.ms + f.b.ms),
       'The stars behind the pair are in the wrong places. Gravity has bent their light',
       'You’re drifting sideways, too. It won’t be enough to miss'];
     if (f.a.q || f.b.q) lines.push(f.a.q && f.b.q ? f.a.q * f.b.q > 0 ? 'Their charges match, so they push each other apart. Gravity pulls harder' : 'Their charges are opposite, so they pull each other together' : 'One star is charged. You aren’t, so it can’t push you away');
@@ -107,9 +107,9 @@
     text('kind', (inBreak ? 'Now: three falls seen at once. Next: ' : '') + who(g.pair));
     var v = whole(m.speed * C) + ' km/s', d = km(m.r);
     if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['You start', near(g.start, 1000) + ' km away'], ['The hole will weigh', suns(g.pair.hole.m)]]);
-    else if (sec >= DROP && m.x < s.rp) facts([['Since the horizon', us((m.tau - s.cross) * s.unit / C)], ['Until the equations stop', us((s.last - m.tau) * s.unit / C)], ['Mass added to the hole', '150 kg']]);
+    else if (sec >= DROP && m.x < s.rp) facts([['Since the horizon', us((m.tau - s.cross) * s.unit / C)], ['Until the equations stop', us((s.last - m.tau) * s.unit / C)], ['Mass added to the hole', '300 kg']]);
     else if (sec >= DROP && m.x < 12) facts([['You to its middle', d], ['Horizon to its middle', km(s.rp * s.unit)], ['You cross in', us((s.cross - m.tau) * s.unit / C)]]);
-    else if (sec >= TOUCH) facts([['You to its middle', d], ['You’re falling at', v], ['Stretching your 150 kg', tonnes(A.stretch(s.pair.M, m.r))]]);
+    else if (sec >= TOUCH) facts([['You to its middle', d], ['You’re falling at', v], ['Stretching your 300 kg', tonnes(A.stretch(s.pair.M, m.r))]]);
     else facts([['You to the stars', d], ['You’re falling at', v], ['Star to star', km(m.e.r)], sec < REAL ? ['They touch in', mmss(Math.ceil(REAL - sec))] : ['Time left', ms(m.left)]]);
     if (!dragging) scrub.value = sec;
     scrub.setAttribute('aria-valuetext', mmss(sec) + (inBreak ? ', break' : sec < REAL ? ', real time' : ', slow motion'));
@@ -210,7 +210,7 @@
   function list(box, rows) { box.textContent = ''; rows.forEach(function (v) { var d = document.createElement('div'), t = document.createElement('dt'), n = document.createElement('dd'); t.textContent = v[0]; n.textContent = v[1]; d.append(t, n); box.append(d); }); }
   function numbers() { list(el('big'), [['Astronauts that missed the hole', whole(M.failed)], ['Typical distance when they see contact', near(M.see[pick][2], 10) + ' km'], ['Typical time from that sight to the horizon', M.left[pick][2].toFixed(1) + ' ms']]); }
   text('learn1', 'The stars’ rotation and charge hardly change your fall. The typical starting distance is ' + near(M.start[0][2], 1000) + ' km when both stars are simple and ' + near(M.start[3][2], 1000) + ' km when both are rotating and charged. You carry no charge, so only their weight matters until the last few dozen kilometres.');
-  text('learn2', 'Your 150 kg doesn’t change it either, because everything falls alike. It only sets the forces. When contact comes into view, the stretch across your suit is typically ' + near(M.pull[4][2] / 9806.65, 1) + ' tonnes’ weight, and the passing wave lengthens you by about ' + M.wave[4][2].toFixed(1) + ' mm.');
+  text('learn2', 'Your 300 kg doesn’t change it either, because everything falls alike. It only sets the forces. When contact comes into view, the stretch across your suit is typically ' + near(M.pull[4][2] / 9806.65, 1) + ' tonnes’ weight, and the passing wave lengthens you by about ' + M.wave[4][2].toFixed(1) + ' mm.');
   var pickBox = document.querySelector('.pick');
   pickBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; pick = Number(b.dataset.k); pickBox.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); charts(); numbers(); });
   document.querySelectorAll('.see').forEach(function (b) {

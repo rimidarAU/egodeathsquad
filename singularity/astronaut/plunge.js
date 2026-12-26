@@ -1,4 +1,4 @@
-/* One astronaut, 150 kg, falling towards one pair of neutron stars, worked out from the number of the run (0 to 9,999,999).
+/* One astronaut, 300 kg, falling towards one pair of neutron stars, worked out from the number of the run (0 to 9,999,999).
    The pair itself is run number n of The Neutron Lens (../neutron/merge.js). simulate.c does the same sums for all ten million; the two must stay in step.
 
    Units inside: km, with G = c = 1. Time 0 is the moment the stars touch.
@@ -9,7 +9,7 @@
    The astronaut carries no charge, so the stars' charges act only through the pair's timing and the hole they leave. */
 (function (root) {
   'use strict';
-  var P = root.Pair, MASS = 150, TALL = 1.9, C = P.C, FALL = P.REAL * C, STEP = 0.04;
+  var P = root.Pair, MASS = 300, TALL = 1.9, C = P.C, FALL = P.REAL * C, STEP = 0.04;
 
   /* time to fall from rest at r0 to r: far-away clock, then the astronaut's own watch */
   function clock(M, r0, r) { var k = Math.sqrt(r0 / (2 * M) - 1), g = Math.sqrt(Math.max(0, r0 / r - 1)), n = 2 * Math.atan(g); return 2 * M * (Math.log((k + g) / (k - g)) + k * (n + r0 / (4 * M) * (n + Math.sin(n)))); }
@@ -78,7 +78,7 @@
   /* before the news: distance at time t (km of light travel) after contact */
   function where(s, t) { var lo = 20, hi = s.start, i, m; for (i = 0; i < 60; i++) { m = (lo + hi) / 2; if (s.time(m) > t) lo = m; else hi = m; } return (lo + hi) / 2; }
   function speed(s, r) { var M = s.pair.M; return Math.sqrt(Math.max(0, 1 - (1 - 2 * M / r) / (1 - 2 * M / s.start))); }      // against someone hovering there, 1 = light
-  function stretch(M, r) { return MASS * 2 * M * C * C / (r * r * r) * TALL / 8; }                                     // newtons at the waist, for an even 150 kg, 1.9 m, pointing at the stars
+  function stretch(M, r) { return MASS * 2 * M * C * C / (r * r * r) * TALL / 8; }                                     // newtons at the waist, for an even 300 kg, 1.9 m, pointing at the stars
   /* the gravitational wave: the most it lengthens 1.9 m, in mm. left: seconds before contact when it set out */
   function ripple(s, left, r) { var f = s.pair, v = P.state(f, left).v, z = Math.sin(s.lat); return (1 + z * z) * f.eta * f.g13 * f.g13 * f.M * v * v / r * TALL * 1000; }
   root.Plunge = { MASS: MASS, TALL: TALL, make: make, where: where, speed: speed, stretch: stretch, ripple: ripple, plunge: plunge, clock: clock, watch: watch, tauAt: tauAt };

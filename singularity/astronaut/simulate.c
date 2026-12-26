@@ -10,7 +10,7 @@
 #define SY 80
 #define CELL 0.75
 #define LEFT 90.0
-#define KG 150.0
+#define KG 300.0
 #define TALL 1.9
 typedef struct { double at, lat, lon, spin, way, start, base, rTouch, rHole, drift, rp, end, cross, last, toEdge, lost, speed, pull, wave, unit, phi; int caught, n; double x[601][3], r[601], tau[601]; } Fall;
 
@@ -96,7 +96,7 @@ int main(int argc, char **argv) {
   #pragma omp parallel for schedule(dynamic, 1)
   for (int i = 0; i < V * 5; i++) five(v[i / 5], in, i % 5, text[i]);
   const char *name[V] = {"start", "drift", "see", "speed", "left", "pull", "wave", "lost", "inside"};
-  printf("/* Made by simulate.c: %d astronauts of 150 kg, merged. Lists of five are lowest, 5%%, middle, 95%%, highest, for the four groups of stars and then all.\n   start: km from the pair at minute 0. drift: sideways, m/s at minute 0. see, speed, pull, wave: km away, km/s, newtons of stretch and mm of ripple when contact comes into view.\n   left: ms on the astronaut's watch from then to the horizon. lost: ms the watch has fallen behind. inside: millionths of a second from the horizon to where the sums stop.\n   dist: every 20 s to minute 52, by distance, 0 to %.0f km. plan: the plunge from above the hole, %d by %d cells of %.2f km, %.0f km to the left of the middle. */\nwindow.FALLEN = {\n", TOTAL, TOPD, SX, SY, CELL, LEFT);
+  printf("/* Made by simulate.c: %d astronauts of 300 kg, merged. Lists of five are lowest, 5%%, middle, 95%%, highest, for the four groups of stars and then all.\n   start: km from the pair at minute 0. drift: sideways, m/s at minute 0. see, speed, pull, wave: km away, km/s, newtons of stretch and mm of ripple when contact comes into view.\n   left: ms on the astronaut's watch from then to the horizon. lost: ms the watch has fallen behind. inside: millionths of a second from the horizon to where the sums stop.\n   dist: every 20 s to minute 52, by distance, 0 to %.0f km. plan: the plunge from above the hole, %d by %d cells of %.2f km, %.0f km to the left of the middle. */\nwindow.FALLEN = {\n", TOTAL, TOPD, SX, SY, CELL, LEFT);
   printf("  total: %d, failed: %ld, turned: %ld, rows: %d, far: %.0f, wide: %d, high: %d, cell: %.2f, left_km: %.0f,\n  count: [%ld, %ld, %ld, %ld],\n", TOTAL, failed, turned, ROWS, TOPD, SX, SY, CELL, LEFT, count[0], count[1], count[2], count[3]);
   for (int i = 0; i < V; i++) { printf("  %s: [", name[i]); for (int k = 0; k < 5; k++) printf("%s%s", k ? ", " : "", text[i * 5 + k]); printf("],\n"); }
   sheet("dist", dist[4 * C1], 1, C1, ROWS, 0.4); printf(",\n"); sheet("plan", plan[0], 5, SX, SY, 0.4); printf("\n};\n");

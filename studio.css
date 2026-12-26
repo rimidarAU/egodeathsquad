@@ -523,6 +523,29 @@ footer a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
       linear-gradient(to bottom, rgb(10, 19, 49) 0 50%, #fff 50% 100%);
   }
 }
+/* The news page's own card for those tall frames: the same card as the picture, set in type, so that it fills the frame. */
+.news-card > * { display: none; }
+@media (max-width: 880px) and (min-height: 501px), (max-width: 880px) and (orientation: portrait) {
+  .news-card { background: linear-gradient(#0a1331, #1f2f66); font-family: 'Archivo', 'Arial Black', sans-serif; font-stretch: 125%; font-weight: 900; text-transform: uppercase; }
+  .news-card .nc-tag { display: block; position: absolute; left: 12px; top: 12px; padding: 3px 9px; background: #fff; color: #e0201c; font-size: 15px; letter-spacing: -0.01em; }
+  .news-card .nc-logo {
+    position: absolute; inset: 0 0 13%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: skewX(-10deg);
+    line-height: 0.98; letter-spacing: -0.03em;
+    color: #0d1a45; text-shadow: 0.05em 0.06em 0 rgba(4, 8, 28, 0.55);
+  }
+  .nc-top { font-size: min(14.6vw, 112px); -webkit-text-stroke: 0.035em #ffd23a; }
+  .nc-top b { font-weight: inherit; -webkit-text-stroke-color: #ff2d95; }
+  .nc-news { font-size: min(18.6vw, 143px); -webkit-text-stroke: 0.03em #ff2d95; }
+  .news-card .nc-foot {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 13%; min-height: 48px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 12px; white-space: nowrap;
+    background: #fff; color: #0a1734; font-size: clamp(9px, 3vw, 22px); letter-spacing: -0.01em;
+  }
+  .nc-badge { padding: 0.3em 0.7em; background: #e0201c; color: #fff; }
+  .news-card.show ~ .start { top: 74%; }              /* clear of the lettering */
+}
 
 /* ---------- start button (audio needs a click) ---------- */
 .start {

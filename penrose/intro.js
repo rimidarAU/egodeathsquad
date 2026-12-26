@@ -281,7 +281,7 @@
   }
   var OPINION = TOUR.concat([
     [DROP, slam], [beat(8), folding], [beat(13), folio], [beat(28), rules],
-    [beat(36), rollCall], [beat(44), words(['VOX FOLIO', 'VOX POPULI', 'VOX UNUM'], BEAT * 4, [YELLOW, PINK, EMBER])],
+    [beat(36), rollCall], [beat(44), words(['VOX FOLIO', 'VOX POPULI', 'VOX UNA'], BEAT * 4, [YELLOW, PINK, EMBER])],
     [beat(60), finale]
   ]);
   /* everything the titles need, in the order it is needed */

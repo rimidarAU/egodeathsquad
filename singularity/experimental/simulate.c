@@ -27,7 +27,6 @@ static double hash(uint32_t n, uint32_t k) {
   return (h ^ (h >> 15)) / 4294967296.0;
 }
 static inline double P(const Fall *f, double r) { return r * r + f->a * f->a - f->a * f->L; }
-static inline double RR(const Fall *f, double r) { double p = P(f, r); return p * p - (r - f->rp) * (r - f->rm) * (r * r + f->K); }
 static inline double RS(const Fall *f, double s) { double r = f->rm + s, p = P(f, r); return p * p - s * (s - f->D) * (r * r + f->K); }
 static inline double w0(const Fall *f, double s) { double r = f->rm + s, p = P(f, r), R = sqrt(RS(f, s)); return p > 0 ? (r * r + f->K) / (p + R) : (p - R) / (s * (s - f->D)); }
 static inline double p6(double x) { double c = x * x * x; return c * c; }
@@ -42,6 +41,13 @@ static inline double cubic(const Fall *f, int k, int i, double x) {
   return y[i] + x * (a + x * (3 * c - 2 * a - b + x * (a + b - 2 * c)));
 }
 static double at(const Fall *f, int k, double s) { double X = pow(s / f->span, 1.0 / 7) * f->N; int i = (int)X; if (i > f->N - 1) i = f->N - 1; return cubic(f, k, i, X - i); }
+/* nothing turns the faller back on the way in: exact, as in inner.js */
+static int gets_in(const Fall *f) {
+  double g = f->a * f->a - f->a * f->L, e = f->a * f->a + f->q * f->q, B = 2 * g - f->K - e, C1_ = 2 * f->K, G = g * g - e * f->K, d = B * B - 6 * C1_;
+  if (f->rp * f->rp + g <= 0) return 0;
+  double r = d > 0 ? (sqrt(d) - B) / 6 : 0;
+  return r <= f->rp || ((2 * r + B) * r + C1_) * r + G > 0;
+}
 static void make(uint32_t n, Fall *f, int N) {
   double u = hash(n, 0); int i, k, c; f->N = N; f->kind = u < 0.5 ? 0 : u < 0.7 ? 1 : 2; f->a = f->q = 0;
   if (f->kind == 0) f->a = 0.3 + 0.67 * hash(n, 1);
@@ -51,8 +57,7 @@ static void make(uint32_t n, Fall *f, int N) {
   for (k = 0; k < 400; k++) {
     double J = 5 * sqrt(hash(n, 10 + 3 * k)), chi = 2 * M_PI * hash(n, 11 + 3 * k), c0 = 2 * hash(n, 12 + 3 * k) - 1;
     f->L = J * sqrt(1 - c0 * c0) * cos(chi); f->J = J; f->Q = J * J - f->L * f->L; f->K = f->Q + (f->L - f->a) * (f->L - f->a);
-    int ok = P(f, f->rp) > 0; for (i = 0; ok && i <= 500; i++) if (RR(f, f->rp / (1 - i / 501.0)) <= 0) ok = 0;
-    if (ok) break;
+    if (gets_in(f)) break;
   }
   f->tries = k + 1; f->um = sqrt(f->Q) / f->J; f->phase = 2 * M_PI * hash(n, 3);
   f->top = f->rp + (0.1 + 0.4 * hash(n, 6)) * f->D; f->Pm = P(f, f->rm); f->bright = f->Pm < 0; f->span = f->top - f->rm;

@@ -1,23 +1,52 @@
-/* When light from the whole sky turns deadly, for a sample of the falls, and when that light's own gravity takes over (an estimate).
-   gcc -O3 -fopenmp light.c -o light -lm && ./light 1000000 */
+/* When light from the whole sky turns deadly for each fall, and when that light's own gravity takes over (an estimate made for a round hole).
+   See burn() in inner.js for the equations; the two must stay in step.
+   gcc -O3 -march=native -ffp-contract=off -fopenmp light.c -o light -lm && ./light 1000000        (how many falls, spread evenly over the ten million) */
 #define main sim_main
 #include "simulate.c"
 #undef main
-#include <string.h>
-static int cap(double a,double rp,double rm,double L,double K){double g=a*a-a*L;if(rp*rp+g<=0)return 0;for(int i=1;i<=90;i++){double r=rp/(1-i/91.),p=r*r+g;if(p*p-(r-rp)*(r-rm)*K<=0)return 0;}return 1;}
-static void light(Fall*f,double u,double*up,double*dn){double sn=sqrt(1-u*u),H=8.5;int n=36;*up=*dn=0;for(int j=0;j<2*n;j++){double Y=-H+H*(j+.5)/n,L=sn*(Y+f->a*sn),p=f->rm*f->rm+f->a*f->a-f->a*L;int lo=0,hi=8*n;/* captured set is an interval in X */if(!cap(f->a,f->rp,f->rm,L,Y*Y))continue;while(hi-lo>1){int m=(lo+hi)/2;double X=H*m/(8*n);if(cap(f->a,f->rp,f->rm,L,X*X+Y*Y))lo=m;else hi=m;}double w=2*H*(lo+.5)/(8*n)*H/n*fabs(p);if(p>0)*up+=w;else *dn+=w;}}
-int main(int c,char**v){int N=atoi(v[1]);double*T=malloc(8*N),*G=malloc(8*N),*st=malloc(8*N);int*k=malloc(4*N);
-#pragma omp parallel
-{Fall*f=malloc(sizeof*f);
-#pragma omp for schedule(dynamic,500)
-for(int i=0;i<N;i++){make((long)i*(10000000/N)+7%(10000000/N),f,1500);double a,b;light(f,f->um*sin(f->phase),&a,&b);double op=f->bright?a:b;
- double fl=1.2509e-5*op/(M_PI*f->D*f->D)*f->unit*f->unit; /* J s/m2: dose = fl/time left */
- k[i]=f->kind*2+f->bright;T[i]=fl/3.5e5;
- /* own gravity: both streams, geometric mean. 8 pi r^2(Tuu+Tvv)=m, flux energy: T_vv(S) = rho*I/(4 pi) per Killing time^2 ... m = 8pi rho M^2 * 2 sqrt(ab)/(4pi) ; takes over at |X2| = m/|V| S-> time = X2/(2 kappa) */
- double rhoM=4.17e-14*8.262e-45*pow(f->unit*299792458.,2)*8*M_PI, S=f->rm*f->rm+f->a*f->a, kap=f->D/(2*S); double m=rhoM*2*sqrt(a*b)/(4*M_PI)/S; G[i]=m/(4*kap*kap*f->rm)*f->unit;st[i]=m/(4*kap*kap);}
+#define GLOW 1.2509e-5      /* W/m^2: the afterglow of the Big Bang */
+#define SCORCH 3.5e5        /* J/m^2: a deep burn */
+static double dd(const Fall *f, double r) { return (r - f->rp) * (r - f->rm); }
+static double edgeL(const Fall *f, double r) { return (r * r + f->a * f->a - 2 * r * dd(f, r) / (r - 1)) / f->a; }
+static double edgeX2(const Fall *f, double r, double sn) { double Y = edgeL(f, r) / sn - f->a * sn; return 4 * r * r * dd(f, r) / ((r - 1) * (r - 1)) - Y * Y; }
+static int up(const Fall *f, double r) { return f->rm * f->rm + f->a * f->a - f->a * edgeL(f, r) < 0; }
+/* I for the light that leans to the still side (0) or to the bright side (1) */
+static double lean(const Fall *f, int bright) {
+  if (!f->a) return 0;
+  double u = f->um * sin(f->phase), sn = sqrt(1 - u * u), best = 0, mid = 0, A = f->rp * (1 + 1e-12), B = 4.2, sum = 0, a, b, lo, hi, cut; int i, n = 200;
+  for (i = 1; i < 400; i++) { double r = A + (B - A) * i / 400, x = edgeX2(f, r, sn); if (x > best) { best = x; mid = r; } }
+  if (!best) return 0;
+  for (a = mid, b = A, i = 0; i < 60; i++) { double m = (a + b) / 2; if (edgeX2(f, m, sn) > 0) a = m; else b = m; } lo = a;
+  for (a = mid, b = B, i = 0; i < 60; i++) { double m = (a + b) / 2; if (edgeX2(f, m, sn) > 0) a = m; else b = m; } hi = a;
+  if (!up(f, lo)) cut = lo; else if (up(f, hi)) cut = hi; else { for (a = lo, b = hi, i = 0; i < 60; i++) { double m = (a + b) / 2; if (up(f, m)) a = m; else b = m; } cut = a; }
+  double from = bright ? lo : cut, to = bright ? cut : hi;
+  if (to - from < 1e-14) return 0;
+  for (i = 0; i < n; i++) {
+    double t = M_PI * (i + 0.5) / n, q = (from + to) / 2 - (to - from) / 2 * cos(t), z = edgeX2(f, q, sn);
+    if (z > 0) sum += sqrt(z) * fabs(f->rm * f->rm + f->a * f->a - f->a * edgeL(f, q)) * fabs(dd(f, q) / ((q - 1) * (q - 1)) - q) * sin(t);
+  }
+  return sum * 2 * M_PI / n * (to - from) / (f->a * sn);
 }
- const char*nm[]={"spin still","spin bright","charge still","charge bright","both still","both bright","ALL WITH SPIN"};
- for(int g=0;g<7;g++){double*x=malloc(8*N),*y=malloc(8*N),*z=malloc(8*N);int n=0,zero=0;for(int i=0;i<N;i++)if(k[i]==g||(g==6&&k[i]/2!=1)){if(T[i]<=0){zero++;continue;}x[n]=T[i];y[n]=G[i];z[n++]=st[i];}
- if(!n){printf("%s: falls with no opposing outside light %d\n",nm[g],zero);continue;}qsort(x,n,8,cmp);qsort(y,n,8,cmp);qsort(z,n,8,cmp);
- printf("%-14s n %d none %d | seconds left when burned: min %.3g 5%% %.3g mid %.3g 95%% %.3g max %.3g | own gravity takes over at: 5%% %.2g mid %.2g 95%% %.2g | strain scale mid %.2g max %.2g\n",nm[g],n,zero,x[0],x[n/20],x[n/2],x[n*19/20],x[n-1],y[n/20],y[n/2],y[n*19/20],z[n/2],z[n-1]);}
+/* seconds left when the light turns deadly: it is the light leaning the other way that meets the faller head on */
+static double burn(const Fall *f) { return GLOW * lean(f, !f->bright) / (M_PI * f->D * f->D) * f->unit * f->unit / SCORCH; }
+/* seconds left when the two streams' own gravity matches the hole's: X^2 = m / (2 kappa r), time = X^2 / (2 kappa) */
+static double takeover(const Fall *f) {
+  double rho = 4.17e-14 * 8.262e-45 * pow(f->unit * 299792458., 2) * 8 * M_PI, S = f->rm * f->rm + f->a * f->a, kap = f->D / (2 * S);
+  return rho * 2 * sqrt(lean(f, 0) * lean(f, 1)) / (4 * M_PI * S) / (4 * kap * kap * f->rm) * f->unit;
 }
+#ifndef NO_MAIN
+int main(int argc, char **argv) {
+  STOP = SLOW + C * log(C / PLANCK); long N = argc > 1 ? atol(argv[1]) : 1000000, spin = 0, lit = 0, last = 0; double *T = malloc(8 * N), *G = malloc(8 * N);
+  #pragma omp parallel
+  { Fall *f = malloc(sizeof *f);
+    #pragma omp for schedule(dynamic, 500)
+    for (long i = 0; i < N; i++) { make(i * (TOTAL / N), f, 1500); T[i] = f->a ? burn(f) : -1; G[i] = takeover(f); } }
+  double *t = malloc(8 * N), *g = malloc(8 * N);
+  for (long i = 0; i < N; i++) if (T[i] >= 0) { spin++; if (T[i] > 0) { t[lit] = T[i]; g[lit++] = G[i]; if (T[i] < 1e-3) last++; } }
+  qsort(t, lit, 8, cmp); qsort(g, lit, 8, cmp);
+  printf("falls %ld, into holes with spin %ld, light turns deadly in %ld (%.2f%% of those), in the last thousandth of a second in %ld\n", N, spin, lit, 100. * lit / spin, last);
+  printf("seconds left when it does:         lowest %.3g, 5%% %.3g, middle %.3g, 95%% %.3g, highest %.3g\n", t[0], t[lit / 20], t[lit / 2], t[lit / 20 * 19], t[lit - 1]);
+  printf("seconds left when gravity of light takes over:  5%% %.2g, middle %.2g, 95%% %.2g\n", g[lit / 20], g[lit / 2], g[lit / 20 * 19]);
+  return 0;
+}
+#endif

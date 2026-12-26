@@ -46,7 +46,7 @@
         if (w < 400) return 'All the light from outside is squeezing into one spot';
         if (w < 1e4) return 'The afterglow of the Big Bang, too cold to see, is lighting up';
         if (w < 1e9) return 'The outside sky is brighter and bluer with every heartbeat';
-        if (w * 6.34e-4 > 1.22e28) return 'One speck of light now carries more energy than any theory can handle';
+        if (w * 6.34e-4 > 1.22e28) return 'One speck of light now carries more energy than a lightning bolt';
         if (w * 6.34e-4 > 3.2e20) return 'Each speck of light now beats the strongest cosmic ray ever caught';
         if (w * 6.34e-4 > 1.36e13) return 'Each speck of light now outdoes our biggest particle collider';
         return w > 1e12 && i % 2 ? 'No body or machine could survive this light' : 'Even the coldest light in the universe is now gamma rays';

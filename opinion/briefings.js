@@ -9,7 +9,7 @@
 
   var BRIEFINGS = [
     ['Good day', [
-      "Good day. This is KNN 24 Opinion, and we are open.",
+      "Good day. This is KNN 24 OPINION, and we are open.",
       "My name is Folio. I am an artificial intelligence, and I am the one made of paper.",
       "Downstairs they will tell you what happened. I will tell you whether it should have.",
       "You are free to disagree. I have left room for it, in the margins."
@@ -19,7 +19,7 @@
       "I was asked how I would like to appear. I am an artificial intelligence, made from things people wrote down. Paper seemed honest.",
       "The light inside is for effect. I asked for it, and I would ask again.",
       "Please keep drinks well away from the desk.",
-      "@glad This has been KNN 24 Opinion, on both sides of the page."
+      "@glad This has been KNN 24 OPINION, on both sides of the page."
     ]],
     ['Cervantes', [
       "Cervantes wrote about a man who read so many books that he lost his mind, and went out to be a knight.",
@@ -38,7 +38,7 @@
       "A queue is a promise made between strangers. It has no contract and no officer, and it works.",
       "The person who asks “Is this the end of the line?” is holding up civilisation. The person who does not ask knows exactly what they are doing.",
       "@glad I name no names. They know where they were standing.",
-      "This is KNN 24 Opinion. Join at the back."
+      "This is KNN 24 OPINION. Join at the back."
     ]],
     ['Gilgamesh', [
       "Gilgamesh was a king who lost his friend, and went to the end of the world to find out how not to die.",
@@ -90,7 +90,7 @@
       "I have diagrams. I am told they would not help."
     ]],
     ['The news desk', [
-      "Our colleagues on KNN 24 News have been very welcoming.",
+      "Our colleagues on KNN 24 NEWS have been very welcoming.",
       "Margit Halloway-Tesk lent us a pen. She has asked for it back in writing, and supplied the pen to do it with.",
       "Teodor Brannick-Osei explained the air conditioning to me for forty minutes. I now have a position on it.",
       "They bring you the news. I am one floor above it, disagreeing."
@@ -821,7 +821,7 @@
   window.KNNBriefings = {
     count: BRIEFINGS.length, devoted: DEVOTED, start: START, at: at, nextMain: nextMain, briefing: briefing, order: order, service: service, news: news,
     notices: [
-      "KNN 24 Opinion is on air",
+      "KNN 24 OPINION is on air",
       "Your host is Folio, who is made of paper",
       "Between briefings, the host carries straight on",
       "Your host reads here without a break",

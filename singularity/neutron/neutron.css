@@ -3,6 +3,7 @@
 #noview { margin-bottom: 8px; } .blank { background: #000; }
 #facts dd { min-width: 6em; }
 #kind { max-width: 40em; }
+.stage:not(.bumper) .now { text-shadow: 0 0 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.85); }
 .last { background: var(--black); }
 #ends { width: 100%; height: clamp(320px, 38vw, 540px); display: block; margin-top: 36px; }
 .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }

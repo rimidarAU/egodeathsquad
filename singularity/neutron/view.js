@@ -87,16 +87,26 @@ vec3 rings(vec3 e,float px){
 vec3 sky(vec3 e,float g,float px){
  float be=spd,y=-e.y,D=1./(1.-be*y);vec3 v=e*sqrt(max(1.-be*be,0.))*D;v.y=-(y-be)*D;v=normalize(v);g*=sqrt(max(1.-be*be,0.))*D;    // you move towards -y
  vec3 c=blur>.99?rings(v,px):mix(stars(rz(v,sky0),g,px),rings(v,px),blur);float k=clamp(g,.12,2.2);return c*mix(vec3(1.),tint(k)*1.05,.7)*pow(k,1.2);}
-float veins(vec3 p){p+=.5*vec3(ns(p*2.3),ns(p*2.3+9.),ns(p*2.3+17.));float n=abs(ns(p)-.5),m=abs(ns(p*2.7+5.)-.5);return smoothstep(.035,.0,n)+.45*smoothstep(.04,.0,m)*smoothstep(.2,.0,n);}
-/* a star's skin. Real skins are smoother than any ball ever made; the marks are here to show the turning */
-vec3 skin(vec3 u,int s,float rot,float mu,float fine){
- vec3 r=rz(u,-rot);float th=u.z*9.+float(s)*31.+seed,l=ns(vec3(th,1.,2.))*.5+ns(vec3(th*3.7,4.,2.))*.3+ns(vec3(th*13.,8.,3.))*.2;
- float t=blur>.99?l:mix(fb(r*4.5+float(s)*17.+seed)*.75+fb(r*19.)*.25,l,blur);t=smoothstep(.22,.78,t);if(fine>0.&&blur<.99)t=mix(t,fb(r*70.),.25*fine*(1.-blur));
- vec3 c=s==0?mix(vec3(.20,.03,.02),vec3(1.05,.42,.10),t*t):mix(vec3(.16,.30,.72),vec3(.95,.98,1.08),t);
- float ch=s==0?Q.x:Q.y,sp=s==0?Q.z:Q.w;if(ch!=0.)c=mix(c,(ch>0.?vec3(1.25,.55,.12):vec3(.2,.55,1.3))*(.35+t),.42);
- c+=sp*smoothstep(.86,.97,abs(u.z))*vec3(.55,.5,.6);
- if(crack>0.)c+=crack*vec3(2.4,1.25,.45)*veins(r*4.);
- return c*(.35+.65*mu);}
+/* noise in many sizes; sizes too small for the picture (fp: one pixel, in star radii) fade out, so nothing shimmers */
+float grain(vec3 p,float f0,float fp){float s=0.,a=.5,f=1.;for(int i=0;i<6;i++){s+=a*clamp(1.6-fp*f0*f*2.2,0.,1.)*(ns(p*f+float(i)*19.)-.5);a*=.56;f*=2.07;}return s;}
+vec3 h3(vec3 p){uvec3 v=uvec3(ivec3(p)+4096)*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec3(v>>8u)/16777216.;}
+/* a crust broken into plates: x is the distance to the nearest edge, y a number for each plate */
+vec2 plates(vec3 p){vec3 i=floor(p),f=p-i;float a=9.,b=9.,id=0.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),j=i+g,q3=h3(j),q=g+q3-f;float e=dot(q,q);if(e<a){b=a;a=e;id=fract(q3.x*7.+q3.y*3.);}else if(e<b)b=e;}return vec2(sqrt(b)-sqrt(a),id);}
+/* a star's skin. Real skins are smoother than any ball ever made; the marks are here to show the turning.
+   0 is you (ember), 1 the other star (blue-white). Rotating: streaks along the turn, and two hot spots off the axis, as pulsars have. Charged: tinted by sign, with bright threads */
+vec3 skin(vec3 u,int s,float rot,float mu,float fp){
+ vec3 r=rz(u,-rot),o=vec3(float(s)*17.+seed);float ch=s==0?Q.x:Q.y,sp=s==0?Q.z:Q.w,l=0.,m=0.,th=acos(clamp(abs(u.z),0.,1.));
+ for(int k=0;k<4;k++){float f=k==0?5.:k==1?13.:k==2?31.:70.;l+=(k==0?.55:k==1?.42:k==2?.26:.16)*clamp(1.6-fp*f*2.2,0.,1.)*(ns(vec3(u.z*f+o.x,float(k)*7.,2.))-.5);}
+ if(blur<.99){vec3 p=r*(sp>0.?vec3(1.7,1.7,5.):vec3(2.6))+o,w=vec3(ns(p*1.3),ns(p*1.3+31.),ns(p*1.3+57.))-.5;m=grain(p+1.7*w,2.6,fp)*1.25;
+  float cell=clamp(1.4-fp*34.,0.,1.);if(cell>0.)m+=cell*.11*(smoothstep(.0,.35,plates(r*20.+o+w).x)-.6);}
+ float t=clamp(.52+1.25*mix(m,l,blur),0.,1.),k1=smoothstep(.05,.55,t),k2=smoothstep(.48,.98,t);
+ vec3 c=s==0?mix(mix(vec3(.09,.012,.012),vec3(.78,.17,.025),k1),vec3(1.7,.80,.24),k2):mix(mix(vec3(.025,.06,.27),vec3(.15,.38,1.0),k1),vec3(1.15,1.32,1.6),k2);
+ if(ch!=0.){vec3 q=ch>0.?vec3(1.35,.50,.10):vec3(.14,.50,1.4);c=mix(c,q*(.15+1.25*t),.45);
+  if(blur<.99){float n=abs(ns(r*6.+o+2.*vec3(ns(r*5.+o),ns(r*5.+o+9.),ns(r*5.+o+23.)))-.5);c+=q*1.2*(1.-blur)*smoothstep(.032+fp*2.,.0,n)*clamp(1.3-fp*9.,0.,1.);}}
+ if(sp>0.){float e=mix(exp(-(1.-abs(dot(r,vec3(.42,0.,.9075))))*75.),.4*exp(-pow((th-.433)/.13,2.)),blur);c+=e*(s==0?vec3(2.6,1.5,.7):vec3(1.7,2.0,2.5));}
+ if(crack>0.&&blur<.99){vec3 p=r*3.1+o;p+=.55*(vec3(ns(p*2.6),ns(p*2.6+9.),ns(p*2.6+17.))-.5);vec2 v=plates(p);float e=v.x,wd=.008+.03*crack*crack+fp*2.;
+  c*=1.-crack*.35*v.y;c+=crack*(vec3(3.4,1.75,.62)*smoothstep(wd,wd*.25,e)+vec3(1.25,.34,.06)*exp(-e*13.)*.7);}
+ return c*pow(vec3(max(mu,.015)),s==0?vec3(.34,.5,.62):vec3(.62,.48,.34));}
 vec4 surf(vec3 x,out float D1,out float D2){vec3 y=x-vec3(d,0,0);float r1=length(x),r2=length(y);vec3 u=x/r1,w=y/r2;
  D1=r1-S.z*(1.+W.x*(1.5*u.x*u.x-.5)-W.z*(1.5*u.z*u.z-.5));D2=r2-S.w*(1.+W.y*(1.5*w.x*w.x-.5)-W.w*(1.5*w.z*w.z-.5));return vec4(r1,r2,0.,0.);}
 vec3 bend(vec3 x,out float n,out float s){vec3 y=x-vec3(d,0,0);float a1=length(x),a2=length(y);s=.5*S.x/a1+.5*S.y/a2;float p=1.+s,k=1.-s;n=p*p*p/k;
@@ -105,19 +115,25 @@ vec3 lines(vec3 x,float ds,vec4 r){                                             
  float c1=x.x/r.x,c2=(x.x-d)/r.y,t=abs(Q.x)+abs(Q.y),F=(Q.x*c1+Q.y*c2)/t,ph=atan(x.z,x.y),E1=Q.x*S.z*S.z/(r.x*r.x),E2=Q.y*S.w*S.w/(r.y*r.y),e=abs(E1)+abs(E2);
  float w=abs(fract(F*5.+.5)-.5)/.13,fan=pow(.5+.5*cos(ph*8.+seed),5.);float g=exp(-w*w)*fan*pow(e,.55)*exp(-min(r.x/S.z,r.y/S.w)*.22);
  vec3 c=mix(vec3(.15,.5,1.3),vec3(1.3,.5,.1),smoothstep(-.35,.35,(E1+E2)/max(e,1e-6)));return c*g*ds*.24;}
+vec3 rim(int s){float q=s==0?Q.x:Q.y;vec3 c=s==0?vec3(1.15,.42,.12):vec3(.35,.62,1.35);return q==0.?c:mix(c,q>0.?vec3(1.35,.55,.12):vec3(.14,.5,1.4),.5);}
 void pair(vec3 n0,out vec3 c){
- vec3 x=X,p,g,y;float n,s,D1,D2,n2,s2,e1,e2,s0;c=vec3(0.);bool out_=false;g=bend(x,n,s);s0=(1.-s)/(1.+s);p=n0*n;vec4 r=surf(x,D1,D2);
+ vec3 x=X,p,g,y;float n,s,D1,D2,n2,s2,e1,e2,s0,L=0.,px0=2.*zoom/min(R.x,R.y*1.25),a1=9.,a2=9.,hz=.03*S.z;vec3 air=vec3(0.);c=vec3(0.);int end=0;g=bend(x,n,s);s0=(1.-s)/(1.+s);p=n0*n;vec4 r=surf(x,D1,D2);
  for(int i=0;i<N;i++){
-  float m=min(D1,D2),H=min(max(.4*m,.05),.11*min(r.x,r.y));if(r.x>2.*d+80.&&dot(x,p)>0.){out_=true;break;}
+  float m=min(D1,D2),H=min(max(.4*m,.05),.11*min(r.x,r.y));if(r.x>2.*d+80.&&dot(x,p)>0.){end=1;break;}
   vec3 t=p/n,xm=x+t*H*.5,gm=bend(xm,n2,s2);if(s2>.98)break;y=x+(p+g*H*.5)/n2*H;p+=gm*H;vec4 r2=surf(y,e1,e2);
   if(Q.x!=0.||Q.y!=0.){vec3 z=mix(x,y,h(vec3(gl_FragCoord.xy,float(i)))),z2=z-vec3(d,0,0);c+=lines(z,H,vec4(length(z),length(z2),0.,0.))*glow;}
   if(heat>0.){vec3 z=xm-vec3(d*S.z/(S.z+S.w),0,0);float k=dot(z,z)/(S.z*S.z);c+=heat*H*vec3(1.2,.72,.38)*.16*exp(-k*3.2);}
-  if(e1<0.||e2<0.){bool one=e1<e2;float A=one?D1:D2,B=one?e1:e2;vec3 z=mix(x,y,clamp(A/(A-B),0.,1.)),v=one?z:z-vec3(d,0,0),u=normalize(v);float mu=clamp(-dot(u,normalize(t)),0.,1.);
-   vec3 k=skin(u,one?0:1,one?rot1:rot2,one?.35+.65*mu:mu,one?1.:0.)*(one?own:1.25);
-   vec3 to=(one?vec3(d,0,0)-z:-z);float l=length(to),f=max(dot(u,to/l),0.)*pow((one?S.w:S.z)/l,2.);k+=f*(one?vec3(.5,.62,.9):vec3(.8,.35,.1))*1.3;
-   g=bend(z,n2,s2);float sh=(1.-s2)/(1.+s2)/s0;c+=k*clamp(sh,.4,1.3);return;}
+  air+=H/hz*(rim(1)*.085*exp(-max(.5*(D2+e2),0.)/hz)+rim(0)*.03*exp(-max(.5*(D1+e1),0.)/hz));                       // a thin glowing air hugs each star
+  if(e1<0.||e2<0.){bool one=e1<e2;vec3 lo=x,hi=y,z;float f1,f2;for(int j=0;j<7;j++){z=.5*(lo+hi);surf(z,f1,f2);if((one?f1:f2)<0.)hi=z;else lo=z;}
+   L+=length(z-x);vec3 v=one?z:z-vec3(d,0,0),u=normalize(v),e=vec3(.02*S.z,0,0);float q0,q1,q2,q3,w;surf(z,q0,w);if(!one)q0=w;
+   surf(z+e.xyy,q1,w);if(!one)q1=w;surf(z+e.yxy,q2,w);if(!one)q2=w;surf(z+e.yyx,q3,w);if(!one)q3=w;vec3 nn=normalize(vec3(q1,q2,q3)-q0);
+   float mu=clamp(-dot(nn,normalize(t)),0.,1.),R0=one?S.z:S.w;vec3 k=skin(u,one?0:1,one?rot1:rot2,one?.25+.75*mu:mu,px0*L/R0/max(sqrt(mu),.25))*(one?own:1.2);
+   vec3 to=(one?vec3(d,0,0)-z:-z);float l=length(to),near=pow((one?S.w:S.z)/l,2.);to/=l;k+=(one?vec3(.42,.58,1.):vec3(1.,.36,.1))*near*(.9*max(dot(nn,to),0.)+(one?1.6*pow(max(dot(reflect(normalize(t),nn),to),0.),18.):0.));   // lit, and polished, by the other star
+   bend(z,n2,s2);k*=clamp((1.-s2)/(1.+s2)/s0,.4,1.3);c+=k;if(one)a1=9.;else a2=9.;end=2;break;}
+  L+=H;if(L>.5){a1=min(a1,e1/(px0*L));a2=min(a2,e2/(px0*L));}
   x=y;r=r2;D1=e1;D2=e2;g=bend(x,n,s);}
- if(out_){vec3 e=normalize(p);float px=clamp(max(length(dFdx(e)),length(dFdy(e))),1e-4,.4);c+=sky(e,1./s0,px);}
+ if(end==1){vec3 e=normalize(p);float px=clamp(max(length(dFdx(e)),length(dFdy(e))),1e-4,.4);c+=sky(e,1./s0,px);}
+ c=mix(c,rim(1)*.55,smoothstep(1.3,.0,a2));c=mix(c,rim(0)*.3,smoothstep(1.3,.0,a1));c+=air;                       // smooth edges
  float t2=2.-2.*dot(n0,hd),sz=S.w/max(d,1.);c+=vec3(.55,.72,1.1)*(.0016*sz*8./(t2+.0009)+.00004/(t2+.00006))*smoothstep(.5,.1,sz)*smoothstep(-.02,.05,dot(n0,normalize(X))+.1);}
 
 /* ---------- the collapse ---------- */
@@ -130,8 +146,8 @@ void go(vec3 x,vec3 k,float k0,out vec3 dx,out vec3 dk,out float r){
  float fr=(6.*r2-2.*q*q*r)/D-nu*4.*r*r2/(D*D);vec3 gf=fr*gr;gf.z-=nu*2.*a*a*x.z/(D*D);dx=k-f*S*l;dk=.5*gf*S*S+f*S*gS;}
 void hole(vec3 n,out vec3 c){                                                                              // n: in, up the axis, across
  c=vec3(0.);float up=-n.x;vec4 K=-E0+n.x*E1+n.y*E2+n.z*E3;
- float t=fb(n*5.+seed)*.6+fb(n*16.)*.4,cr=veins(n*4.);vec3 ember=mix(vec3(.25,.05,.03),vec3(1.2,.55,.18),t*t);if(Q.x!=0.)ember=mix(ember,(Q.x>0.?vec3(1.25,.55,.12):vec3(.2,.55,1.3))*(.35+t),.42);ember=(ember+cr*vec3(1.5,.8,.3))*own;
- if(up<0.){c=ember*(.5+.5*smoothstep(0.,-.35,up));return;}
+ float px0=2.*zoom/min(R.x,R.y*1.25),dn=max(-up,.012);vec3 U=vec3(.643,0,.766),ember=vec3(.62,.16,.035)*own;                // the ground is flat this close: a plane seen in perspective
+ if(up<0.){vec2 q=n.yz/dn*.10;c=skin(normalize(U+q.x*vec3(-.766,0,.643)+q.y*vec3(0,1,0)),0,rot1,.3+.5*dn,px0*.10/(dn*dn))*own;c=mix(ember*.6,c,smoothstep(.0,.05,dn));return;}
  vec3 x=X,k,dx,dk,d2,k2;float r=rad(x);{float A=r*r+a*a,D=r*r*r*r+a*a*x.z*x.z,f=r*r*(2.*r-q*q)/D;vec3 l=vec3((r*x.x+a*x.y)/A,(r*x.y-a*x.x)/A,x.z/r);float s=f*(K.x+dot(l,K.yzw));k=K.yzw+s*l;K.x=-K.x+s;}
  float k0=K.x;bool out_=false;
  for(int i=0;i<N;i++){go(x,k,k0,dx,dk,r);if(r>40.&&dot(x,dx)>0.){out_=true;break;}
@@ -172,7 +188,7 @@ void main(){
     this.hole = function (f, r, o) {
       var E = faller(f, r); frame(o, [0, 1, 0], [-1, 0, 0], [0, 0, 1]);
       gl.uniform1i(U.mode, 1); gl.uniform1i(U.N, 150); gl.uniform3fv(U.X, E.x); for (var i = 0; i < 4; i++) gl.uniform4fv(U['E' + i], E.e[i]);
-      gl.uniform4f(U.Q, f.a.q, f.b.q, 0, 0); one('a', f.hole.a); one('q', f.hole.q); one('seed', Math.floor(f.look * 97)); one('sky0', o.sky); one('own', o.own); one('dark', o.dark); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform4f(U.Q, f.a.q, f.b.q, f.a.spin ? 1 : 0, 0); one('blur', 0); one('crack', 1); one('rot1', o.rot1); one('a', f.hole.a); one('q', f.hole.q); one('seed', Math.floor(f.look * 97)); one('sky0', o.sky); one('own', o.own); one('dark', o.dark); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     this.gl = gl;
   }

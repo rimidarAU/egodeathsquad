@@ -11,3 +11,12 @@
 .days p + p { margin-top: 18px; }
 #facts dd { min-width: 6.5em; }
 @media (max-width: 820px) { .sides, .days { grid-template-columns: minmax(0, 1fr); } }
+/* very small phones, and phones held sideways: everything has to fit under the buttons */
+@media (max-width: 380px), (max-height: 500px) {
+  .top { font-size: 15px; } .top a { white-space: nowrap; }
+  .top button { padding: 0 11px; font-size: 14px; }
+  .now h1 { font-size: 30px; margin: 4px 0 8px; } #kind { font-size: 16px; }
+  #facts { gap: 4px 14px; margin-bottom: 4px; } #facts dt { font-size: 13px; line-height: 1.25; } #facts dd { font-size: 16px; min-width: 0; }
+  .ends { font-size: 13px; gap: 12px; }
+}
+@media (max-height: 500px) { .stage { min-height: 320px; } .now { bottom: 6px; } .now h1 { min-height: 0; max-width: none; } #facts { display: flex; gap: 4px 26px; } }

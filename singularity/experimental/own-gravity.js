@@ -13,7 +13,7 @@ function run(q,m,rs,dlMax=0.01){const d=Math.sqrt(1-q*q),rm=1-d,k=d/(rm*rm);let 
   if(2*Y[1]<rs||r<0.02*rm){return {rm,kap:k,onset,end:{lnX2:2*Y[1],r,h:Y[2],A1:F(Y)[1]}}}}
  return {onset,end:Y}}
 if(require.main===module){
-console.log('q m | onset X2/m | X2on predicted m/(r2|V|) | A1 at end / vacuum | h/m end | fractional change in r per ln(X2) /m');
+console.log('q m | onset X2/m | X2on predicted m/(r2|V|) | A1 at end / vacuum | h/m at end | r at end / inner horizon | step check');
 for(const q of [0.5,0.8,0.95])for(const m of [1e-2,1e-4,1e-8,1e-16,1e-32]){const a=run(q,m,Math.log(m)-60),b=run(q,m,Math.log(m)-60,0.003);const o=a.onset;console.log(q,m,(o.X2/m).toFixed(3),(1/(o.r**2*Math.abs(1/o.r**2-q*q/o.r**4))).toFixed(3),(a.end.A1/(-a.kap)).toFixed(3),(a.end.h/m).toFixed(4),'| r end/rm',(a.end.r/a.rm).toFixed(6),'| step check',Math.abs(a.end.h/b.end.h-1).toExponential(1))}
 // follow all the way for strong beams
 for(const m of [0.1,0.03,0.01]){const a=run(0.8,m,-1e9);console.log('to the end, m',m,'lnX2',a.end.lnX2.toFixed(1),'r/rm',(a.end.r/a.rm).toFixed(3))}}

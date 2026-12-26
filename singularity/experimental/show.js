@@ -182,7 +182,7 @@
   /* the break: the ten million as a cloud, with single falls dropping through it */
   function breakPicture(w) {
     var k = Math.min(1.5, window.devicePixelRatio || 1); size(bump, k);
-    var x = bump.getContext('2d'), W = bump.clientWidth, H = bump.clientHeight, t = w.sec - I.FALL, top = 80, h = H * (W < 820 ? 0.36 : 0.42), i, part = Math.floor(t / 20) % 2, set = part ? 'forks' : 'maps', c = cloudOf(set, 3);
+    var x = bump.getContext('2d'), W = bump.clientWidth, H = bump.clientHeight, t = w.sec - I.FALL, bar = document.querySelector('.top'), top = Math.max(80, bar.offsetTop + bar.offsetHeight + 10), h = Math.max(50, Math.min(H * (W < 820 ? 0.36 : 0.42), document.querySelector('.now').offsetTop - top - (W < 820 ? 40 : 14))), i, part = Math.floor(t / 20) % 2, set = part ? 'forks' : 'maps', c = cloudOf(set, 3);
     x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = '#ffc845'; x.fillRect(0, 0, W, H);
     x.imageSmoothingEnabled = true; x.globalAlpha = 0.6; x.drawImage(c, 0.5, 0, c.width - 1, c.height, 0, top, W, h); x.globalAlpha = 1; x.lineJoin = 'round'; x.lineCap = 'round';
     for (i = 0; i < 9; i++) {
@@ -190,7 +190,7 @@
       x.globalAlpha = calm ? 1 : 1 - smooth(0.86, 1, p); x.strokeStyle = i % 3 ? ORANGE : CREAM; x.lineWidth = i % 3 ? 4 : 5;
       var end = trace(x, path(f, set), calm ? 1 : Math.min(1, p * 1.12), 0, top, W, h); x.beginPath(); x.arc(end[0], end[1], 9, 0, 7); x.fillStyle = INK; x.fill();
     }
-    x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 18px ' + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000,000 falls: how blue light gets' : 'All 10,000,000 falls: outer horizon to inner', Math.max(18, W * 0.05), W < 820 ? top + h + 28 : top + 12);
+    x.globalAlpha = 1; x.fillStyle = INK; x.font = (W < 380 ? '700 15px ' : '700 18px ') + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000,000 falls: how blue light gets' : 'All 10,000,000 falls: outer horizon to inner', Math.max(18, W * 0.05), W < 820 ? top + h + 28 : top + 12);
     x.fillRect(0, H - 8, W * t / 300, 8);
   }
   var slots = []; function fall9(n, i) { if (!slots[i] || slots[i].n !== n) slots[i] = I.make(n); return slots[i]; }

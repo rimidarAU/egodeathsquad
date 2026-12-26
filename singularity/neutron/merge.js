@@ -59,7 +59,8 @@
     f.t = tt; f.p = pp; f.dt = dt; f.dp = dp; f.N = i;
     /* the hole: spin from a formula made for merging black holes (Rezzolla et al. 2008), mass less the energy lost by contact. Estimates */
     var q = Math.min(a.m, b.m) / Math.max(a.m, b.m), c1 = a.m >= b.m ? a.chi : b.chi, c2 = a.m >= b.m ? b.chi : a.chi, s = (c1 + c2 * q * q) / (1 + q * q), x = f.vc * f.vc;
-    f.hole = { m: (a.ms + b.ms) * (1 - 0.5 * e * g13 * g13 * x * (1 - (9 + e) / 12 * x)), a: s + s * e * (-0.1229 * s + 0.4537 - 2.8904) + e * (2 * Math.sqrt(3) - 3.5171 * e + 2.5763 * e * e), q: a.q * X + b.q * Y };
+    var hm = (a.ms + b.ms) * (1 - 0.5 * e * g13 * g13 * x * (1 - (9 + e) / 12 * x));                       // the charge is compared with the hole's own mass
+    f.hole = { m: hm, a: s + s * e * (-0.1229 * s + 0.4537 * e - 2.8904) + e * (2 * Math.sqrt(3) - 3.5171 * e + 2.5763 * e * e), q: (a.q * a.m + b.q * b.m) / (hm * SUN) };
     /* a guess: heavier pairs go under sooner. Milliseconds from touching to the start of the final collapse */
     f.wait = 0.5 + 1.2 * Math.exp(-((a.ms + b.ms) / need - 1) / 0.08);
     return f;

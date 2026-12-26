@@ -68,7 +68,7 @@ static void make(uint32_t n, Pair *f) {
   f->N = i;
   double q = fmin(a.m, b.m) / fmax(a.m, b.m), c1 = a.m >= b.m ? a.chi : b.chi, c2 = a.m >= b.m ? b.chi : a.chi, s = (c1 + c2 * q * q) / (1 + q * q), x = f->vc * f->vc;
   f->hm = (a.ms + b.ms) * (1 - 0.5 * e * g13 * g13 * x * (1 - (9 + e) / 12 * x));
-  f->ha = s + s * e * (-0.1229 * s + 0.4537 - 2.8904) + e * (2 * sqrt(3) - 3.5171 * e + 2.5763 * e * e); f->hq = a.q * X + b.q * Y;
+  f->ha = s + s * e * (-0.1229 * s + 0.4537 * e - 2.8904) + e * (2 * sqrt(3) - 3.5171 * e + 2.5763 * e * e); f->hq = (a.q * a.m + b.q * b.m) / (f->hm * SUN);
   f->wait = 0.5 + 1.2 * exp(-((a.ms + b.ms) / need - 1) / 0.08);
 }
 static inline double cub(const double *y, const double *d, int i, double x) { double c = y[i + 1] - y[i], a = d[i] * H, b = d[i + 1] * H; return y[i] + x * (a + x * (3 * c - 2 * a - b + x * (a + b - 2 * c))); }

@@ -27,8 +27,14 @@
     o[6] = -k0 + e; o[7] = r;
   }
 
+  /* the hole the stars leave, worked out here from the published formula (Barausse & Rezzolla 2009, stars turning along or against the orbit; made for merging black holes, so an estimate).
+     The charge is compared with the hole's own mass, which is a little less than the stars' */
+  function mend(f) {
+    var a = f.a, b = f.b, big = a.m >= b.m ? a : b, small = big === a ? b : a, q = small.m / big.m, e = f.eta, c = (big.chi + small.chi * q * q) / (1 + q * q);
+    f.hole = { m: f.hole.m, a: c + c * e * (-0.1229 * c + 0.4537 * e - 2.8904) + e * (2 * Math.sqrt(3) - 3.5171 * e + 2.5763 * e * e), q: (a.q * a.m + b.q * b.m) / (f.hole.m * P.SUN) }; return f;
+  }
   function make(n) {
-    var f = P.make(n), M = f.M, R = f.R, u = function (k) { return P.hash(n, 900 + k); }, s = { n: n, pair: f }, i, m, lo, hi;
+    var f = mend(P.make(n)), M = f.M, R = f.R, u = function (k) { return P.hash(n, 900 + k); }, s = { n: n, pair: f }, i, m, lo, hi;
     s.at = 500 + 700 * u(0);                                                      // km from the middle when the stars touch
     s.lat = Math.asin(2 * u(1) - 1); s.lon = 2 * Math.PI * u(2);                  // any direction, all equally likely
     s.spin = 2.4 * M * Math.sqrt(u(3)); s.way = 2 * Math.PI * u(4);               // sideways drift, as angular momentum per kg; up to 2.4 M is always caught

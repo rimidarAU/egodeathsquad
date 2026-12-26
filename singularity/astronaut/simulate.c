@@ -26,6 +26,11 @@ static inline void rate(double a, double q, const double *x, const double *k, do
   o[3] = h * fr * g0 + e * ((r * k[0] - a * k[1]) / A + Sr * g0); o[4] = h * fr * g1 + e * ((r * k[1] + a * k[0]) / A + Sr * g1); o[5] = h * (fr * g2 - nu * 2 * a * a * x[2] / (D * D)) + e * (k[2] / r + Sr * g2);
   o[6] = -k0 + e; o[7] = r;
 }
+/* the hole the stars leave: spin from Barausse & Rezzolla 2009, charge compared with the hole's own mass */
+static void mend(Pair *f) {
+  Star a = f->a.m >= f->b.m ? f->a : f->b, b = f->a.m >= f->b.m ? f->b : f->a; double q = b.m / a.m, e = f->eta, c = (a.chi + b.chi * q * q) / (1 + q * q);
+  f->ha = c + c * e * (-0.1229 * c + 0.4537 * e - 2.8904) + e * (2 * sqrt(3) - 3.5171 * e + 2.5763 * e * e); f->hq = (a.q * a.m + b.q * b.m) / (f->hm * SUN);
+}
 static double news(const Pair *f, const Fall *s, double when) { double a = 60, b = 1400, c; for (int j = 0; j < 50; j++) { c = (a + b) / 2; if (clk(f->M, s->start, c) - s->base - lag(f->M, f->a.R, c) > when) a = c; else b = c; } return (a + b) / 2; }
 static double tauAt(const Fall *s, double r) { int i = 0; while (i < s->n - 2 && s->r[i + 1] > r) i++; double z = (log(s->r[i]) - log(r)) / (log(s->r[i]) - log(s->r[i + 1])); return s->tau[i] + z * (s->tau[i + 1] - s->tau[i]); }
 static void fall(uint32_t n, const Pair *f, Fall *s) {
@@ -64,7 +69,7 @@ static void sheet(const char *name, const long *g, int sets, int cols, int rows,
 int main(int argc, char **argv) {
   if (argc > 1) {
     Pair *f = malloc(sizeof *f); Fall *s = malloc(sizeof *s);
-    for (int i = 1; i < argc; i++) { make(atol(argv[i]), f); fall(atol(argv[i]), f, s); double *e = s->x[s->n - 1];
+    for (int i = 1; i < argc; i++) { make(atol(argv[i]), f); mend(f); fall(atol(argv[i]), f, s); double *e = s->x[s->n - 1];
       printf("%s %d %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g\n", argv[i], s->n, s->start, s->rTouch, s->rHole, s->drift, s->toEdge, s->lost, s->speed, s->pull, s->wave, s->last, e[0], e[1], e[2]); }
     return 0;
   }
@@ -74,7 +79,7 @@ int main(int argc, char **argv) {
   { Pair *f = malloc(sizeof *f); Fall *s = malloc(sizeof *s); long (*dm)[ROWS] = calloc(5 * C1, sizeof *dm), (*pm)[SY] = calloc(5 * SX, sizeof *pm);
     #pragma omp for schedule(dynamic, 1024) reduction(+ : count, failed, turned)
     for (long n = 0; n < TOTAL; n++) {
-      make(n, f); fall(n, f, s); int g = f->group, i, j, ok = s->caught;
+      make(n, f); mend(f); fall(n, f, s); int g = f->group, i, j, ok = s->caught;
       if (ok) { ok = isfinite(s->toEdge) && s->rHole < s->rTouch && s->rHole > 300 && s->rTouch < s->at && s->toEdge > 1; for (i = 1; i < s->n; i++) if (!(s->r[i] < s->r[i - 1])) ok = 0; }
       if (!ok) { failed++; in[n] = 0; continue; }
       count[g]++; in[n] = 1 << g | 16;

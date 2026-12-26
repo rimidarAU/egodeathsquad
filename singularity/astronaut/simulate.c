@@ -80,7 +80,7 @@ int main(int argc, char **argv) {
       count[g]++; in[n] = 1 << g | 16;
       v[0][n] = s->start; v[1][n] = s->drift; v[2][n] = s->rTouch; v[3][n] = s->speed * LIGHT; v[4][n] = s->toEdge; v[5][n] = s->pull; v[6][n] = s->wave; v[7][n] = s->lost; v[8][n] = (s->last - s->cross) * s->unit / LIGHT * 1e6;
       double T = PI / 2 * sqrt(s->start * s->start * s->start / (2 * f->M)) / LIGHT;
-      for (i = 0; i < C1; i++) { double y = i * 20.0 / T * 4096; j = (int)fmin(4095, y); y = s->start * (cyc[j] + (y - j) * (cyc[j + 1] - cyc[j])); j = (int)fmin(ROWS - 1, y / TOPD * ROWS); dm[g * C1 + i][j]++; dm[4 * C1 + i][j]++; }
+      for (int was = -1, i = C1 - 1; i >= 0; i--) { double y = i * 20.0 / T * 4096; j = (int)fmin(4095, y); y = s->start * (cyc[j] + (y - j) * (cyc[j + 1] - cyc[j])); j = (int)fmin(ROWS - 1, y / TOPD * ROWS); for (int e = was < 0 ? j : was; e <= j; e++) { dm[g * C1 + i][e]++; dm[4 * C1 + i][e]++; } was = j; }   /* and every height passed on the way to the next column */
       /* the plan from above the hole, every path turned to come in from the left */
       double c = -cos(s->lon), d = -sin(s->lon), px = 0, py = 0; int was = -1;
       for (i = 0; i < s->n; i++) {

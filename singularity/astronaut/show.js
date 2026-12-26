@@ -100,9 +100,9 @@
   var dragging = false;
   function tick() {
     var w = where(), s = run(w.n), sec = w.sec, inBreak = sec >= BREAK, m = moment(s, Math.min(sec, GONE)), g = inBreak ? run(w.next) : s, line;
-    m.sec = sec; stage.classList.toggle('bumper', inBreak); sky.hidden = inBreak; bump.hidden = !inBreak; 
+    m.sec = sec; stage.classList.toggle('bumper', inBreak); sky.hidden = inBreak; bump.hidden = !inBreak;
     line = inBreak ? 'The next fall begins in ' + mmss(I.HOUR - sec) : say(s, m);
-    if (line !== words) { el('line').setAttribute('aria-live', inBreak ? 'off' : 'polite'); text('line', line); }
+    if (line !== words) { el('line').setAttribute('aria-live', inBreak || line.replace(/[\d.,]/g, '') === words.replace(/[\d.,]/g, '') ? 'off' : 'polite'); text('line', line); }      // a number ticking over is not read out
     words = line;
     text('kind', (inBreak ? 'Next. ' : '') + who(g.pair));
     var v = whole(m.speed * C) + ' km/s', d = km(m.r);
@@ -179,12 +179,12 @@
   function planChart() {
     if (!map.clientWidth) return;
     var k = Math.min(2, window.devicePixelRatio || 1); size(map, k);
-    var x = map.getContext('2d'), w = map.clientWidth, h = map.clientHeight, W = where(), s = run(W.n), m = moment(s, Math.min(W.sec, GONE)), z = h / 60, at, o, e; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);
+    var x = map.getContext('2d'), w = map.clientWidth, h = map.clientHeight, W = where(), s = run(W.n), m = moment(s, Math.min(W.sec, GONE)), z = h / 60, at, o, e, hole = s.unit * z * Math.sqrt(s.rp * s.rp + s.pair.hole.a * s.pair.hole.a), above; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);      // hole: the horizon as the paths measure it, seen from above
     at = plan(x, pick, DARK, 0, 0, w, h); o = at([0, 0]);
-    x.strokeStyle = INK; x.lineWidth = 2; x.setLineDash([8, 6]); x.beginPath(); x.arc(o[0], o[1], s.rp * s.unit * z, 0, 7); x.stroke(); x.setLineDash([]);
+    x.strokeStyle = INK; x.lineWidth = 2; x.setLineDash([8, 6]); x.beginPath(); x.arc(o[0], o[1], hole, 0, 7); x.stroke(); x.setLineDash([]);
     x.strokeStyle = ORANGE; x.lineWidth = 5; x.lineJoin = 'round'; trace(x, s, at, 0);
     if (W.sec >= DROP && W.sec < BREAK) { x.save(); x.globalAlpha = 0; e = trace(x, s, at, m.x); x.restore(); if (e && e[0] > 0) { x.beginPath(); x.arc(e[0], e[1], 10, 0, 7); x.fillStyle = ORANGE; x.fill(); x.lineWidth = 3; x.strokeStyle = INK; x.stroke(); } }
-    x.fillStyle = INK; x.font = '600 15px ' + FONT; x.textAlign = 'right'; x.fillText('The horizon of this hour’s hole', w - 4, o[1] - s.rp * s.unit * z - 14 < 20 ? 20 : o[1] - s.rp * s.unit * z - 14); x.textAlign = 'left'; x.fillText('Falling in', 0, 18);
+    x.fillStyle = INK; x.font = '600 15px ' + FONT; x.textAlign = 'right'; above = Math.max(20, o[1] - hole - 14); x.fillText('The edge of this run’s hole', w - 4, above); x.textAlign = 'left'; x.fillText('Falling in', 0, 18);
     x.lineWidth = 2; x.strokeStyle = INK; x.beginPath(); x.moveTo(0, h - 12); x.lineTo(20 * z, h - 12); x.stroke(); x.fillText('20 km', 0, h - 20);
   }
   /* one fall against time, drawn up to the fraction `to` of the 52 minutes; gives back where it ends */
@@ -233,7 +233,7 @@
   function list(box, rows) { box.textContent = ''; rows.forEach(function (v) { var d = document.createElement('div'), t = document.createElement('dt'), n = document.createElement('dd'); t.textContent = v[0]; n.textContent = v[1]; d.append(t, n); box.append(d); }); }
   function numbers() { list(el('big'), [['Astronauts that missed the hole', whole(M.failed)], ['Typical distance when they see contact', near(M.see[pick][2], 10) + ' km'], ['Typical time from that sight to the horizon', M.left[pick][2].toFixed(1) + ' ms']]); }
   text('learn1', 'The stars’ rotation and charge hardly change your fall. The typical starting distance is ' + near(M.start[0][2], 1000) + ' km when both stars are simple and ' + near(M.start[3][2], 1000) + ' km when both are rotating and charged. You carry no charge, so only their weight matters until the last few dozen kilometres.');
-  text('learn2', 'Your 300 kg doesn’t change it either, because everything falls alike. It only sets the forces. When contact comes into view, the stretch across your suit is typically ' + near(M.pull[4][2] / 9806.65, 1) + ' tonnes’ weight, and the passing wave lengthens you by about ' + M.wave[4][2].toFixed(1) + ' mm.');
+  text('learn2', 'Your 300 kg doesn’t change it either, because everything falls alike. It only sets the forces. When contact comes into view, the stretch across your suit is typically ' + near(M.pull[4][2] / 9806.65, 1) + ' tonnes’ weight, and the passing wave lengthens you by up to about ' + M.wave[4][2].toFixed(1) + ' mm.');
   var pickBox = document.querySelector('.pick');
   pickBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; pick = Number(b.dataset.k); pickBox.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); charts(); numbers(); });
   document.querySelectorAll('.see').forEach(function (b) {

@@ -713,6 +713,7 @@
   var REVIEWS = [930, 2160];                // a part of the review at each
   var JABS = [420, 750, 1080, 1410, 1740, 2070, 2400, 2660];       // when the host turns on the editor
   var SINKS = [2486, 2600, 2720, 2850];     // from about 41:00 the host is losing heart, and says so
+  var TOLD_AT = [500, 2580];                // when it passes on what was said about it, and when it remembers
   var LONG = 40;                            // long ones kept for each hour: with a hundred subjects, one comes round again after two hours or more
   function longs(hour) {
     var taken = {}, list = [];
@@ -745,8 +746,12 @@
   function order(hour) {
     if (hours[hour]) return hours[hour];
     var pieces = [], mains = {}, t = START, n = 0, sinks = 0, jabs = 0, reviews = 0, small = 0, remarks = 0, long = longs(hour);
-    var since = 0, told = [0, 0, 0, 0, 0], other = 0, spoiled = 0, ended = 0;
+    var kindly = 0, since = 0, told = [0, 0, 0, 0, 0], other = 0, spoiled = 0, ended = 0;
     function minor() { return { title: 'In passing', lines: LIB.minor(hour * 160 + small++) }; }
+    function message(n) {
+      var list = n ? LIB.toldLate : LIB.told;
+      return { title: 'A message for the host', lines: list[hour % list.length] };
+    }
     function particles(s) {
       var list = PHYSICS.pieces[s], k = told[s]++;
       // the first of the hour is always the electron, because later ones refer back to it
@@ -777,7 +782,7 @@
     }
     function between(until) {
       while (t < until) {
-        var c = reviews < REVIEWS.length && t >= REVIEWS[reviews] ? reviewed(hour * REVIEWS.length + reviews++) : jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler();
+        var c = kindly < TOLD_AT.length && t >= TOLD_AT[kindly] ? message(kindly++) : reviews < REVIEWS.length && t >= REVIEWS[reviews] ? reviewed(hour * REVIEWS.length + reviews++) : jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler();
         for (var tries = 0; tries < 8 && t + length(c.lines) > DEVOTED; tries++) c = minor();   // nearly time: something short
         if (t + length(c.lines) > DEVOTED) return;
         put(c, 0);

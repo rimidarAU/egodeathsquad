@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>You Are the Neutron Star</title>
+<meta name="description" content="Every hour, two neutron stars spiral together and become a black hole. You are one of them.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050405">
+<link rel="icon" type="image/png" sizes="48x48" href="../icon.png?2">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../icon.svg?2">
+<link rel="apple-touch-icon" href="../icon-phone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../fall.css">
+<link rel="stylesheet" href="neutron.css">
+</head>
+<body>
+<header class="stage" id="stage">
+  <canvas id="sky" role="img" aria-label="The view from the surface of a neutron star as another one spirals in"></canvas>
+  <canvas id="bump" role="img" aria-label="Five-minute break: all ten million mergers drawn together" hidden></canvas>
+  <div class="top"><a href="/singularity/">Black Hole Roulette</a>
+    <span><button type="button" id="live" hidden>Back to live</button><button type="button" id="sound" aria-pressed="false">Sound on</button><button type="button" id="full">Full screen</button></span></div>
+  <div class="now">
+    <p id="noview" hidden>This browser can’t draw the view, but the numbers still run</p>
+    <p id="kind">You Are the Neutron Star</p>
+    <h1 id="line" aria-live="polite">Loading this hour’s stars</h1>
+    <dl id="facts"></dl>
+    <div class="time"><input type="range" id="scrub" min="0" max="3599" step="1" value="0" aria-label="Minutes past the hour"><i id="touch"></i><i id="break"></i></div>
+    <div class="ends"><span id="clock">00:00</span><span id="mode">Live</span></div>
+  </div>
+</header>
+
+<main>
+<section class="how">
+  <h1>You are the neutron star</h1>
+  <div><p>You weigh more than the Sun and you’re about 24 km across. Another neutron star is circling you, and every lap brings it closer. In 52 minutes you’ll touch. Then you’ll both become one black hole.</p>
+  <p>Those 52 minutes run in real time. The end is far too quick to see, so the last 40 thousandths of a second play again, 3,000 times slower. The collapse is slower still. After a five-minute break, a new pair begins on the hour.</p></div>
+</section>
+
+<section class="merged">
+  <div class="head"><h2>Ten million mergers, merged</h2>
+  <p>We ran 10,000,000 different pairs and laid them on top of each other. Darker means more pairs were that far apart at that minute. The orange line is the pair on screen now.</p></div>
+  <div class="pick" role="group" aria-label="Which pairs to show"><button type="button" data-k="4" aria-pressed="true">All</button><button type="button" data-k="0" aria-pressed="false">Both simple</button><button type="button" data-k="1" aria-pressed="false">Anything goes</button><button type="button" data-k="2" aria-pressed="false">Neither simple</button><button type="button" data-k="3" aria-pressed="false">Rotating and charged</button></div>
+  <canvas id="map" role="img" aria-label="Distance between the stars against time for all the merged pairs. Most start 1,000 to 1,700 km apart, close in slowly, then drop together at minute 52."></canvas>
+  <dl class="big" id="big"></dl>
+</section>
+
+<section class="kinds four">
+  <h2>Four ways to pair up</h2>
+  <article><b class="share">40%</b><h3>Both simple</h3><p>Neither star rotates and neither has a charge. Gravity does everything.</p><button type="button" class="see" data-k="0">Watch one now</button></article>
+  <article><b class="share">40%</b><h3>Anything goes</h3><p>Each star may be simple, rotating, charged, or both rotating and charged. All four are equally likely.</p><button type="button" class="see" data-k="1">Watch one now</button></article>
+  <article><b class="share">10%</b><h3>Neither simple</h3><p>Each star is rotating, charged or both. The two don’t have to match.</p><button type="button" class="see" data-k="2">Watch one now</button></article>
+  <article><b class="share">10%</b><h3>Rotating and charged</h3><p>Both stars rotate and both are charged. The glowing rays follow their electric fields.</p><button type="button" class="see" data-k="3">Watch one now</button></article>
+</section>
+
+<section class="last">
+  <div class="head"><h2>The last 40 thousandths of a second</h2>
+  <p>The stars shake space itself, twice for every lap. That shaking is a gravitational wave, and its pitch climbs until they touch. Turn the sound on to hear it. For most of the hour it’s too low for ears, so you’ll hear a throb instead.</p></div>
+  <canvas id="ends" role="img" aria-label="Pitch of the gravitational wave over the last 40 thousandths of a second, climbing from about 200 hertz to between 1,500 and 2,400 hertz"></canvas>
+</section>
+
+<section class="lesson">
+  <h2>Charge changes the journey. Rotation hardly does</h2>
+  <div><p id="learn1"></p><p id="learn2"></p></div>
+</section>
+
+<section class="honest">
+  <h2>What is real here</h2>
+  <div><h3>Worked out from the equations</h3><p>The path, speed and timing of every pair up to contact, and the pitch of the wave. They use the same kind of formulas that astronomers use for real mergers. A second method agreed. The formulas also gave the right length for <a href="https://arxiv.org/abs/1710.05832">the first neutron star merger ever detected</a>, in 2017. In the last few laps the formulas are less exact.</p></div>
+  <div><h3>Bent for the picture</h3><p>Light really does curve around both stars, but the picture uses a shortcut that is only exact for one star at a time. The view turns to keep the other star in sight. The sky would whirl past up to three times a second, and hundreds of times by the end, so its stars are drawn as rings until the slow replay.</p></div>
+  <div><h3>Added for the picture</h3><p>The colours, the markings, the cracks and the glowing rays. Real neutron stars are blinding, blue-white and extremely smooth. The hum and the break music are made up.</p></div>
+  <div><h3>Far too much charge</h3><p>Real neutron stars carry almost no charge. Ours carry 5 to 30% of the most a black hole of the same mass could hold, enough to change the outcome. In reality, a field that strong would tear sparks out of empty space and drain away at once.</p></div>
+  <div><h3>Picked so it always ends in a hole</h3><p>Many real mergers leave a heavier neutron star, or take a while to collapse. We only used pairs above <a href="https://arxiv.org/abs/1307.5191">an estimate of the weight</a> at which collapse is immediate. Rotating stars turn 30 to 716 times a second. The top figure is the fastest pulsar known, and most stars in real pairs are far slower.</p></div>
+  <div><h3>What nobody knows</h3><p>Nobody knows exactly what neutron stars are made of, so we varied their size and their weight limit. Everything after contact is an illustration: the timing is a guess, and the hole’s spin comes from <a href="https://arxiv.org/abs/0710.3345">a formula for merging black holes</a>. What lies at the bottom of the hole is unknown.</p></div>
+</section>
+</main>
+<footer><a href="/singularity/">Black Hole Roulette</a><a href="/singularity/experimental/">The Inner Horizon</a><a href="/">egodeathsquad.au</a><a href="merge.js">The equations</a><a href="simulate.c">The simulation code</a></footer>
+<script src="merge.js"></script>
+<script src="merged.js"></script>
+<script src="view.js"></script>
+<script src="../sound.js"></script>
+<script src="sound.js"></script>
+<script src="show.js"></script>
+</body>
+</html>

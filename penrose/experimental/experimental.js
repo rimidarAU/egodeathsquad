@@ -20,6 +20,7 @@
     clearInterval(talking);
     clearTimeout(resting);
     remark.textContent = line[1];
+    remark.scrollIntoView({ block: 'nearest' });       // on a phone it can be below the edge of the screen
     host.bell();
     host.mood(line[0]);
     host.set(true, true, false);

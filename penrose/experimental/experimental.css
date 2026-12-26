@@ -1,0 +1,41 @@
+/* Penrose Experimental: Folio at a second desk. The drawing is ../host.js and the shelves are ../set.svg. */
+:root { --bg: #0a0a0b; --line: #2b2b2f; --text: #edede6; --dim: #a5a59d; --plum: #2a0f2e; --gold: #ffd23a; --cyan: #19e3ff; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); }
+body { color: var(--text); font: 14px/1.5 'Space Mono', ui-monospace, Menlo, Consolas, monospace; -webkit-text-size-adjust: 100%; }
+
+.shell { max-width: 1200px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; border: solid var(--line); border-width: 0 1px; }
+.label, .label h1 { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.label h1 { margin: 0; color: var(--gold); }
+.status, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 12px 24px; color: var(--dim); }
+.status { border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); }
+a { color: var(--text); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 560px; }
+.studio { position: relative; overflow: hidden; background: #1c0f1e url("../set.svg") center bottom / cover no-repeat; }
+.studio::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, rgba(255, 190, 110, 0.16) 0%, rgba(20, 6, 24, 0.5) 85%); }
+#canvas-host { position: absolute; z-index: 1; left: 50%; bottom: 0; height: 88%; aspect-ratio: 240 / 220; transform: translateX(-50%); }
+
+.words { display: flex; flex-direction: column; justify-content: center; padding: 40px clamp(20px, 4vw, 52px); background: var(--plum); font: 500 19px/1.5 Archivo, system-ui, sans-serif; color: #f3ead6; }
+.words h2 { margin: 0 0 24px; font-size: clamp(38px, 5vw, 60px); font-weight: 900; font-stretch: 112%; line-height: 1; letter-spacing: -0.02em; color: var(--gold); text-wrap: balance; }
+.words p { margin: 0 0 14px; max-width: 34em; }
+.words .sign { font-weight: 800; color: var(--gold); }
+.ring { margin-top: 14px; }
+.ring button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 0; background: var(--gold); color: var(--plum); font: 800 17px/1 Archivo, system-ui, sans-serif; cursor: pointer; }
+.ring button:hover { background: #ffe27a; }
+#remark { margin: 14px 0 0; min-height: 6em; }      /* room for the longest remark, so nothing jumps */
+
+.note { margin: 0; padding: 20px 24px; border-top: 1px solid var(--line); color: var(--dim); }
+
+@media (max-width: 760px) {
+  main { display: block; min-height: 0; }
+  .studio { height: min(86vw, 52vh); }
+  .words { padding: 28px 20px; font-size: 18px; }
+  .words h2 { margin-bottom: 18px; }
+  .status, footer, .note { padding-left: 20px; padding-right: 20px; }
+}
+/* on a phone Folio stays in sight while the words scroll, so the bell can be seen to ring */
+@media (max-width: 760px) and (min-height: 540px) { .studio { position: sticky; top: 0; z-index: 2; height: min(80vw, 40vh); } }

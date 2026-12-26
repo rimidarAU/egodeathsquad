@@ -82,7 +82,7 @@
     if (s !== words) { el('line').setAttribute('aria-live', inBreak ? 'off' : 'polite'); text('line', s); }
     words = s;
     text('kind', (inBreak ? 'Next: ' : '') + NAMES[g.kind] + ', ' + whole(g.mass / 1e6) + ' million Suns');
-    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['Crosses the outer horizon at', mmss(g.cross)], ['Reaches the inner horizon on', g.bright ? 'The bright side' : 'The still side']]);
+    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['Outer horizon at', mmss(g.cross)], ['Arrives on', g.bright ? 'The bright side' : 'The still side']]);
     else if (over) facts([['Known physics', 'Has run out'], ['Time left', 'Less than any clock could measure'], ['Passed outside since the start', past(I.outside(f, e))]].concat(lens));
     else if (sec >= I.SLOW) {
       facts([['To the inner horizon', little(e.left)], ['Light from straight above', shift(e.w0)], ['Light from below', V ? shift(V.below) : ''], ['Passed outside since the start', past(I.outside(f, e))]].concat(I.burn(f) > I.PLANCK ? [['Light turns deadly at', mmss(I.SLOW + I.C * Math.log(I.C / I.burn(f)))]] : [], lens));

@@ -210,12 +210,12 @@
   }
   function slam(t) {
     logo(t, t / BEAT, 1);
-    if (t > BEAT * 4) lowerBar(ease((t - BEAT * 4) / 0.4), paper ? 'VOX UNUM' : 'VOX KESSARI', paper ? 'OPINION' : 'NEWS', paper ? '#b3125f' : RED, paper ? PLUM : NAVY);
+    if (t > BEAT * 4) lowerBar(ease((t - BEAT * 4) / 0.4), paper ? 'VOX UNA' : 'VOX KESSARI', paper ? 'OPINION' : 'NEWS', paper ? '#b3125f' : RED, paper ? PLUM : NAVY);
   }
   function finale(t, k, whole) {
     var since = whole - HIT;
     logo(8 + t * 0.35, 9, 1.12 - Math.min(0.12, t * 0.006));
-    if (paper) lowerBar(ease(t / 0.4), since > 4 ? 'VOX FOLIO · VOX POPULI · VOX UNUM' : 'WHAT TO MAKE OF IT', 'OPINION', '#b3125f', PLUM);
+    if (paper) lowerBar(ease(t / 0.4), since > 4 ? 'VOX FOLIO · VOX POPULI · VOX UNA' : 'WHAT TO MAKE OF IT', 'OPINION', '#b3125f', PLUM);
     else lowerBar(ease(t / 0.4), since > 4 ? 'LIVE FROM QUILLMARSH STUDIOS' : 'VOX KESSARI · REAL DEBATE', 'NEWS', RED, NAVY);
   }
   function liveFrom(t, k) {
@@ -321,7 +321,7 @@
   }
   var OPINION = TOUR.concat([
     [DROP, slam], [beat(8), folding], [beat(13), folio], [beat(28), rules],
-    [beat(36), rollCall], [beat(44), words(['VOX FOLIO', 'VOX POPULI', 'VOX UNUM'], BEAT * 4, [YELLOW, PINK, EMBER])],
+    [beat(36), rollCall], [beat(44), words(['VOX FOLIO', 'VOX POPULI', 'VOX UNA'], BEAT * 4, [YELLOW, PINK, EMBER])],
     [beat(60), finale]
   ]);
   /* everything each channel needs, in the order it is needed */

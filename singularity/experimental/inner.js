@@ -26,6 +26,14 @@
   /* the same, from the height s above the inner horizon: keeps its digits however small s is */
   function RS(f, s) { var r = f.rm + s, p = P(f, r); return p * p - s * (s - f.D) * (r * r + f.K); }
 
+  /* nothing turns the faller back on the way in. Rr is the cubic 2r^3 + Br^2 + Cr + G, so its lowest point outside the hole is known exactly */
+  function getsIn(f) {
+    var g = f.a * f.a - f.a * f.L, e = f.a * f.a + f.q * f.q, B = 2 * g - f.K - e, C1 = 2 * f.K, G = g * g - e * f.K, d = B * B - 6 * C1;
+    if (f.rp * f.rp + g <= 0) return false;
+    var r = d > 0 ? (Math.sqrt(d) - B) / 6 : 0;
+    return r <= f.rp || ((2 * r + B) * r + C1) * r + G > 0;
+  }
+
   function make(n) {
     var u = hash(n, 0), f = { n: n, kind: u < 0.5 ? 0 : u < 0.7 ? 1 : 2, a: 0, q: 0 }, i, k;
     if (f.kind === 0) f.a = 0.3 + 0.67 * hash(n, 1);
@@ -37,9 +45,7 @@
     for (k = 0; k < 400; k++) {
       var J = 5 * Math.sqrt(hash(n, 10 + 3 * k)), chi = 2 * Math.PI * hash(n, 11 + 3 * k), c0 = 2 * hash(n, 12 + 3 * k) - 1;
       f.L = J * Math.sqrt(1 - c0 * c0) * Math.cos(chi); f.J = J; f.Q = J * J - f.L * f.L; f.K = f.Q + (f.L - f.a) * (f.L - f.a);
-      var ok = P(f, f.rp) > 0;
-      for (i = 0; ok && i <= 500; i++) if (RR(f, f.rp / (1 - i / 501)) <= 0) ok = false;
-      if (ok) break;
+      if (getsIn(f)) break;
     }
     f.tries = k + 1; f.um = Math.sqrt(f.Q) / f.J; f.phase = 2 * Math.PI * hash(n, 3);
     f.look = hash(n, 4); f.guess = Math.floor(hash(n, 5) * 3);
@@ -100,24 +106,31 @@
   function outside(f, e) { return (at(f, f.span).v - e.v) * f.unit; }
   /* Outside light also splits at the fork, by the sign of its own P. Whichever side the faller is on, the light on the other
      side is met head on. For an even glow of density rho from the whole sky, the density the faller meets, t before the end, is
-       rho * I / (pi D^2 t^2),   I = sum of |P| over the head-on light that gets in, in the plane (sqrt(Q'), L/sin - a sin)
+       rho * I / (pi D^2 t^2),   I = sum of |P| over the head-on light that gets in, in the plane (X, Y) = (sqrt(Q'), L/sin - a sin)
      so the heat that has landed is rho c I / (pi D^2 t). rho c for the afterglow of the Big Bang is 1.2509e-5 W/m^2.
-     Returns the time left, in seconds, when that reaches SCORCH, enough for a deep burn; 0 if no such light gets in. */
+     The light that gets in fills a shape whose edge is set by the paths that circle the hole for ever, one for each radius r:
+       a L = r^2 + a^2 - 2 r D(r)/(r - 1),   X^2 + Y^2 = 4 r^2 D(r)/(r - 1)^2
+     Returns the time left, in seconds, when the heat reaches SCORCH, enough for a deep burn; 0 if no such light gets in. */
   var GLOW = 1.2509e-5, SCORCH = 3.5e5;
   function burn(f) {
     if (f.burn !== undefined) return f.burn;
-    var u = f.um * Math.sin(f.phase), sn = Math.sqrt(1 - u * u), H = 8.5, n = 36, sum = 0, j;
-    function enters(L, K) {
-      var g = f.a * f.a - f.a * L; if (f.rp * f.rp + g <= 0) return false;
-      for (var i = 1; i <= 90; i++) { var r = f.rp / (1 - i / 91), p = r * r + g; if (p * p - (r - f.rp) * (r - f.rm) * K <= 0) return false; }
-      return true;
+    if (!f.a) return f.burn = 0;
+    var u = f.um * Math.sin(f.phase), sn = Math.sqrt(1 - u * u), i, best = 0, mid = 0, A = f.rp * (1 + 1e-12), B = 4.2, n = 200, sum = 0;
+    function dd(r) { return (r - f.rp) * (r - f.rm); }
+    function L(r) { return (r * r + f.a * f.a - 2 * r * dd(r) / (r - 1)) / f.a; }
+    function X2(r) { var Y = L(r) / sn - f.a * sn; return 4 * r * r * dd(r) / ((r - 1) * (r - 1)) - Y * Y; }
+    function edge(a, b, test) { for (var k = 0; k < 60; k++) { var m = (a + b) / 2; if (test(m)) a = m; else b = m; } return a; }   // test holds at a, not at b
+    for (i = 1; i < 400; i++) { var r = A + (B - A) * i / 400, x = X2(r); if (x > best) { best = x; mid = r; } }
+    if (!best) return f.burn = 0;
+    function inside(r) { return X2(r) > 0; }
+    function up(r) { return f.rm * f.rm + f.a * f.a - f.a * L(r) < 0; }                                 // this light leans to the bright side; L falls as r grows
+    var lo = edge(mid, A, inside), hi = edge(mid, B, inside), cut = !up(lo) ? lo : up(hi) ? hi : edge(lo, hi, up), from = f.bright ? cut : lo, to = f.bright ? hi : cut;
+    if (to - from < 1e-14) return f.burn = 0;
+    for (i = 0; i < n; i++) {
+      var t = Math.PI * (i + 0.5) / n, q = (from + to) / 2 - (to - from) / 2 * Math.cos(t), z = X2(q);
+      if (z > 0) sum += Math.sqrt(z) * Math.abs(f.rm * f.rm + f.a * f.a - f.a * L(q)) * Math.abs(dd(q) / ((q - 1) * (q - 1)) - q) * Math.sin(t);
     }
-    for (j = 0; f.a && j < 2 * n; j++) {
-      var Y = -H + H * (j + 0.5) / n, L = sn * (Y + f.a * sn), p = f.rm * f.rm + f.a * f.a - f.a * L, lo = 0, hi = 8 * n;
-      if (p > 0 !== f.bright || !enters(L, Y * Y)) continue;
-      while (hi - lo > 1) { var m = (lo + hi) >> 1, X = H * m / (8 * n); if (enters(L, X * X + Y * Y)) lo = m; else hi = m; }
-      sum += 2 * H * (lo + 0.5) / (8 * n) * H / n * Math.abs(p);
-    }
+    sum *= 2 * Math.PI / n * (to - from) / (f.a * sn);
     return f.burn = GLOW * sum / (Math.PI * f.D * f.D) * f.unit * f.unit / SCORCH;
   }
   /* the page alternates the two sides of the fork, so odd and even hours differ */

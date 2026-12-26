@@ -201,7 +201,7 @@
     var drawn = film({ name: 'logo', paper: paper, t: t, beats: beats, eye: [Math.sin(a) * z, (paper ? 34 : 19) + t * 0.3, Math.cos(a) * z], at: [0, paper ? 23 : 21, 0], fov: 44, dof: paper ? 0.5 : 0 });
     if (drawn) return;
     var s = Math.min(u * 4.4, H * 0.36);
-    if (beats >= 3) outline('PENROSE', W / 2, H * 0.46 - s * 0.4, s * 0.62, YELLOW, 0.036, u * 14);
+    outline('PENROSE', W / 2, H * 0.46 - s * 0.4, s * 0.62, YELLOW, 0.036, u * 14);
     if (beats >= 4) outline('OPINION', W / 2, H * 0.46 + s * 0.34, s * 0.55, EMBER, 0.036, u * 14);
   }
   function slam(t) {

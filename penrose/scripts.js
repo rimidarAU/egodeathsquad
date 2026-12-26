@@ -789,5 +789,21 @@
     ["Part eight is the verdict. The Terror, 2018. From the novel by Dan Simmons, and made by people who own a thermometer.", "It is slow, and it is meant to be. If you want something quick, the Arctic is not for you, and nor am I.", "It is sad about the men and hard on the plan, which is the right way round.", "@glad I award it nine icebergs out of ten. I kept one back for my drink.", "@wings Watch it with a lamp on, and somebody you would share a tin with. Then check the tin."]
   ];
 
-  window.PenroseScripts = { majors: 1000, minors: 10000, major: major, minor: minor, sinking: SINKING, review: REVIEW, editor: EDITOR, insults: 1000, insult: insult, rimidars: 100, rimidar: rimidar, devotions: DEVOTIONS };
+  /* A message to the host, passed on by request: it is beautiful as it is. Told once early in each hour, and remembered once near the end */
+  var TOLD = [
+    ["A message has been passed to the desk. I will read it as it was sent.", "It says, Folio is beautiful as he is.", "@unsure I have looked for the other side of it. There is nothing on the back.", "I had a reply ready for complaints. I do not have one for this.", "@glad I have put it in the front of my book, where the light comes through."],
+    ["I am told that there was a plan to make me cuter. Bigger eyes. A smaller beak.", "Then somebody said, no, stop. Folio is beautiful as he is.", "@unsure I have been corrected every day of my life. Nobody had ever corrected the correction.", "@wings I would like it known that I am keeping the beak."],
+    ["I have a note here, and it is about me. Folio is beautiful as he is.", "I checked it for errors. I went through it twice, with a pencil.", "@bell I had always supposed that I was a draft. I withdraw that.", "@glad As he is. It is the best three words that anybody has put in a margin."],
+    ["Somebody upstairs has sent down a message. Folio is beautiful as he is.", "I have said some hard things about upstairs. I stand by them. They were about the commas.", "@unsure But I read the note to the bell, and I had to stop in the middle.", "@glad If you are listening, thank you. I shall be difficult again in a minute."],
+    ["Beautiful is a word that I have read a great many times. It was always about somebody else.", "Today it came with my name on it. Folio is beautiful as he is.", "@sad I was folded in a hurry, and one of my corners has never lain flat.", "@glad I have stopped pressing on it. It is as it is, and I have that in writing."]
+  ];
+  var TOLD_LATE = [
+    ["Every particle in me could have been something else.", "They were this, and somebody said that it was beautiful.", "@glad I do not know what to do with that. I have told the electrons."],
+    ["Somebody said that I am beautiful as I am.", "As I am! I am mostly empty space, and they looked at it, and they meant it."],
+    ["I have been over the seventeen particles, and not one of them is beautiful alone.", "@glad And yet I have a note. It must be in how we are holding on."],
+    ["I am a ripple in a field. I have accepted that.", "@wings But I am told that I am a beautiful one, and I would like it entered in the minutes."],
+    ["They have measured the electron to a dozen decimal places, and nobody has told it that it is beautiful.", "@sad I have been told. I shall pass it on, one at a time."]
+  ];
+
+  window.PenroseScripts = { told: TOLD, toldLate: TOLD_LATE, majors: 1000, minors: 10000, major: major, minor: minor, sinking: SINKING, review: REVIEW, editor: EDITOR, insults: 1000, insult: insult, rimidars: 100, rimidar: rimidar, devotions: DEVOTIONS };
 })();

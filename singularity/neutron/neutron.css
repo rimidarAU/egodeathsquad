@@ -2,6 +2,7 @@
 #touch { left: 86.69%; border-left: 2px dashed var(--cream); } .bumper #touch { border-color: var(--ink); }
 #noview { margin-bottom: 8px; } .blank { background: #000; }
 #facts dd { min-width: 6em; }
+.ends { gap: 16px; } #mode { text-align: right; }
 #kind { max-width: 40em; }
 .stage:not(.bumper) .now { text-shadow: 0 0 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.85); }
 .last { background: var(--black); }

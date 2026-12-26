@@ -70,7 +70,7 @@
 
 /* ---------- lower third: the headline bar carries the spoken line, so it has room for two ---------- */
 .opinion .lower { height: 106px; }
-.opinion .headline { height: 56px; white-space: normal; text-transform: none; font-size: 18px; line-height: 1.2; }
+.opinion .headline { height: 56px; white-space: normal; text-transform: none; font-size: 18px; line-height: 1.15; }
 #caption { padding-right: 14px; }
 .opinion .tag, .opinion .news-badge { background: #b3125f; }
 .opinion .news-badge { text-transform: uppercase; }
@@ -163,7 +163,7 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .lower { height: auto; }
   .opinion .tag-row { height: auto; flex-wrap: wrap; align-content: flex-end; min-height: 46px; padding-right: 10px; }
   .opinion .tag.satire { margin-left: 0; font-size: 11px; }
-  .opinion .headline { height: 104px; font-size: 15px; }
+  .opinion .headline { height: 104px; font-size: 15px; line-height: 1.15; }
   .opinion .news-badge { font-size: 11px; padding: 0 8px; }
   .transcript { min-height: 340px; }
   .start { top: 58%; }   /* on the front of the desk */

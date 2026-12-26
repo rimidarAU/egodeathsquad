@@ -4751,7 +4751,7 @@
     return lines(hour, R.open, true);
   }
 
-  /* 45:00: the shouting stops and both turn on the creator. */
+  /* 45:00: the shouting stops and both turn on the editor. */
   function startCursing(hour) {
     var R = window.KNNRupture, F = window.KNNFinale;
     return {

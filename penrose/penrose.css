@@ -70,7 +70,7 @@
 
 /* ---------- lower third: the headline bar carries the spoken line, so it has room for two ---------- */
 .opinion .lower { height: 106px; }
-.opinion .headline { height: 56px; white-space: normal; text-transform: none; font-size: 18px; line-height: 1.12; }
+.opinion .headline { height: 56px; white-space: normal; text-transform: none; font-size: 18px; line-height: 1.2; }
 #caption { padding-right: 14px; }
 .opinion .tag, .opinion .news-badge { background: #b3125f; }
 .opinion .news-badge { text-transform: uppercase; }
@@ -163,7 +163,8 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   .opinion .lower { height: auto; }
   .opinion .tag-row { height: auto; flex-wrap: wrap; align-content: flex-end; min-height: 46px; padding-right: 10px; }
   .opinion .tag.satire { margin-left: 0; font-size: 11px; }
-  .opinion .headline { height: 104px; font-size: 15px; line-height: 1.15; }
+  .opinion .tag { max-width: 100%; box-sizing: border-box; white-space: normal; }        /* a long title goes on to a second line */
+  .opinion .headline { height: 104px; font-size: 15px; }
   .opinion .news-badge { font-size: 11px; padding: 0 8px; }
   .transcript { min-height: 340px; }
   .start { top: 58%; }   /* on the front of the desk */
@@ -189,3 +190,6 @@ a:focus-visible, .bio summary:focus-visible { outline: 3px solid var(--cyan); ou
   #caption { padding-right: 8px; }
   .opinion .news-badge { padding: 0 6px; font-size: 10px; }
 }
+/* the widths between, where the longest spoken lines would otherwise touch the edges of the bar */
+@media (min-width: 376px) and (max-width: 429px) { .opinion .headline { font-size: 14px; line-height: 1.15; } }
+@media (min-width: 881px) and (max-width: 1100px) { .opinion .headline { font-size: 16px; line-height: 1.1; } }

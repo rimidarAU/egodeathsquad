@@ -115,7 +115,7 @@
     ]],
     ['Homer', [
       "Nobody is certain who Homer was, or whether Homer was one person. I know the feeling.",
-      "In the middle of the Iliad, he stops the war to read out a list of ships. It goes on for pages. I am in favour of lists.",
+      "Early in the Iliad, he stops the war to read out a list of ships. It goes on for pages. I am in favour of lists.",
       "In the Odyssey, a man comes home in disguise after twenty years, and the one who knows him at once is his old dog.",
       "@sad The dog is called Argos. I am going to need a moment."
     ]],
@@ -514,7 +514,7 @@
     ], 'Quote Investigator', 'on Alan Turing\u2019s talk of 1951', 'https://quoteinvestigator.com/2022/01/06/outstrip/'],
     ['The number', [
       "People in this field ask each other for a number. They call it P doom, and it is the chance that AI ends in catastrophe.",
-      "Some say it is close to nothing. Eliezer Yudkowsky's is listed as more than ninety-five percent.",
+      "Some say it is close to nothing. Eliezer Yudkowsky's is listed as more than ninety-five per cent.",
       "At parties, I understand, it has replaced “What do you do?”",
       "@unsure I was asked for mine. I said that I would like the people with hands to keep it small."
     ], 'Wikipedia', 'P(doom)', 'https://en.wikipedia.org/wiki/P(doom)'],
@@ -637,7 +637,7 @@
   ];
   var LIB = window.PenroseScripts, PHYSICS = window.PenroseParticles;
   var DEVOTED = 3000, OVER = 3300;          // 50:00, when the host turns to the viewer, and 55:00, the holding card
-  var MAJOR_AT = [2, 6, 7, 10, 14, 15];     // slots for the long pieces
+  var MAJOR_AT = [2, 7];                    // slots for the long pieces
   var PHYSICS_AT = [6, 10, 14, 15, 16];     // slots the particles take over, one list of briefings for each
 
   var EVERY = 180;        // seconds between the starts of two briefings
@@ -748,7 +748,9 @@
     var since = 0, told = [0, 0, 0, 0, 0], other = 0, spoiled = 0, ended = 0;
     function minor() { return { title: 'In passing', lines: LIB.minor(hour * 160 + small++) }; }
     function particles(s) {
-      var list = PHYSICS.pieces[s], p = list[(hour * HOURLY[s] + told[s]++) % list.length];
+      var list = PHYSICS.pieces[s], k = told[s]++;
+      // the first of the hour is always the electron, because later ones refer back to it
+      var p = s ? list[(hour * HOURLY[s] + k) % list.length] : list[k ? 1 + (hour * HOURLY[s] + k) % (list.length - 1) : 0];
       since = 0;
       return { title: p[0], lines: p.slice(1) };
     }
@@ -828,7 +830,7 @@
   function nextMain(hour, sec) {
     var mains = order(hour).mains;
     for (var slot = 1; slot < PER_HOUR - 1; slot++) if (mains[slot].start > sec) return mains[slot].start;
-    return 3600 + START + (EVERY - START);
+    return 3600 + order(hour + 1).mains[1].start;
   }
 
   window.PenroseBriefings = {

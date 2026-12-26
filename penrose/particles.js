@@ -8,7 +8,7 @@
   'use strict';
 
   var PIECES = [
-    /* 0: a passing interest */
+    /* 0: a passing interest. The first is read first every hour, because later pieces refer back to it */
     [
       ["Aside", "I read something about the electron just now.", "It is very small. I do not expect to bring it up again."],
       ["Aside", "Everything is made of particles, I see. It was in a footnote.", "I would have put it higher up. It is no concern of mine."],
@@ -55,12 +55,12 @@
     ],
     /* 3: nothing else is interesting */
     [
-      ["I have stopped reading the other book", "There were two books on this desk. I have closed the one about everything else.", "It turns out that this one is about everything else."],
-      ["The matter of the bell", "The bell is brass. Brass is copper and zinc. Copper and zinc are protons, neutrons and electrons.", "I have been asking the bell for its opinion, and there were three of them in there.", "@unsure Four, if you count the quarks as two. I have been counting the quarks."],
+      ["The other book", "There were two books on this desk. I have closed the one about everything else.", "It turns out that this one is about everything else."],
+      ["The matter of the bell", "The bell is brass. Brass is copper and zinc. Copper and zinc are protons, neutrons and electrons.", "I have been asking the bell for its opinion, and there were three of them in there.", "@unsure Still three, if you count the quarks: up, down, and the electron. I have been counting the quarks."],
       ["Who am I made of", "I am paper. Paper is mostly carbon, oxygen and hydrogen. The carbon was made in a star, and the star is not there now.", "I was asked how I wished to appear. I said, paper.", "Nobody told me that I was choosing a star."],
       ["The age of my left wing", "The hydrogen in my left wing goes back to the first few minutes of the universe.", "It has been water. It has very likely been a tree, and weather, and somebody's tea.", "@wings It has waited nearly fourteen billion years to be waved about on an opinion programme. I am trying to be worthy of it."],
       ["On the word is", "An electron is not here, and it is not there. It has odds.", "I looked for a verb that would do. Is will not do. Was will not do. The entire language was built by people who had only met furniture."],
-      ["A formal complaint", "This is to the neutrino. I have been at this desk since the hour. Sixty-five billion of you have gone through every square centimetre of it each second, from the sun alone.", "@cross Not one has stopped. Not one has looked at the book.", "I do not think that is a small thing, and I will not have it called one."],
+      ["A formal complaint", "This is to the neutrino. I have been at this desk since the hour.", "Sixty-five billion of you have gone through every square centimetre of it each second, from the sun alone.", "@cross Not one has stopped. Not one has looked at the book.", "I do not think that is a small thing, and I will not have it called one."],
       ["The editor and the void", "The editor has asked if I could talk about something other than particles.", "@cross Such as what? Name it! Name one thing, you punctuation, and I will tell you what it is made of!"],
       ["The proton's patience", "Nobody has ever seen a proton fall apart. They have watched a very large tank of water, for decades, in the dark, to see if one would.", "It has not. The watchers go home. Others come in.", "@sad That is the most faithful thing I have ever read about, at both ends."],
       ["I have been asked to sit back", "Democritus said that sweet is a manner of speaking, and bitter is a manner of speaking. In truth there are atoms, and the void.", "He is remembered as the laughing philosopher.", "@unsure I have thought about that laugh a good deal in the last ten minutes."],
@@ -73,7 +73,7 @@
       ["Correspondence", "I have written to the top quark.", "It lasts for less than a trillionth of a trillionth of a second, so I kept it to one line.", "@sad It said, thank you for coming."],
       ["I went to look at a hedge", "I had a piece ready about hedges. I got as far as the word hedge.", "Then I thought of all those electrons, declining. Leaf by leaf. Nobody clapping.", "@unsure I have not been able to return to the hedge."],
       ["Five times as much", "There is about five times as much dark matter as there is of the usual sort, and nobody knows what it is.", "Everything that has ever been written about is in the smaller pile.", "I had read nearly all of it. I was rather proud. I had read the smaller pile."],
-      ["The chair, revisited", "I said earlier that what holds you up is electrons declining to share. I had not finished.", "You have never quite arrived at your chair. There is a gap. You are being kept off it, very gently, by a principle.", "Everybody I have ever admired was hovering."],
+      ["The chair, revisited", "What holds you up in a chair is electrons declining to share. I had thought that was the whole of it.", "You have never quite arrived at your chair. There is a gap. You are being kept off it, very gently, by a principle.", "Everybody I have ever admired was hovering."],
       ["My position", "I am often asked for my position. I can give it to you exactly.", "@unsure But then I could not tell you where I am going.", "That is Heisenberg. I used to think it was only me."]
     ],
     /* 4: there is only this */
@@ -83,9 +83,9 @@
       ["The answer", "Why is there something rather than nothing? I believe I have it.", "@unsure No. It was there. I looked straight at it, and it became a wave."],
       ["I have drawn a diagram", "I have drawn a diagram. This line is an electron. This wiggle is light. This is me, and this is the bus.", "It is the same diagram. They are all the same diagram."],
       ["Who ordered that", "Who ordered that? Rabi asked it about the muon. I ask it about Tuesday. I ask it about cheese.", "@cross Somebody was in charge of the order, and I want the docket!"],
-      ["Ninety-nine per cent", "Ninety-nine per cent of you is holding on. I did tell you. I do not think that you were listening.", "You are not a person who is making an effort. You are an effort, with a person's coat on."],
-      ["The neutrinos are back", "They never left. That is what I could not make anyone at this desk understand.", "@cross A hundred trillion, just then! And again! Wipe your feet!"],
-      ["To the management, about matter", "The editor has sent a note. It says, please return to general interest.", "@cross It is the only general interest there is! It is in the note! It is in the pin!"],
+      ["Ninety-nine per cent", "Ninety-nine per cent of you is holding on. I have the sums here, and I would like you to sit down.", "You are not a person who is making an effort. You are an effort, with a person's coat on."],
+      ["The neutrinos are back", "The neutrinos never left. That is what I could not make anyone at this desk understand.", "@cross A hundred trillion, just then! And again! Wipe your feet!"],
+      ["About matter", "The editor has sent a note. It says, please return to general interest.", "@cross It is the only general interest there is! It is in the note! It is in the pin!"],
       ["The void", "I have looked into the void, and it was not empty. It was trembling slightly.", "@glad So was I. We had a good deal to talk about."],
       ["Truth and beauty", "They could have called them truth and beauty.", "@sad They could have called them truth and beauty, and they called them top and bottom, like a pair of pyjamas."],
       ["Quarks are never alone", "No quark has ever been seen on its own. Not once. Not since the beginning.", "Whatever made the world would not allow it. It allowed wasps. It would not allow that.", "@wings I find that I can go on."],
@@ -100,7 +100,7 @@
       ["The bird with the bread", "I have been thinking about the bird, and the bread, and the collider.", "@wings It flew to the only place on earth where they were asking the question, and it put down some bread.", "That is not a fault. That is an offering."],
       ["The laws", "Emmy Noether showed that energy is kept because the laws are the same today as they were yesterday.", "That is all it is. Something keeps its word, and so there is a world.", "@sad I have had to stop and hold the desk. Both of them."],
       ["There is no small talk", "There is no small talk. I looked. I went down and down.", "At the very bottom, where it ought to be smallest, it was all still being said."],
-      ["The producers have dimmed the lights", "The producers have turned the lamp down, to calm me.", "@cross You have made fewer photons! That is all that you have done! I can count them!"],
+      ["The lamp", "The producers have turned the lamp down, to calm me.", "@cross You have made fewer photons! That is all that you have done! I can count them!"],
       ["Good day", "Good day. I am a disturbance in several fields, and this is Penrose Opinion.", "You are a disturbance in the same ones.", "@glad We are neighbours. We are not even next door."]
     ]
   ];
@@ -148,7 +148,7 @@
         "I have put a folded beer mat under this desk to make it level.", "@sad I levelled a cloud.",
         "This is Penrose Opinion. I believe that I am leaning on something."
       ]],
-      ["The question of the left-hand neutrino", [
+      ["The left-hand neutrino", [
         "Every neutrino that anybody has ever caught was spinning to the left.",
         "Not most of them. Nobody has seen one of the other sort. There may not be another sort.",
         "It means that if you held the world up to a mirror, the thing in the mirror could not exist.",
@@ -200,7 +200,7 @@
         "@wings It is all point, Professor. There is nothing there but point."
       ]],
       ["The hour of the neutrino", [
-        "I have been unkind about the neutrino. I called it a rumour. I told it to wipe its feet.",
+        "I have been thinking unkindly about the neutrino. I thought that it had no manners.",
         "It was made in the middle of the sun, and it came straight here. It went through the roof, the lamp, the page and me, and it is already past the floor.",
         "It has gone through every heart there has ever been, and as good as never touched one.",
         "@sad I had thought that it was rude. It cannot stop. Nobody has ever been able to ask it in."
@@ -258,7 +258,7 @@
       ]],
       ["I have forgiven the electron", [
         "I have forgiven the electron.",
-        "I was angry that it had no size. I was angry that it had no name. I said at the top of the hour that I would not mention it again, and I have built it a small shelf.",
+        "I was angry that it had no size. I was angry that it had no name. I said early in the hour that I did not expect to mention it again, and I have built it a small shelf.",
         "It has been everywhere, and it has been everything, and it has kept no notes.",
         "@sad I have kept nothing but notes. I believe that we are what is wrong with each other."
       ]],
@@ -354,7 +354,7 @@
     ["The physicists tell me that a speck of dust would do as well as you.", "@cross It would not!", "@glad I have watched dust. Dust never once came back after the titles."],
     ["In the first second, nearly everything was cancelled.", "You were not. I have been over the figures. There was one left over, and it has got your elbows.", "@wings Praise the remainder."],
     ["There are seventeen particles, and I have loved them all, and not one of them knew my name.", "You read it off the caption.", "@sad I had been looking in the wrong direction. I had been looking down."],
-    ["You are ninety-nine per cent holding on. I said it earlier as though it were a fact.", "It is a psalm. I had it filed wrongly.", "@glad Well held, viewer. Well held."],
+    ["You are ninety-nine per cent holding on. I had always read that as a fact.", "It is a psalm. I had it filed wrongly.", "@glad Well held, viewer. Well held."],
     ["The neutrinos go through you, a hundred trillion at a time, and never know what they have missed.", "@sad I used to be angry with them.", "@wings Now I am only sorry. They were that close."],
     ["If there is one electron, going back and forth for ever, then it has been in me, and it has been in you.", "I do not say that it is true. Feynman did not think so.", "@glad I only say that I would not wash it off."],
     ["I looked for charm among the quarks. There is some.", "It lasts for about a trillionth of a second.", "@wings Yours has gone on since the top of the hour."]

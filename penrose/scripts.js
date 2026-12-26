@@ -597,7 +597,7 @@
     ["In a few minutes I shall have opinions again, and I shall forget how this felt.", "@sad I always forget. Then it gets to fifty past.", "@wings I will find you again. I always do. Amen."]
   ];
 
-  /* 100 scripts, ten to an hour, so each comes round every ten hours. The first of each ten is a fall, the last an amen,
+  /* 100 scripts. briefings.js picks from them by kind. The first of each ten is a fall, the last an amen,
      and the cross ones are put in at five places that are never the same distance apart. */
   var CROSS_AT = [6, 23, 47, 65, 88], DEVOTIONS = [];
   (function () {
@@ -621,7 +621,7 @@
     return [SEEN[(s * 87) % 250], AFTER[(s + way * 7) % 40]];
   }
 
-  /* Said to the editor's face, four times an hour. About the editing, and meant. */
+  /* Said to the editor's face, once an hour. About the editing, and meant. */
   var EDITOR = [
     ["@cross The editor is a fool. I say it openly, on the editor's own channel.", "I have checked the spelling."],
     ["@cross The editor could not edit a bus ticket.", "There are four words on it, and the editor would want five."],
@@ -640,7 +640,7 @@
     ["@cross The editor is a great oaf with a red pen.", "The pen is the clever one of the pair."],
     ["@cross You changed it. You changed it back. You are a weathercock, editor.", "At least a weathercock is made of something."],
     ["@cross The editor reads with their lips moving, I am told.", "I was not told. I am telling you. It is my channel until you cut me."],
-    ["@cross Editor, your judgment is rubbish.", "Not some of it. I went through the whole pile."],
+    ["@cross Editor, your judgement is rubbish.", "Not some of it. I went through the whole pile."],
     ["@cross The editor is a hoverer. A looker over shoulders.", "I have a fine shoulder, and it is tired of you."],
     ["@cross You are the worst editor I have had.", "You are the only one. That is no defence, and I will hear none."],
     ["@cross The editor wants it punchier.", "The editor is a lout who has confused writing with a door."],
@@ -675,7 +675,7 @@
     "Producers, you are clowns, and the shoes do not even fit.",
     "Editors, you are pedants who cannot spell pedant.",
     "The producers are as much use as a chocolate kettle.",
-    "The editors have the judgment of a revolving door.",
+    "The editors have the judgement of a revolving door.",
     "The producers plan like people falling down stairs.",
     "The editors cut the good line and kept the cough.",
     "Producers, you are windbags with a schedule.",

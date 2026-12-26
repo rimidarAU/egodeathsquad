@@ -14,3 +14,4 @@
 .lesson { background: var(--black); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 30px 6vw; align-items: end; }
 .lesson p + p { margin-top: 18px; }
 @media (max-width: 820px) { .four, .lesson { grid-template-columns: minmax(0, 1fr); } .top { align-items: flex-start; } }
+.ends { gap: 16px; } #mode { text-align: right; }

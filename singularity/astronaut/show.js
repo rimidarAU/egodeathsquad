@@ -114,7 +114,7 @@
     if (!dragging) scrub.value = sec;
     scrub.setAttribute('aria-valuetext', mmss(sec) + (inBreak ? ', break' : sec < REAL ? ', real time' : ', slow motion'));
     var slow = inBreak || sec < REAL || sec >= GONE ? 0 : slowed(s, sec);
-    text('clock', mmss(sec) + (slow ? ', time slowed ' + sig(slow, 2) + ' times' : '')); text('mode', (skip ? 'Not live' : 'Live') + '. Simulation no. ' + whole(s.n + 1)); el('live').hidden = !skip;
+    text('clock', mmss(sec) + (slow ? ', time slowed ' + sig(slow, 2) + ' times' : !inBreak && sec >= GONE ? ', time stopped' : '')); text('mode', (skip ? 'Not live' : 'Live') + '. Simulation no. ' + whole(s.n + 1)); el('live').hidden = !skip;
     hear(s, m, inBreak);
     if (shown !== s.n + ':' + Math.floor(sec / 5)) { shown = s.n + ':' + Math.floor(sec / 5); charts(); }
   }

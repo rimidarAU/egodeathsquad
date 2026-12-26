@@ -4,7 +4,7 @@
   'use strict';
   var I = window.Pair, A = window.Plunge, M = window.FALLEN, C = I.C, REAL = 3120, TOUCH = 3200, DROP = 3230, GONE = 3294, BREAK = 3300, LAST = 0.04;
   function el(id) { return document.getElementById(id); }
-  var stage = el('stage'), sky = el('sky'), map = el('map'), dist = el('ends'), scrub = el('scrub');
+  var stage = el('stage'), sky = el('sky'), bump = el('bump'), map = el('map'), dist = el('ends'), scrub = el('scrub');
   var KIND = ['simple', 'rotating', 'charged', 'rotating and charged'], INK = '#1b0c05', ORANGE = '#f4701f', CREAM = '#fff3df', FONT = '"Sofia Sans", sans-serif';
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
@@ -100,11 +100,11 @@
   var dragging = false;
   function tick() {
     var w = where(), s = run(w.n), sec = w.sec, inBreak = sec >= BREAK, m = moment(s, Math.min(sec, GONE)), g = inBreak ? run(w.next) : s, line;
-    m.sec = sec; 
+    m.sec = sec; stage.classList.toggle('bumper', inBreak); sky.hidden = inBreak; bump.hidden = !inBreak; 
     line = inBreak ? 'The next fall begins in ' + mmss(I.HOUR - sec) : say(s, m);
     if (line !== words) { el('line').setAttribute('aria-live', inBreak ? 'off' : 'polite'); text('line', line); }
     words = line;
-    text('kind', (inBreak ? 'Now: three falls seen at once. Next: ' : '') + who(g.pair));
+    text('kind', (inBreak ? 'Next. ' : '') + who(g.pair));
     var v = whole(m.speed * C) + ' km/s', d = km(m.r);
     if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['You start', near(g.start, 1000) + ' km away'], ['The hole will weigh', suns(g.pair.hole.m)]]);
     else if (sec >= DROP && m.x < s.rp) facts([['Since the horizon', us((m.tau - s.cross) * s.unit / C)], ['Until the equations stop', us((s.last - m.tau) * s.unit / C)], ['Mass added to the hole', '300 kg']]);
@@ -128,7 +128,7 @@
   var view = null, scale = 0.6, slow = 0, fast = 0, before = 0, seen = true, look = { x: 0, y: 0 };
   try { view = window.View && new View(sky); if (view && !view.gl) view = null; } catch (x) { view = null; if (window.console) console.error(x); }
   if (!view) { sky.classList.add('blank'); el('noview').hidden = false; }
-  function draw(s, sec, alpha) {
+  function draw(s, sec) {
     var f = s.pair, m = moment(s, Math.min(sec, GONE)), t = calm ? 0 : sec, gap = m.e.r, tall = sky.clientWidth < sky.clientHeight, p = f.look * 6.28, sink = smooth(TOUCH, DROP, sec), deep = smooth(DROP, GONE, sec), k, z;
     k = 40 * Math.pow(Math.max(1, gap / 25), 0.75); if (sec >= DROP) k = 40 * Math.pow(m.r / s.rHole, 0.3); z = k / m.r; z = z / Math.sqrt(1 + z * z / 1.1);
     var o = { zoom: z, D: m.r, gap: gap, beta: m.speed, sink: sink, blur: sec < REAL || calm, time: sec % 1000, seed: Math.floor(f.look * 97), roll: 0.16 * Math.sin(t / 53 + p) + (calm ? 0 : 0.9 * deep * deep), look: [look.x * z, look.y * z],
@@ -138,9 +138,7 @@
     if (calm && sec >= REAL) { o.blur = sec < TOUCH - 8; }
     var on = o.dim; o.lamp = [0.95 + 0.15 * sink, 0.80 - 0.1 * sink, 0.86 - 0.3 * sink]; o.shine = on * (0.95 + 0.35 * smooth(TOUCH - 5, TOUCH + 3, sec)) + 0.16 * deep;
     o.white = sec < 3 ? 1 - smooth(0, 3, sec) : sec < REAL ? smooth(REAL - 1.2, REAL - 0.1, sec) : sec < REAL + 2.5 ? 1 - smooth(REAL, REAL + 2.5, sec) : smooth(GONE - 5, GONE, sec);
-    if (alpha !== undefined) o.white = 0;
     view.start(); view.common(o);
-    if (alpha !== undefined) { view.hole(s, A.plunge(s, m.x), o, alpha); return; }
     if (sec < DROP + 3) view.pair(s, o);
     if (sec >= DROP) view.hole(s, A.plunge(s, m.x), o, smooth(DROP, DROP + 3, sec));
   }
@@ -150,11 +148,12 @@
     if (!seen || now - before < 38) return;
     var gap = now - before; before = now;
     var w = where();
-    if (!view) return;
+    if (w.sec >= BREAK) { if (!bump.hidden) breakPicture(w); return; }
+    if (!view || sky.hidden) return;
     /* draw as finely as this device manages at about 20 pictures a second */
     if (gap < 500) { slow = gap > 75 ? slow + 1 : Math.max(0, slow - 0.5); fast = gap < 52 ? fast + 1 : 0; }
     if (slow > 6 && scale > 0.2) { scale = Math.max(0.2, scale * 0.8); slow = 0; fast = -400; } else if (fast > 60 && scale < 1.4) { scale = Math.min(1.4, scale * 1.15); fast = 0; }
-    size(sky, scale); if (w.sec >= BREAK) breakPicture(w); else { sky.style.opacity = 1; draw(run(w.n), w.sec); }
+    size(sky, scale); draw(run(w.n), w.sec);
   }
 
   /* ---------- the merged runs ---------- */
@@ -170,9 +169,10 @@
   function track(s) { if (s.track) return s.track; var c = -Math.cos(s.lon), d = -Math.sin(s.lon), a = [], p = s.path, i, j, q; for (i = 0; i < p.length - 1; i++) for (j = 0; j < 4; j++) { q = A.plunge(s, p[i].r * Math.pow(p[i + 1].r / p[i].r, j / 4)); a.push([(c * q.x[0] + d * q.x[1]) * s.unit, (c * q.x[1] - d * q.x[0]) * s.unit, q.r]); } return s.track = a; }
   /* the plan, drawn so that top to bottom is 60 km and the right edge is 30 km past the middle */
   function plan(x, k, ink, X, Y, W, H) {
-    var c = cloudOf('plan', k, ink), z = H / (M.high * M.cell), px = Math.min(c.width, W / z / M.cell);
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, c.width - px, 0, px, c.height, X + W - px * M.cell * z, Y, px * M.cell * z, H);
-    if (px * M.cell * z < W - 1) x.drawImage(c, 0, 0, 1, c.height, X, Y, W - px * M.cell * z + 1, H);
+    var c = cloudOf('plan', k, ink), z = H / (M.high * M.cell), px = Math.min(c.width - 1, W / z / M.cell);
+    var x0 = Math.max(0, Math.floor(W - px * M.cell * z)), from = X + x0;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, c.width - (W - x0) / (M.cell * z), 0, (W - x0) / (M.cell * z), c.height, from, Y, W - x0, H);
+    if (x0) x.drawImage(c, 1, 0, 1, c.height, X, Y, x0, H);                        // very wide pictures: carry the cloud on to the left edge
     return function (a) { return [X + W - 30 * z + a[0] * z, Y + H / 2 - a[1] * z]; };
   }
   function trace(x, s, at, upTo) { var a = track(s), i, p = null, n = a.length; x.beginPath(); for (i = 0; i < n && a[i][2] >= upTo; i++) { p = at(a[i]); x.lineTo(p[0], p[1]); } x.stroke(); return p; }
@@ -187,6 +187,13 @@
     x.fillStyle = INK; x.font = '600 15px ' + FONT; x.textAlign = 'right'; x.fillText('The horizon of this hour’s hole', w - 4, o[1] - s.rp * s.unit * z - 14 < 20 ? 20 : o[1] - s.rp * s.unit * z - 14); x.textAlign = 'left'; x.fillText('Falling in', 0, 18);
     x.lineWidth = 2; x.strokeStyle = INK; x.beginPath(); x.moveTo(0, h - 12); x.lineTo(20 * z, h - 12); x.stroke(); x.fillText('20 km', 0, h - 20);
   }
+  /* one fall against time, drawn up to the fraction `to` of the 52 minutes; gives back where it ends */
+  function fallLine(x, s, to, X, Y, W, H) {
+    var i, y, p, q, z, end; if (!s.line) { s.line = []; for (i = 0; i <= 160; i++) { y = 1 - Math.pow(1 - i / 160, 3); s.line.push([y, A.where(s, s.tTouch - (1 - y) * REAL * C) / M.far]); } }
+    x.beginPath(); for (i = 0; i <= 160 && s.line[i][0] <= to; i++) x.lineTo(X + W * s.line[i][0], Y + H * (1 - s.line[i][1]));
+    p = s.line[Math.max(0, i - 1)]; q = s.line[Math.min(160, i)]; z = q[0] > p[0] ? (to - p[0]) / (q[0] - p[0]) : 0; end = [X + W * (p[0] + z * (q[0] - p[0])), Y + H * (1 - p[1] - z * (q[1] - p[1]))];
+    x.lineTo(end[0], end[1]); x.stroke(); return end;
+  }
   function distChart() {
     if (!dist.clientWidth) return;
     var k = Math.min(2, window.devicePixelRatio || 1); size(dist, k);
@@ -194,16 +201,32 @@
     x.imageSmoothingEnabled = true; x.drawImage(c, 0.5, 0, c.width - 1, c.height, 0, T, w, H); x.fillStyle = CREAM; x.strokeStyle = CREAM; x.font = '600 15px ' + FONT; x.lineWidth = 2;
     [[1391000, 'The width of the Sun, 1,391,000 km', 1], [384400, 'From Earth to the Moon, 384,400 km', 0], [0, '', 0]].forEach(function (v) { y = T + H * (1 - v[0] / M.far); x.setLineDash([8, 6]); x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); x.setLineDash([]); x.textAlign = v[2] ? 'right' : 'left'; x.fillText(v[1], v[2] ? w : 0, y - 9); });
     [0, 15, 30, 45, 52].forEach(function (m, i) { if (m === 45 && w < 520) return; x.textAlign = i ? m === 52 ? 'right' : 'center' : 'left'; x.fillText(i ? m + ' min' : 'Start', w * m / 52, h - 8); });
-    if (!s.line) { s.line = []; for (i = 0; i <= 160; i++) { y = 1 - Math.pow(1 - i / 160, 3); s.line.push([y, A.where(s, s.tTouch - (1 - y) * REAL * C) / M.far]); } }
-    x.strokeStyle = ORANGE; x.lineWidth = 5; x.lineJoin = 'round'; x.beginPath(); s.line.forEach(function (p) { x.lineTo(w * p[0], T + H * (1 - p[1])); }); x.stroke();
+    x.strokeStyle = ORANGE; x.lineWidth = 5; x.lineJoin = 'round'; fallLine(x, s, 1, 0, T, w, H);
     if (W.sec <= REAL) { x.beginPath(); x.arc(Math.max(11, Math.min(w - 11, w * W.sec / REAL)), T + H * (1 - moment(s, W.sec).r / M.far), 10, 0, 7); x.fillStyle = ORANGE; x.fill(); x.lineWidth = 3; x.stroke(); }
   }
   function charts() { planChart(); distChart(); }
-  /* the break: three of the ten million falls, picked afresh every 40 seconds, seen through three visors at once */
+  /* the break, as on the other pages: the ten million as a cloud, with single falls drawn through it. The two charts take turns, 20 seconds each */
+  var slots = []; function chosen(k) { return Math.floor(I.hash(k, Math.floor(Date.now() / 36e5) & 1023) * I.TOTAL); }
+  /* wide: km. Falls that come in from nearly straight above the hole would start in the middle of the picture, so the last-stretch chart swaps them for the next run that does not */
+  function slot(n, i, wide) {
+    var id = n + ':' + Math.round(wide), j; if (slots[i] && slots[i].id === id) return slots[i].s;
+    var s = A.make(n); for (j = 1; j < 12 && Math.cos(s.lat) * s.rHole < wide; j++) s = A.make((n + j) % I.TOTAL);
+    slots[i] = { id: id, s: s }; return s;
+  }
   function breakPicture(w) {
-    var t = w.sec - BREAK, turn = Math.floor(t / 40), q = calm ? 0.35 : t / 40 - turn, i, hour = Math.floor(Date.now() / 36e5) & 1023;
-    for (i = 0; i < 3; i++) draw(run(Math.floor(I.hash(turn * 3 + i + 99, hour) * I.TOTAL)), DROP + 3 + q * (GONE - DROP - 3), 1 / (i + 1));
-    sky.style.opacity = calm ? 1 : smooth(0, 0.06, q) * (1 - smooth(0.92, 0.99, q));
+    var k = Math.min(1.5, window.devicePixelRatio || 1); size(bump, k);
+    var x = bump.getContext('2d'), W = bump.clientWidth, H = bump.clientHeight, t = w.sec - BREAK, top = 80, h = H * (W < 820 ? 0.36 : 0.42), i, part = Math.floor(t / 20) % 2, c, at, end;
+    x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = '#ffc845'; x.fillRect(0, 0, W, H); x.imageSmoothingEnabled = true; x.globalAlpha = 0.6;
+    if (part) { at = plan(x, 4, DARK, 0, top, W, h); x.globalAlpha = 1; [[top, 1], [top + h, -1]].forEach(function (e) { var g = x.createLinearGradient(0, e[0], 0, e[0] + e[1] * h * 0.3); g.addColorStop(0, 'rgba(255,200,69,1)'); g.addColorStop(1, 'rgba(255,200,69,0)'); x.fillStyle = g; x.fillRect(0, e[1] > 0 ? top - 1 : top + h * 0.7, W, h * 0.3 + 1); }); } else { c = cloudOf('dist', 0, DARK); x.drawImage(c, 0.5, 0, c.width - 1, c.height, 0, top, W, h); }
+    x.globalAlpha = 1; x.lineJoin = 'round'; x.lineCap = 'round'; x.save(); x.beginPath(); x.rect(0, 0, W, top + h + 9); x.clip();
+    for (i = 0; i < 9; i++) {
+      var life = 12, q = (t - i * life / 9) / life, born = Math.floor(q), p = q - born, s = slot(chosen(born * 9 + i + 99), i, part ? 60 * W / h : 0), go_ = calm ? 1 : Math.min(1, p * 1.12);
+      x.globalAlpha = calm ? 1 : 1 - smooth(0.86, 1, p); x.strokeStyle = i % 3 ? ORANGE : CREAM; x.lineWidth = i % 3 ? 4 : 5;
+      end = part ? trace(x, s, at, 26 * Math.pow(s.end / 26, go_)) : fallLine(x, s, go_, 0, top, W, h);
+      if (end) { x.beginPath(); x.arc(end[0], end[1], 9, 0, 7); x.fillStyle = INK; x.fill(); }
+    }
+    x.restore(); x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 18px ' + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000,000 falls: into the hole' : 'All 10,000,000 falls: the 52 minutes', Math.max(18, W * 0.05), top + h + 28);
+    x.fillRect(0, H - 8, W * t / 300, 8);
   }
 
   /* ---------- controls ---------- */

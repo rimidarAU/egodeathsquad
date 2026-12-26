@@ -40,6 +40,8 @@
     if (sec >= I.STOP) return sec < I.STOP + 6 ? 'Nobody knows what happens now' : GUESS[f.guess];
     if (sec >= I.SLOW) {
       if (sec < I.SLOW + 14) return 'Five seconds left. From here, time slows so you can see them';
+      var burn = I.burn(f), over = e.left < burn, since = over ? I.C * Math.log(burn / e.left) : 0;
+      if (over && since < 24) return since < 12 ? 'The faint afterglow of the Big Bang alone would have killed you by now' : 'No body could last to here. The view carries on without you';
       if (f.bright) {
         if (w < 400) return 'All the light from outside is squeezing into one spot';
         if (w < 1e4) return 'The afterglow of the Big Bang, too cold to see, is lighting up';
@@ -49,7 +51,8 @@
         if (w * 6.34e-4 > 1.36e13) return 'Each speck of light now outdoes our biggest particle collider';
         return w > 1e12 && i % 2 ? 'No body or machine could survive this light' : 'Even the coldest light in the universe is now gamma rays';
       }
-      return ['The stars have stopped changing. The danger is below you', 'Light from inside the hole meets you head on, bluer without limit', 'Each step closer takes less time. The horizon is still ahead', 'In a real hole, this is where gravity itself is thought to run away'][i % 4];
+      if (!over && burn) return 'Some starlight was swung right round by the spin. It meets you from below';
+      return ['The stars overhead have stopped changing. The danger is below you', burn ? 'Light from below meets you head on, bluer without limit' : 'Light from inside the hole meets you head on, bluer without limit', 'Each step closer takes less time. The horizon is still ahead', burn && e.left < 1e-29 ? 'By about now, the light’s own gravity outweighs the hole’s pull' : 'Every second here now holds less time than the one before'][i % 4];
     }
     if (to > 0) {
       if (to < 60) return 'Less than a minute to the outer horizon';
@@ -82,8 +85,8 @@
     if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['Crosses the outer horizon at', mmss(g.cross)], ['Reaches the inner horizon on', g.bright ? 'The bright side' : 'The still side']]);
     else if (over) facts([['Known physics', 'Has run out'], ['Time left', 'Less than any clock could measure'], ['Passed outside since the start', past(I.outside(f, e))]].concat(lens));
     else if (sec >= I.SLOW) {
-      facts([['To the inner horizon', little(e.left)], ['Light from outside', shift(e.w0)], ['Light from below', V ? shift(V.below) : ''], ['Passed outside since the start', past(I.outside(f, e))]].concat(lens));
-    } else facts([['Above the inner horizon', km(e.s * f.mass * I.KM)], sec < f.cross ? ['Outer horizon in', mmss(f.cross - sec)] : ['Past the outer horizon for', mmss(sec - f.cross)], ['Inner horizon in', mmss(e.left)], ['Light from outside', shift(e.w0)]].concat(lens));
+      facts([['To the inner horizon', little(e.left)], ['Light from straight above', shift(e.w0)], ['Light from below', V ? shift(V.below) : ''], ['Passed outside since the start', past(I.outside(f, e))]].concat(I.burn(f) > I.PLANCK ? [['Light turns deadly at', mmss(I.SLOW + I.C * Math.log(I.C / I.burn(f)))]] : [], lens));
+    } else facts([['Above the inner horizon', km(e.s * f.mass * I.KM)], sec < f.cross ? ['Outer horizon in', mmss(f.cross - sec)] : ['Past the outer horizon for', mmss(sec - f.cross)], ['Inner horizon in', mmss(e.left)], ['Light from straight above', shift(e.w0)]].concat(lens));
     if (!dragging) scrub.value = sec;
     scrub.setAttribute('aria-valuetext', mmss(sec) + (inBreak ? ', break' : ', falling'));
     el('mark').style.left = 'calc(8px + (100% - 16px) * ' + (f.cross / 3599).toFixed(4) + ')';

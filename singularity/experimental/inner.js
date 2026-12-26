@@ -7,7 +7,7 @@
      P = r^2 + a^2 - aL     Rr = P^2 - D (r^2 + K)     K = Q + (L - a)^2     S = r^2 + a^2 u^2,  u = cos(angle from the axis)
      dr/dm = -sqrt(Rr),  dtau/dm = S,  u = um sin(J m + phase)   (exact for energy 1),  J^2 = Q + L^2
    The fork: at the inner horizon P can have either sign.
-     P > 0  the still side: outside light arrives with an ordinary shift
+     P > 0  the still side: light falling straight in arrives with an ordinary shift
      P < 0  the bright side: outside light is blueshifted without limit, w0 = (P - sqrt(Rr))/D -> infinity */
 (function (root) {
   'use strict';
@@ -98,8 +98,30 @@
   }
   /* seconds of outside time that light falling straight in has carried past the faller since the start */
   function outside(f, e) { return (at(f, f.span).v - e.v) * f.unit; }
+  /* Outside light also splits at the fork, by the sign of its own P. Whichever side the faller is on, the light on the other
+     side is met head on. For an even glow of density rho from the whole sky, the density the faller meets, t before the end, is
+       rho * I / (pi D^2 t^2),   I = sum of |P| over the head-on light that gets in, in the plane (sqrt(Q'), L/sin - a sin)
+     so the heat that has landed is rho c I / (pi D^2 t). rho c for the afterglow of the Big Bang is 1.2509e-5 W/m^2.
+     Returns the time left, in seconds, when that reaches SCORCH, enough for a deep burn; 0 if no such light gets in. */
+  var GLOW = 1.2509e-5, SCORCH = 3.5e5;
+  function burn(f) {
+    if (f.burn !== undefined) return f.burn;
+    var u = f.um * Math.sin(f.phase), sn = Math.sqrt(1 - u * u), H = 8.5, n = 36, sum = 0, j;
+    function enters(L, K) {
+      var g = f.a * f.a - f.a * L; if (f.rp * f.rp + g <= 0) return false;
+      for (var i = 1; i <= 90; i++) { var r = f.rp / (1 - i / 91), p = r * r + g; if (p * p - (r - f.rp) * (r - f.rm) * K <= 0) return false; }
+      return true;
+    }
+    for (j = 0; f.a && j < 2 * n; j++) {
+      var Y = -H + H * (j + 0.5) / n, L = sn * (Y + f.a * sn), p = f.rm * f.rm + f.a * f.a - f.a * L, lo = 0, hi = 8 * n;
+      if (p > 0 !== f.bright || !enters(L, Y * Y)) continue;
+      while (hi - lo > 1) { var m = (lo + hi) >> 1, X = H * m / (8 * n); if (enters(L, X * X + Y * Y)) lo = m; else hi = m; }
+      sum += 2 * H * (lo + 0.5) / (8 * n) * H / n * Math.abs(p);
+    }
+    return f.burn = GLOW * sum / (Math.PI * f.D * f.D) * f.unit * f.unit / SCORCH;
+  }
   /* the page alternates the two sides of the fork, so odd and even hours differ */
   function forHour(h) { var n = ((h * 6180339 + 1234567) % TOTAL + TOTAL) % TOTAL; while (make(n).bright !== (((h % 2) + 2) % 2 === 1)) n = (n + 1) % TOTAL; return n; }
 
-  root.Inner = { TOTAL: TOTAL, FALL: FALL, HOUR: HOUR, SLOW: SLOW, C: C, STOP: STOP, PLANCK: PLANCK, SUN: SUN, KM: KM, make: make, state: state, outside: outside, forHour: forHour, hash: hash, leftAt: leftAt, P: P, RR: RR, w0: w0 };
+  root.Inner = { TOTAL: TOTAL, FALL: FALL, HOUR: HOUR, SLOW: SLOW, C: C, STOP: STOP, PLANCK: PLANCK, SUN: SUN, KM: KM, make: make, state: state, outside: outside, burn: burn, forHour: forHour, hash: hash, leftAt: leftAt, P: P, RR: RR, w0: w0 };
 })(typeof window === 'undefined' ? globalThis : window);

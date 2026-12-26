@@ -725,10 +725,12 @@
   function reviewed(n) { var i = n % LIB.review.length; return { title: 'The Terror, reviewed: ' + (i + 1) + ' of ' + LIB.review.length, lines: LIB.review[i] }; }
 
   /* Eight an hour: one for the editor, one for rimidar by name, and six for the editors and producers together. */
-  function jab(hour, n) {
+  function jab(hour, n, heard) {
     if (n === 2) return { title: 'To the editor', lines: LIB.editor[hour % LIB.editor.length] };
     if (n === 5) return { title: 'To rimidar', lines: LIB.rimidar(hour) };
-    return { title: 'To the management', lines: LIB.insult(hour * 6 + n - (n > 2 ? 1 : 0) - (n > 5 ? 1 : 0)) };
+    var i = hour * 6 + n - (n > 2 ? 1 : 0) - (n > 5 ? 1 : 0), l = LIB.insult(i);
+    for (var k = 1; k < 20 && heard[l[1]]; k++) l = LIB.insult(i + k * 50);     // the same insult, with an ending not yet used this hour
+    return { title: 'To the management', lines: l };
   }
 
   /* The particles. The hour has five stages, and in each the host goes a shorter time without them: this many other things first.
@@ -746,8 +748,11 @@
   function order(hour) {
     if (hours[hour]) return hours[hour];
     var pieces = [], mains = {}, t = START, n = 0, sinks = 0, jabs = 0, reviews = 0, small = 0, remarks = 0, long = longs(hour);
-    var kindly = 0, since = 0, told = [0, 0, 0, 0, 0], other = 0, spoiled = 0, ended = 0;
-    function minor() { return { title: 'In passing', lines: LIB.minor(hour * 160 + small++) }; }
+    var heard = {}, kindly = 0, since = 0, told = [0, 0, 0, 0, 0], other = 0, spoiled = 0, ended = 0;
+    function minor() {                       // the first whose lines have not been heard this hour
+      for (var tries = 0, l; tries < 12; tries++) { l = LIB.minor(hour * 370 + small++); if (!heard[l[0]] && !heard[l[1]]) break; }
+      return { title: 'In passing', lines: l.filter(function (x, i) { return !i || !heard[x]; }) };
+    }
     function message(n) {
       var list = n ? LIB.toldLate : LIB.told;
       return { title: 'A message for the host', lines: list[hour % list.length] };
@@ -774,7 +779,14 @@
       if (turn === 'major' && long.length) return long.shift();
       return turn === 'remark' ? { title: 'In passing', lines: REMARKS[(hour * 32 + remarks++) % REMARKS.length] } : minor();
     }
+    /* The stock openings and closings are said once an hour. After that a long piece goes straight in, or simply ends. */
+    function fresh(c) {
+      var last = c.lines.length - 1;
+      if (last < 3) return c;
+      return { title: c.title, source: c.source, lines: c.lines.filter(function (l, i) { return !(i === 0 || i === last) || !heard[l]; }) };
+    }
     function put(c, lead) {
+      c.lines.forEach(function (l) { heard[l] = true; });
       var p = lay(hour + ':' + pieces.length, t, lead, c.title, c.lines, c.source);
       pieces.push(p);
       t = p.end;
@@ -782,7 +794,8 @@
     }
     function between(until) {
       while (t < until) {
-        var c = kindly < TOLD_AT.length && t >= TOLD_AT[kindly] ? message(kindly++) : reviews < REVIEWS.length && t >= REVIEWS[reviews] ? reviewed(hour * REVIEWS.length + reviews++) : jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler();
+        var c = kindly < TOLD_AT.length && t >= TOLD_AT[kindly] ? message(kindly++) : reviews < REVIEWS.length && t >= REVIEWS[reviews] ? reviewed(hour * REVIEWS.length + reviews++) : jabs < JABS.length && t >= JABS[jabs] ? jab(hour, jabs++, heard) : sinks < SINKS.length && t >= SINKS[sinks] ? { title: 'In passing', lines: LIB.sinking[(hour * SINKS.length + sinks++) % LIB.sinking.length] } : filler();
+        c = fresh(c);
         for (var tries = 0; tries < 8 && t + length(c.lines) > DEVOTED; tries++) c = minor();   // nearly time: something short
         if (t + length(c.lines) > DEVOTED) return;
         put(c, 0);
@@ -790,7 +803,7 @@
     }
     for (var slot = 1; slot < PER_HOUR - 1; slot++) {
       between(slot * EVERY);
-      mains[slot] = put(content(hour, slot), LEAD);
+      mains[slot] = put(fresh(content(hour, slot)), LEAD);
       mains[slot].main = true;
     }
     between(DEVOTED);

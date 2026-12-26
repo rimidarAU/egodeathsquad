@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio</title>
+<meta name="claude:search" content="A private chat with Folio, a bird folded from written pages who hosts an opinion desk. Type to it and it answers in character, moving and changing mood as it speaks, with growing thoughts about the electron. Plum and gold studio with bookshelves. Also a character chatbot or talking companion; its character brief can be read and copied.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:dark;--plum:#2a0f2e;--deep:#1c0a20;--gold:#ffd23a;--ember:#ff7a1a;--page:#f3ead6;--ink:#2a0f2e;--soft:#d9c3d6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--deep);color:var(--page);font:17px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+claude-header{display:flex;align-items:center;gap:4px;flex:none;padding:6px 12px;background:var(--plum);--claude-color:#f3ead6;--claude-background:transparent}
+h1{margin:0 auto 0 4px;font-size:19px;font-weight:900;font-stretch:120%;color:var(--gold)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:6px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tool{font-size:14px;padding:0 10px}.tool:hover{background:#ffffff1f}.tool[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:0}
+.studio{position:relative;overflow:hidden;background:var(--plum)}
+.studio img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.studio canvas{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:min(88%,calc(52vw*.98));aspect-ratio:240/220}
+.talk{display:flex;flex-direction:column;min-height:0;background:var(--plum)}
+#log{flex:1;overflow-y:auto;padding:24px clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:18px}
+#log>:first-child{margin-top:auto}
+.f,.u{max-width:34em;overflow-wrap:anywhere}
+.f p{margin:0 0 .5em}.f p:last-child{margin:0}.f{font-size:19px;line-height:1.45}
+.u{align-self:flex-end;background:var(--page);color:var(--ink);padding:9px 14px;border-radius:14px 14px 3px 14px;white-space:pre-wrap}
+.note{color:var(--gold);font-size:15px}
+.note button{text-decoration:underline;padding:0 6px}
+#starts{display:flex;flex-wrap:wrap;gap:8px;padding:0 clamp(16px,3vw,36px) 12px}
+#starts button{border:1px solid #8a5f8c;padding:6px 14px;font-size:15px;text-align:start}#starts button:hover{border-color:var(--gold)}
+form{flex:none;display:flex;gap:8px;align-items:flex-end;padding:12px clamp(16px,3vw,36px) 16px;background:var(--deep)}
+textarea{flex:1;font:inherit;font-size:17px;color:var(--ink);background:var(--page);border:0;border-radius:6px;padding:10px 12px;resize:none;height:48px;max-height:140px}
+textarea::placeholder{color:#75586f}
+form button{background:var(--gold);color:var(--ink);font-weight:800;padding:0 18px;min-height:48px}
+dialog{width:min(760px,calc(100vw - 24px));max-height:85dvh;border:0;padding:0;background:var(--page);color:var(--ink);border-radius:8px}
+dialog::backdrop{background:#0009}
+.bar{position:sticky;top:0;display:flex;gap:8px;align-items:center;background:var(--gold);padding:6px 14px}.bar h2{font-size:18px;margin:0 auto 0 0}
+.bar button{font-weight:700;padding:0 10px}
+pre{margin:0;padding:18px 20px;font:15px/1.55 Archivo,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:36% minmax(0,1fr)}.studio canvas{height:138%;bottom:-36%}#log{padding-top:16px}.f{font-size:18px}.tool{padding:0 8px}}
+@media(max-height:480px) and (max-width:760px){main{grid-template-rows:0 minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<claude-header>
+  <h1>Folio</h1>
+  <button class="tool" id="aloud" type="button" aria-pressed="false" hidden>Read aloud</button>
+  <button class="tool" id="show" type="button">Character</button>
+  <button class="tool" id="again" type="button">Start again</button>
+</claude-header>
+<main>
+  <div class="studio"><img src="../set.svg" alt=""><canvas id="canvas-host" role="img" aria-label="Folio, a paper bird, at its desk"></canvas></div>
+  <section class="talk" aria-label="Conversation">
+    <div id="log" role="log" aria-live="off"></div>
+    <div id="starts"></div>
+    <form id="form"><textarea id="say" rows="1" maxlength="4000" placeholder="Say something to Folio" aria-label="Say something to Folio"></textarea><button id="send" type="submit">Send</button></form>
+  </section>
+</main>
+<div id="heard" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<dialog id="brief" aria-labelledby="bt"><div class="bar"><h2 id="bt">Folio's character</h2><button id="copy" type="button">Copy</button><button id="shut" type="button">Close</button></div><pre id="text">Loading…</pre></dialog>
+<script src="../host.js"></script>
+<script>
+'use strict';
+{
+  const $ = id => document.getElementById(id), KEY = 'folio-talk', bird = window.PenroseHost;
+  const HELLO = 'You have come to the desk. Good.\nI have the book open, but I can lose my place on purpose.\nWhat is on your mind?';
+  const STARTS = ['What do you make of teaspoons?', 'Tell me about the electron', 'I have had a long day'];
+  // how far the electron has got, by the number of times the person has spoken
+  const STAGES = [[4, 'Not at all yet. Do not raise physics unless they do.'], [8, 'Slightly. You may let one small remark about a particle slip out, and then deny that it matters.'],
+    [14, 'Noticeably. Ordinary subjects keep turning out to be made of particles.'], [22, 'Badly. Most things lead back to it, and you find this moving.'], [1e9, 'Entirely. It is all one thing. Still answer what they said.']];
+  const FORM = `## This page
+Your drawing moves as you speak. Put each sentence, or pair of short sentences, on its own line. You may begin a line with one cue, and it sets your mood from there: @glad @unsure @sad @cross @wings (you open your wings) @bell (you ring the bell) or @calm. Use one or two in a reply, none if none fits, and never mention them. Write only what Folio says.`;
+  const CUE = /^\s*@+(glad|unsure|sad|cross|wings|bell|calm)\b[\s:,.]*/i;
+
+  let talk = [], brief = '', busy = null, turn = 0, tts = null, reading = false;
+  try { const old = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(old)) talk = old.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string'); } catch (e) {}
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(talk.slice(-200))); } catch (e) {} };
+  const loaded = fetch('folio.md').then(r => { if (!r.ok) throw Error(r.status); return r.text(); }).then(t => { brief = t; $('text').textContent = t; });
+  loaded.catch(() => { $('text').textContent = 'The character file did not load. Reload the page to try again.'; });
+  const asking = window.claude && window.claude.use ? window.claude.use('sample') : Promise.resolve(null);
+
+  const parse = s => s.split('\n').map(l => { const m = l.match(CUE); return { cue: m && m[1].toLowerCase(), text: l.replace(CUE, '').replace(/^\s*@\w*\s*$/, '').trim() }; }).filter(l => l.text || l.cue);
+  const mood = c => { if (c === 'bell') { bird.bell(); return; } bird.mood(!c || c === 'calm' ? null : c); };
+  const pose = on => bird.set(on, true, false);
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function fill(box, s) { box.replaceChildren(...parse(s).filter(l => l.text).map(l => el('p', '', l.text))); }
+  const down = () => { $('log').scrollTop = $('log').scrollHeight; };
+  function bubble(m) { const b = el('div', m.role === 'user' ? 'u' : 'f', m.role === 'user' ? m.content : ''); if (m.role !== 'user') fill(b, m.content); $('log').append(b); return b; }
+  function draw() { $('log').replaceChildren(); bubble({ role: 'assistant', content: HELLO }); talk.forEach(bubble); $('starts').hidden = talk.length > 0; down(); }
+  function note(text, retry) { const n = el('div', 'note', text); if (retry) { const b = el('button', '', 'Try again'); b.type = 'button'; b.onclick = () => { if (!busy) { n.remove(); answer(); } }; n.append(b); } $('log').append(n); down(); }
+  function working(on) { $('send').textContent = on ? 'Stop' : 'Send'; }
+
+  function prompt() {
+    const said = talk.filter(m => m.role === 'user').length, stage = STAGES.find(s => said <= s[0])[1];
+    let past = talk.slice(-40); while (past.length && past[0].role !== 'user') past = past.slice(1);
+    past = past.map(m => ({ role: m.role, content: m.content }));
+    const now = new Date().toLocaleString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    past[0].content = `${brief}\n\n${FORM}\n\n## Now\nWhere the person is, it is ${now}.\nHow far the electron has gone: ${stage}\n\nThe conversation starts here. The person says:\n\n${past[0].content}`;
+    return past;
+  }
+
+  async function answer() {
+    const mine = ++turn, stop = new AbortController(); busy = stop; working(true); hush();
+    bird.mood(null); pose(false);
+    const box = el('div', 'f', '…'); $('log').append(box); down();
+    let whole = '', cues = 0, quiet = 0;
+    const show = t => {
+      if (mine !== turn) return;
+      const near = $('log').scrollHeight - $('log').scrollTop - $('log').clientHeight < 90;
+      whole = t; fill(box, t);
+      const lines = parse(t);
+      if (lines.length > cues) { for (; cues < lines.length; cues++) if (lines[cues].cue) mood(lines[cues].cue); bird.line(); }
+      pose(true); bird.word(); clearTimeout(quiet); quiet = setTimeout(() => { if (!reading) pose(false); }, 700);
+      if (near) down();
+    };
+    try {
+      await loaded; const sample = await asking;
+      if (mine !== turn) return;
+      if (!sample) throw { code: 'absent' };
+      const r = await sample(prompt(), { signal: stop.signal, cache: false, modelTier: 'default', onText: ({ text }) => { if (text && text !== 'Thinking...') show(text); } });
+      if (mine !== turn) return;
+      if (!r.text.trim()) throw { code: 'empty' };
+      show(r.text); talk.push({ role: 'assistant', content: r.text }); keep();
+      const lines = parse(r.text).filter(l => l.text); $('heard').textContent = lines.map(l => l.text).join(' ');
+      setTimeout(() => { if (mine === turn && !reading) bird.mood(null); }, 6000);
+      if ($('aloud').getAttribute('aria-pressed') === 'true') read(lines);
+    } catch (e) {
+      if (mine !== turn) return;
+      const code = e && e.code;
+      if (whole) { talk.push({ role: 'assistant', content: whole }); keep(); } else box.remove();
+      if (!stop.signal.aborted) note({ absent: 'Folio cannot answer here. Open this page on claude.ai while signed in.', not_granted: 'Folio needs your permission to use Claude before it can answer.', rate_limited: 'Your Claude usage limit has been reached for now. Wait a while, then try again.' }[code] || 'The answer did not arrive.', !whole && code !== 'absent');
+      else if (!whole) note('Stopped.', true);
+    } finally { if (mine === turn) { busy = null; working(false); } }
+  }
+
+  function hush() { reading = false; if (tts) try { tts.stop(); } catch (e) {} }
+  async function read(lines) {
+    if (!tts) return;
+    reading = true; const mine = turn;
+    try { await tts.speak(lines.map((l, i) => ({ text: l.text.slice(0, 1900), voice: 'rounded', rate: 0.92, id: String(i) }))); } catch (e) {}
+    if (mine === turn) { reading = false; pose(false); bird.mood(null); }
+  }
+  if (window.claude && window.claude.use) window.claude.use('tts').then(t => {
+    if (!t) return; tts = t; $('aloud').hidden = false;
+    t.onState(({ state }) => { if (reading) pose(state === 'speaking'); });
+    t.onLine(() => { if (reading) bird.line(); });
+  }).catch(() => {});
+
+  function send(text) {
+    text = text.trim(); if (!text || busy) return;
+    document.querySelectorAll('.note').forEach(n => n.remove());
+    const last = talk[talk.length - 1];
+    if (last && last.role === 'user') last.content += '\n' + text; else talk.push({ role: 'user', content: text });   // the last one went unanswered
+    keep(); draw(); $('say').value = ''; size(); answer();
+  }
+  function size() { const s = $('say'); s.style.height = '48px'; s.style.height = Math.min(140, Math.max(48, s.scrollHeight)) + 'px'; }
+  $('form').onsubmit = e => { e.preventDefault(); if (busy) busy.abort(); else send($('say').value); };
+  $('say').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); send($('say').value); } };
+  const snap = () => window.claude?.hot?.snapshot(() => ({ talk, draft: $('say').value }));
+  $('say').oninput = () => { size(); snap(); };
+  $('starts').append(...STARTS.map(s => { const b = el('button', '', s); b.type = 'button'; b.onclick = () => send(s); return b; }));
+  let sure = 0;
+  $('again').onclick = () => {
+    if (talk.length && !sure) { $('again').textContent = 'Clear it all?'; sure = setTimeout(() => { sure = 0; $('again').textContent = 'Start again'; }, 4000); return; }
+    clearTimeout(sure); sure = 0; $('again').textContent = 'Start again';
+    turn++; if (busy) busy.abort(); busy = null; working(false); hush(); pose(false); bird.mood(null); talk = []; keep(); draw(); $('say').focus();
+  };
+  $('aloud').onclick = () => { const on = $('aloud').getAttribute('aria-pressed') !== 'true'; $('aloud').setAttribute('aria-pressed', on); if (!on) { hush(); pose(false); } };
+  $('show').onclick = () => $('brief').showModal();
+  $('shut').onclick = () => $('brief').close();
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(brief); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Select the text to copy'; } setTimeout(() => { $('copy').textContent = 'Copy'; }, 2500); };
+
+  const start = d => { if (d && Array.isArray(d.talk) && d.talk.length > talk.length) talk = d.talk; if (d && d.draft) { $('say').value = d.draft; size(); } draw(); pose(false); const l = talk[talk.length - 1]; if (l && l.role === 'user') note('Folio had not answered yet.', true); };
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+  snap();
+}
+</script>
+</body>
+</html>

@@ -43,7 +43,7 @@
       var burn = I.burn(f), over = e.left < burn, since = over ? I.C * Math.log(burn / e.left) : 0;
       if (over && since < 24) return since < 12 ? 'The faint afterglow of the Big Bang alone would have killed you by now' : 'No body could last to here. The view carries on without you';
       if (f.bright) {
-        if (w < 400) return 'All the light from outside is squeezing into one spot';
+        if (w < 400) return 'Most of the light from outside is squeezing into one spot';
         if (w < 1e4) return 'The afterglow of the Big Bang, too cold to see, is lighting up';
         if (w < 1e9) return 'The outside sky is brighter and bluer with every heartbeat';
         if (w * 6.34e-4 > 1.22e28) return 'One speck of light now carries more energy than a lightning bolt';
@@ -52,7 +52,7 @@
         return w > 1e12 && i % 2 ? 'No body or machine could survive this light' : 'Even the coldest light in the universe is now gamma rays';
       }
       if (!over && burn) return 'Some starlight was swung right round by the spin. It meets you from below';
-      return ['The stars overhead have stopped changing. The danger is below you', burn ? 'Light from below meets you head on, bluer without limit' : 'Light from inside the hole meets you head on, bluer without limit', 'Each step closer takes less time. The horizon is still ahead', burn && e.left < 1e-29 ? 'By about now, the light’s own gravity outweighs the hole’s pull' : 'Every second here now holds less time than the one before'][i % 4];
+      return ['The stars overhead have stopped changing. The danger is below you', burn ? 'Light from below meets you head on, bluer without limit' : 'Light from inside the hole meets you head on, bluer without limit', 'Each step closer takes less time. The horizon is still ahead', burn && e.left < 4e-29 ? 'By about now, the light’s own gravity outweighs the hole’s pull' : 'Every second here now holds less time than the one before'][i % 4];
     }
     if (to > 0) {
       if (to < 60) return 'Less than a minute to the outer horizon';
@@ -82,7 +82,7 @@
     if (s !== words) { el('line').setAttribute('aria-live', inBreak ? 'off' : 'polite'); text('line', s); }
     words = s;
     text('kind', (inBreak ? 'Next: ' : '') + NAMES[g.kind] + ', ' + whole(g.mass / 1e6) + ' million Suns');
-    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['Crosses the outer horizon at', mmss(g.cross)], ['Reaches the inner horizon on', g.bright ? 'The bright side' : 'The still side']]);
+    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['Outer horizon at', mmss(g.cross)], ['Arrives on', g.bright ? 'The bright side' : 'The still side']]);
     else if (over) facts([['Known physics', 'Has run out'], ['Time left', 'Less than any clock could measure'], ['Passed outside since the start', past(I.outside(f, e))]].concat(lens));
     else if (sec >= I.SLOW) {
       facts([['To the inner horizon', little(e.left)], ['Light from straight above', shift(e.w0)], ['Light from below', V ? shift(V.below) : ''], ['Passed outside since the start', past(I.outside(f, e))]].concat(I.burn(f) > I.PLANCK ? [['Light turns deadly at', mmss(I.SLOW + I.C * Math.log(I.C / I.burn(f)))]] : [], lens));
@@ -169,8 +169,10 @@
     x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     x.drawImage(cloudOf(set, pick), 0.5, 0, cols - 1, M.rows, 0, T, w, H);
     x.fillStyle = INK; x.strokeStyle = INK; x.font = '600 15px ' + FONT; x.lineWidth = 2; x.textAlign = 'left';
-    function level(v, name, right) { var y = T + H * (1 - v); x.setLineDash([8, 6]); x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); x.setLineDash([]); x.textAlign = right ? 'right' : 'left'; x.fillText(name, right ? w : 0, y - (v === 0.04 ? 26 : 9)); }
-    if (first) { level(1 / 1.5, 'Outer horizon', true); level(0, 'Inner horizon'); } else { level(2 / 50, 'Ordinary light'); level(22 / 50, '10²⁰ times bluer'); level(42 / 50, '10⁴⁰ times bluer'); }
+    function level(v, name, right) { var y = T + H * (1 - v); x.setLineDash([8, 6]); x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); x.setLineDash([]); x.textAlign = right ? 'right' : 'left'; write(name, right ? w : 0, y - (v === 0.04 ? Math.max(26, H * 0.08) : 9)); }
+    /* [n] is a power of ten: drawn small and raised, since the font lacks some raised digits */
+    function write(name, X, Y) { var p = name.split(/[\[\]]/); if (p.length < 3) return x.fillText(name, X, Y); x.fillText(p[0], X, Y); X += x.measureText(p[0]).width + 1; x.font = '600 11px ' + FONT; x.fillText(p[1], X, Y - 6); X += x.measureText(p[1]).width; x.font = '600 15px ' + FONT; x.fillText(p[2], X, Y); }
+    if (first) { level(1 / 1.5, 'Outer horizon', true); level(0, 'Inner horizon'); } else { level(2 / 50, 'Ordinary light', true); level(22 / 50, '10[20] times bluer'); level(42 / 50, '10[40] times bluer'); }
     (first ? [0, 15, 30, 45] : [45, 48, 51, 54]).forEach(function (m, i) { var at = first ? m / 45 : (m * 60 - I.SLOW) / (I.STOP - I.SLOW); x.textAlign = i ? at > 0.95 ? 'right' : 'center' : 'left'; x.fillText(i ? m + ' min' : first ? 'Start' : '45 min', w * at, h - 8); });
     x.strokeStyle = line; x.lineWidth = 5; x.lineJoin = 'round'; trace(x, path(f, set), 1, 0, T, w, H);
     var at = first ? sec / I.SLOW : (sec - I.SLOW) / (I.STOP - I.SLOW);

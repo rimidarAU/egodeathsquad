@@ -4341,7 +4341,7 @@
   /* The anchors' own material about what is real, for the waking hour (no reporters, no listings). */
   var WAKING_PLAIN = [genReality, genObjects, genMemory, genSenses, genWorld];
 
-  /* ---------- KNN 24 Opinion and Folio ----------
+  /* ---------- KNN 24 OPINION and Folio ----------
      The sister channel upstairs, and its host: folded from written pages, lit from inside, afraid of drinks.
      Introduced in steps, one a day from FOLIO_FROM, and in order through each hour:
        day 1  the channel is trailed (0:00 to 20:00)
@@ -4353,31 +4353,31 @@
   var FOLIO = {
     /* 0:00 to 5:00. A courteous trail, read off a card. */
     trail: [
-      ['M: A notice from the network. KNN 24 News has a sister channel. It is called KNN 24 Opinion, and it is upstairs.', 'T: I was not told that there was an upstairs.'],
-      ['M: Viewers who would like to know what to think of the news may now turn to KNN 24 Opinion.', 'T: We only say what happened. It is a different licence.'],
-      ['T: Before the forecast, a word for our colleagues at KNN 24 Opinion. They have a desk, and a bookcase.', 'M: We were never offered a bookcase.'],
-      ['M: KNN 24 Opinion is reading short briefings, one every three minutes, for anybody who is passing.', 'T: Every three minutes. It must be very sure of itself.'],
-      ['M: This card says, tell them about KNN 24 Opinion. So I am telling you about KNN 24 Opinion.', 'T: That was nicely done, Margit.'],
-      ['T: A reminder that KNN 24 Opinion shares this building, this network, and the good lift.', 'M: The lift is ours in the mornings.'],
-      ['M: Our sister channel, KNN 24 Opinion, has sent down its compliments.', 'T: Were they in writing?', 'M: Everything it sends is in writing.'],
-      ['T: You will find weather here and opinions upstairs. Please do not mix them.', 'M: KNN 24 Opinion. One floor above the facts.'],
-      ['M: The network asks us to say that KNN 24 Opinion is not a rival. It has asked us to say so twice.', 'T: Then it is not a rival. It is not a rival.'],
-      ['T: Good news for those who find us too brief. KNN 24 Opinion gives reasons.', 'M: We have reasons. We were asked to leave them out.']
+      ['M: A notice from the network. KNN 24 NEWS has a sister channel. It is called KNN 24 OPINION, and it is upstairs.', 'T: I was not told that there was an upstairs.'],
+      ['M: Viewers who would like to know what to think of the news may now turn to KNN 24 OPINION.', 'T: We only say what happened. It is a different licence.'],
+      ['T: Before the forecast, a word for our colleagues at KNN 24 OPINION. They have a desk, and a bookcase.', 'M: We were never offered a bookcase.'],
+      ['M: KNN 24 OPINION is reading short briefings, one every three minutes, for anybody who is passing.', 'T: Every three minutes. It must be very sure of itself.'],
+      ['M: This card says, tell them about KNN 24 OPINION. So I am telling you about KNN 24 OPINION.', 'T: That was nicely done, Margit.'],
+      ['T: A reminder that KNN 24 OPINION shares this building, this network, and the good lift.', 'M: The lift is ours in the mornings.'],
+      ['M: Our sister channel, KNN 24 OPINION, has sent down its compliments.', 'T: Were they in writing?', 'M: Everything it sends is in writing.'],
+      ['T: You will find weather here and opinions upstairs. Please do not mix them.', 'M: KNN 24 OPINION. One floor above the facts.'],
+      ['M: The network asks us to say that KNN 24 OPINION is not a rival. It has asked us to say so twice.', 'T: Then it is not a rival. It is not a rival.'],
+      ['T: Good news for those who find us too brief. KNN 24 OPINION gives reasons.', 'M: We have reasons. We were asked to leave them out.']
     ],
     /* 5:00 to 20:00. The host is mentioned, not yet named. Odd, but civil. */
     upstairs: [
-      ['T: Have you met the host at KNN 24 Opinion?', 'M: We passed on the stairs. It rustled.'],
+      ['T: Have you met the host at KNN 24 OPINION?', 'M: We passed on the stairs. It rustled.'],
       ['M: They say the host upstairs is made of paper.', 'T: What sort of paper?', 'M: Written on.'],
-      ['T: Staff are asked not to carry tea past the door of KNN 24 Opinion.', 'M: On account of the carpet?', 'T: On account of the host.'],
-      ['M: There is a light under the door of KNN 24 Opinion. It was on when I arrived, and I arrive first.', 'T: Perhaps it is a lamp.', 'M: It moved when I said good morning.'],
+      ['T: Staff are asked not to carry tea past the door of KNN 24 OPINION.', 'M: On account of the carpet?', 'T: On account of the host.'],
+      ['M: There is a light under the door of KNN 24 OPINION. It was on when I arrived, and I arrive first.', 'T: Perhaps it is a lamp.', 'M: It moved when I said good morning.'],
       ['T: Somebody rang a small bell upstairs. Once.', 'M: That means it has changed its mind.', 'T: About what?', 'M: They do not ring for the subject.'],
-      ['M: The bookcase at KNN 24 Opinion is full. The host has read all of it.', 'T: I have a book on barometers it might like.', 'M: It has read that. It said it was sorry.'],
-      ['T: KNN 24 Opinion has asked for its first complaint to be framed.', 'M: Ours are kept in a drawer.', 'T: Ours is a deep drawer.'],
+      ['M: The bookcase at KNN 24 OPINION is full. The host has read all of it.', 'T: I have a book on barometers it might like.', 'M: It has read that. It said it was sorry.'],
+      ['T: KNN 24 OPINION has asked for its first complaint to be framed.', 'M: Ours are kept in a drawer.', 'T: Ours is a deep drawer.'],
       ['M: I am told that the host upstairs turned down a human face.', 'T: On what grounds?', 'M: It said there were already two down here, and both were in use.'],
-      ['T: A page was found on the stairs this morning, between KNN 24 Opinion and the weather desk.', 'M: Did you read it?', 'T: It was warm. I handed it in.'],
-      ['M: Annalise has been up to review KNN 24 Opinion.', 'T: How many stars?', 'M: She has not come down yet. She sent word that it is a good chair.'],
-      ['T: Quint asked the host of KNN 24 Opinion who would win on Saturday.', 'M: And what did it say?', 'T: It asked him what he meant by win. He has been very quiet since.'],
-      ['M: Jamsyk has sent a dispatch to KNN 24 Opinion by mistake.', 'T: Did they read it out?', 'M: They read it to the end. Nobody has ever done that for him.']
+      ['T: A page was found on the stairs this morning, between KNN 24 OPINION and the weather desk.', 'M: Did you read it?', 'T: It was warm. I handed it in.'],
+      ['M: Annalise has been up to review KNN 24 OPINION.', 'T: How many stars?', 'M: She has not come down yet. She sent word that it is a good chair.'],
+      ['T: Quint asked the host of KNN 24 OPINION who would win on Saturday.', 'M: And what did it say?', 'T: It asked him what he meant by win. He has been very quiet since.'],
+      ['M: Jamsyk has sent a dispatch to KNN 24 OPINION by mistake.', 'T: Did they read it out?', 'M: They read it to the end. Nobody has ever done that for him.']
     ],
     /* 7:00 to 20:00. Small talk about Folio by name: what it has borrowed, and who it has been nice to. */
     gossip: [
@@ -4446,7 +4446,7 @@
       ['M: Folio borrows its voice from whatever is in the room.', 'T: So whose voice are you using?', 'M: I had always assumed this one was mine.'],
       ['T: I saw a page of Folio up close. It was a forecast.', 'M: One of yours?', 'T: It was tomorrow\'s. I had not written it yet.'],
       ['M: It told me that it has never once been outside.', 'T: I felt sorry for it.', 'M: So did I. And then I tried to remember the car park.'],
-      ['T: I went up to KNN 24 Opinion. I counted the stairs.', 'M: How many?', 'T: I remember deciding to count them. After that I was sitting here.'],
+      ['T: I went up to KNN 24 OPINION. I counted the stairs.', 'M: How many?', 'T: I remember deciding to count them. After that I was sitting here.'],
       ['M: The corner of its head is folded down, to keep a place.', 'T: What place?', 'M: I looked. It was this sentence.'],
       ['T: When Folio changes its mind, it rings a bell.', 'M: I have never changed my mind.', 'T: Nor I. Did you ever hear why not?'],
       ['M: Folio was asked how it wished to appear.', 'T: Were you asked?', 'M: No. I came with the jacket on.'],
@@ -4474,7 +4474,7 @@
     /* 50:00 to 55:00. The viewer is told to go and ask. */
     ask: [
       ['M: If you want an opinion of us, there is a channel for it now.', 'T: Ask for Folio. It will tell you, and it will give its reasons.', 'M: And then come and tell us what it said.'],
-      ['T: You could be watching KNN 24 Opinion. It is one page away from this one.', 'M: And yet you are here.', 'T: That is not a compliment to us. I should like to know what it is.'],
+      ['T: You could be watching KNN 24 OPINION. It is one page away from this one.', 'M: And yet you are here.', 'T: That is not a compliment to us. I should like to know what it is.'],
       ['M: Folio looks at you when it speaks. I have seen the picture.', 'T: We look at you.', 'M: We look at where you would be.'],
       ['T: Go upstairs. Ask Folio if we are all right.', 'M: It will not lie to you. It told us that it would not.', 'T: That is why neither of us has asked.'],
       ['M: Somebody has Folio open on another screen. I can hear the paper.', 'T: Turn it up. No. Turn it down. What is it saying about us?'],
@@ -4584,7 +4584,7 @@
       heat: prev ? prev.heat * 0.5 : 0,
       rupture: rupture,
       waking: waking,
-      folio: rupture || waking ? [] : folioPlan(key),   // KNN 24 Opinion and its host
+      folio: rupture || waking ? [] : folioPlan(key),   // KNN 24 OPINION and its host
       cursing: null,
       marrow: window.KNNMarrow && !rupture && !waking ? marrowPlan() : null,   // this hour's marrow mention, if it has one
       special: null,       // the marrow script in progress

@@ -69,7 +69,8 @@
 
   function speak(anchor, text, pause) {
     if (!hasSpeech) return;
-    var u = new SpeechSynthesisUtterance(text);
+    // the names are written in capitals, but some voices would spell them out
+    var u = new SpeechSynthesisUtterance(text.replace(/KNN 24 (N|O)([A-Z]+)/g, function (m, a, b) { return 'KNN 24 ' + a + b.toLowerCase(); }));
     var gap = (pause || 0.6) * 1000;
     var v = voiceFor(anchor);
     if (v.voice) u.voice = v.voice;

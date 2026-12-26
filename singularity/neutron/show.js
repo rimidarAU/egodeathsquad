@@ -82,11 +82,11 @@
     words = s;
     text('kind', (inBreak ? 'Next. ' : '') + who(g));
     if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['They start', near(I.state(g, REAL).r, 10) + ' km apart'], ['Turns until they touch', near(I.state(g, REAL).phase / 2 / Math.PI, 100)]]);
-    else if (sec >= TOUCH) facts([['Since you touched', after(f, sec).toFixed(2) + ' thousandths of a second'], ['The black hole', suns(f.hole.m)], ['Its spin (estimate)', whole(f.hole.a * 100) + '% of the limit']]);
+    else if (sec >= TOUCH) facts([['Since you touched', after(f, sec).toFixed(2) + ' thousandths of a second'], ['Black hole’s mass (estimate)', suns(f.hole.m)], ['Black hole’s spin (estimate)', whole(f.hole.a * 100) + '% of the limit']]);
     else facts([['Centre to centre', e.r < 100 ? e.r.toFixed(1) + ' km' : whole(e.r) + ' km'], ['Round each other', (e.turns < 100 ? e.turns.toFixed(1) : whole(e.turns)) + ' times a second'], ['Turns left', e.phase < 200 ? (e.phase / 2 / Math.PI).toFixed(1) : whole(e.phase / 2 / Math.PI)], sec < REAL ? ['You touch in', mmss(Math.ceil(left))] : ['Time left', ms(left)]]);
     if (!dragging) scrub.value = sec;
     scrub.setAttribute('aria-valuetext', mmss(sec) + (inBreak ? ', break' : sec < REAL ? ', real time' : ', slow motion'));
-    text('clock', mmss(sec) + (inBreak || sec < REAL ? '' : ', time slowed ' + near(rate(f, sec), sec < TOUCH ? 1 : 1000) + ' times'));
+    text('clock', mmss(sec) + (inBreak || sec < REAL ? '' : sec >= GONE ? ', time stopped' : ', time slowed ' + near(rate(f, sec), sec < TOUCH ? 1 : 1000) + ' times'));
     text('mode', (skip ? 'Not live' : 'Live') + '. Simulation no. ' + whole(f.n + 1)); el('live').hidden = !skip;
     hear(f, e, sec, inBreak);
     if (shown !== f.n + ':' + Math.floor(sec / 10)) { shown = f.n + ':' + Math.floor(sec / 10); charts(); }

@@ -14,7 +14,7 @@ for(int i=0;i<N;i++){make((long)i*(10000000/N)+7%(10000000/N),f,1500);double a,b
  double fl=1.2509e-5*op/(M_PI*f->D*f->D)*f->unit*f->unit; /* J s/m2: dose = fl/time left */
  k[i]=f->kind*2+f->bright;T[i]=fl/3.5e5;
  /* own gravity: both streams, geometric mean. 8 pi r^2(Tuu+Tvv)=m, flux energy: T_vv(S) = rho*I/(4 pi) per Killing time^2 ... m = 8pi rho M^2 * 2 sqrt(ab)/(4pi) ; takes over at |X2| = m/|V| S-> time = X2/(2 kappa) */
- double rhoM=4.17e-14*8.262e-45*pow(f->unit*299792458.,2)*8*M_PI, S=f->rm*f->rm+f->a*f->a, kap=f->D/(2*S); double m=rhoM*2*sqrt(a*b)/(4*M_PI)/S; G[i]=m/(2*kap)/(2*kap/1)*f->unit;st[i]=m/(4*kap*kap);}
+ double rhoM=4.17e-14*8.262e-45*pow(f->unit*299792458.,2)*8*M_PI, S=f->rm*f->rm+f->a*f->a, kap=f->D/(2*S); double m=rhoM*2*sqrt(a*b)/(4*M_PI)/S; G[i]=m/(4*kap*kap*f->rm)*f->unit;st[i]=m/(4*kap*kap);}
 }
  const char*nm[]={"spin still","spin bright","charge still","charge bright","both still","both bright","ALL WITH SPIN"};
  for(int g=0;g<7;g++){double*x=malloc(8*N),*y=malloc(8*N),*z=malloc(8*N);int n=0,zero=0;for(int i=0;i<N;i++)if(k[i]==g||(g==6&&k[i]/2!=1)){if(T[i]<=0){zero++;continue;}x[n]=T[i];y[n]=G[i];z[n++]=st[i];}

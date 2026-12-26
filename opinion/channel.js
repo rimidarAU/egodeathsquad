@@ -1,4 +1,4 @@
-/* KNN 24 Opinion: the channel clock. Reads with the browser's voice without a break, from the end of the titles to 55:00,
+/* KNN 24 OPINION: the channel clock. Reads with the browser's voice without a break, from the end of the titles to 55:00,
    then shows a holding card with the track for the last five minutes. Like KNN 24 it runs on one clock for everybody
    (seconds of the UTC hour). The hour opens with the titles (../intro.js). Nothing sounds until the viewer presses Start. */
 (function () {
@@ -53,7 +53,8 @@
   }
 
   function speak(text, how) {
-    var u = new SpeechSynthesisUtterance(text), v = pickVoice();
+    // the names are written in capitals, but some voices would spell them out
+    var u = new SpeechSynthesisUtterance(text.replace(/KNN 24 (N|O)([A-Z]+)/g, function (m, a, b) { return 'KNN 24 ' + a + b.toLowerCase(); })), v = pickVoice();
     if (v) u.voice = v;
     u.lang = v ? v.lang.replace('_', '-') : 'en-AU';
     u.rate = how.rate;
@@ -241,7 +242,7 @@
     if (source) setText(el('satire'), source.idea ? 'Satire \u00b7 Real idea' : 'Satire \u00b7 Real story: ' + source.outlet);
     if (on) { showTranscript(on); markTranscript(on, line); }
     var next = Math.ceil(untilNext(n));
-    setText(el('tag'), on ? on.title : 'KNN 24 Opinion');
+    setText(el('tag'), on ? on.title : 'KNN 24 OPINION');
     setText(el('next-label'), briefing ? 'On now' : 'Next briefing');
     setText(el('next-time'), briefing ? 'LIVE' : pad(Math.floor(next / 60)) + ':' + pad(next % 60));
     setText(el('caption'), line ? line.text : service ? 'The host is looking at you' : briefing ? 'Stand by for a briefing' :
@@ -265,7 +266,7 @@
   function welcome(n) {
     var s = untilNext(n), when = s < 20 ? 'in a moment' : s < 90 ? 'in about a minute' : s < 150 ? 'in about two minutes' :
       s < 210 ? 'in about three minutes' : 'just after the hour';
-    return 'You are through to KNN 24 Opinion. The next briefing is ' + when + '.';
+    return 'You are through to KNN 24 OPINION. The next briefing is ' + when + '.';
   }
 
   startBtn.addEventListener('click', function () {
@@ -290,7 +291,7 @@
         spoken = n.on ? lineAt(n.on, n.sec) : null;
         from = spoken && n.on;
         rung = spoken;
-        speak(spoken ? spoken.text : n.live ? 'You are through to KNN 24 Opinion.' : welcome(n), delivery(spoken, from));
+        speak(spoken ? spoken.text : n.live ? 'You are through to KNN 24 OPINION.' : welcome(n), delivery(spoken, from));
       }
     }
     tick();

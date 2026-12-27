@@ -176,15 +176,16 @@
   /* the break: the ten million as a cloud, with single pairs dropping through it */
   function breakPicture(w) {
     var k = Math.min(1.5, window.devicePixelRatio || 1); size(bump, k);
-    var x = bump.getContext('2d'), W = bump.clientWidth, H = bump.clientHeight, t = w.sec - FALL, top = 80, h = H * (W < 820 ? 0.36 : 0.42), i, part = Math.floor(t / 20) % 2, set = part ? 'ends' : 'maps', c = cloudOf(set, 4, DARK);
+    var x = bump.getContext('2d'), W = bump.clientWidth, H = bump.clientHeight, t = w.sec - FALL, low = H < 500 || W < 380, top = low ? 62 : 80, h = Math.max(40, Math.min(H * (W < 820 ? 0.36 : 0.42), document.querySelector('.now').offsetTop - top - 40)), i,      // the chart and its caption end above the words
+       part = Math.floor(t / 20) % 2, set = part ? 'ends' : 'maps', c = cloudOf(set, 4, DARK);
     x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = '#ffc845'; x.fillRect(0, 0, W, H);
     x.imageSmoothingEnabled = true; x.globalAlpha = 0.6; x.drawImage(c, 0.5, 0, c.width - 1, c.height, 0, top, W, h); x.globalAlpha = 1; x.lineJoin = 'round'; x.lineCap = 'round';
     for (i = 0; i < 9; i++) {
       var life = 12, q = (t - i * life / 9) / life, born = Math.floor(q), p = q - born, f = slot(Math.floor(I.hash(born * 9 + i + 99, Math.floor(Date.now() / 36e5) & 1023) * I.TOTAL), i);
       x.globalAlpha = calm ? 1 : 1 - smooth(0.86, 1, p); x.strokeStyle = i % 3 ? ORANGE : CREAM; x.lineWidth = i % 3 ? 4 : 5;
-      var end = trace(x, path(f, set), calm ? 1 : Math.min(1, p * 1.12), 0, top, W, h); x.beginPath(); x.arc(end[0], end[1], 9, 0, 7); x.fillStyle = INK; x.fill();
+      var end = trace(x, path(f, set), calm ? 1 : Math.min(1, p * 1.12), 0, top, W, h); x.beginPath(); x.arc(end[0], end[1], low ? 6 : 9, 0, 7); x.fillStyle = INK; x.fill();
     }
-    x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 18px ' + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000,000 pairs: the last pitch they make' : 'All 10,000,000 pairs: how far apart', Math.max(18, W * 0.05), W < 820 ? top + h + 28 : top + 12);
+    x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 ' + (low ? 15 : 18) + 'px ' + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000,000 pairs: the last pitch they make' : 'All 10,000,000 pairs: how far apart', Math.max(18, W * 0.05), low || W < 820 ? top + h + 28 : top + 12);
     x.fillRect(0, H - 8, W * t / 300, 8);
   }
   var slots = []; function slot(n, i) { if (!slots[i] || slots[i].n !== n) slots[i] = I.make(n); return slots[i]; }

@@ -24,7 +24,7 @@
     if (!skip) return { n: I.forHour(hour), next: I.forHour(hour + 1), sec: now % 3600 };
     var s = skip.at + now - skip.from;
     if (s >= 3600) { skip = null; return where(); }
-    return { n: skip.n, next: I.forHour(hour + 1), sec: s };
+    return { n: skip.n, next: I.forHour(hour), sec: s };           // after a replay, the live fall comes back
   }
   function go(n, sec) { skip = { n: n, at: Math.max(0, Math.min(3599, sec)), from: Date.now() / 1000 }; look.x = look.y = 0; words = ''; tick(); }
   /* everything about one moment. r: km from the middle. own: seconds on the astronaut's watch since contact came into view. x: how deep into the plunge, in units of the hole's mass */
@@ -101,12 +101,12 @@
   function tick() {
     var w = where(), s = run(w.n), sec = w.sec, inBreak = sec >= BREAK, m = moment(s, Math.min(sec, GONE)), g = inBreak ? run(w.next) : s, line;
     m.sec = sec; stage.classList.toggle('bumper', inBreak); sky.hidden = inBreak; bump.hidden = !inBreak;
-    line = inBreak ? 'The next fall begins in ' + mmss(I.HOUR - sec) : say(s, m);
+    line = inBreak ? (skip ? 'This replay ends in ' : 'The next fall begins in ') + mmss(I.HOUR - sec) : say(s, m);
     if (line !== words) { el('line').setAttribute('aria-live', inBreak || line.replace(/[\d.,]/g, '') === words.replace(/[\d.,]/g, '') ? 'off' : 'polite'); text('line', line); }      // a number ticking over is not read out
     words = line;
-    text('kind', (inBreak ? 'Next. ' : '') + who(g.pair));
+    text('kind', (inBreak ? skip ? 'Live this hour. ' : 'Next. ' : '') + who(g.pair));
     var v = whole(m.speed * C) + ' km/s', d = km(m.r);
-    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['You start', near(g.start, 1000) + ' km away'], ['The hole will weigh', suns(g.pair.hole.m)]]);
+    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['Distance at the start', near(g.start, 1000) + ' km'], ['Black hole’s mass (estimate)', suns(g.pair.hole.m)]]);
     else if (sec >= DROP && m.x < s.rp) facts([['Since the horizon', us((m.tau - s.cross) * s.unit / C)], ['Until the equations stop', us((s.last - m.tau) * s.unit / C)], ['Mass added to the hole', '300 kg']]);
     else if (sec >= DROP && m.x < 12) facts([['You to its middle', d], ['Horizon to its middle', km(s.rp * s.unit)], ['You cross in', us((s.cross - m.tau) * s.unit / C)]]);
     else if (sec >= TOUCH) facts([['You to its middle', d], ['You’re falling at', v], ['Stretching your 300 kg', tonnes(A.stretch(s.pair.M, m.r))]]);
@@ -128,6 +128,9 @@
   var view = null, scale = 0.6, slow = 0, fast = 0, before = 0, seen = true, look = { x: 0, y: 0 };
   try { view = window.View && new View(sky); if (view && !view.gl) view = null; } catch (x) { view = null; if (window.console) console.error(x); }
   if (!view) { sky.classList.add('blank'); el('noview').hidden = false; }
+  /* phones sometimes stop and restart their 3D graphics: carry on when they come back */
+  sky.addEventListener('webglcontextlost', function (e) { e.preventDefault(); view = null; });
+  sky.addEventListener('webglcontextrestored', function () { try { view = new View(sky); if (!view.gl) view = null; } catch (x) { view = null; } });
   function draw(s, sec) {
     var f = s.pair, m = moment(s, Math.min(sec, GONE)), t = calm ? 0 : sec, gap = m.e.r, tall = sky.clientWidth < sky.clientHeight, p = f.look * 6.28, sink = smooth(TOUCH, DROP, sec), deep = smooth(DROP, GONE, sec), k, z;
     k = 40 * Math.pow(Math.max(1, gap / 25), 0.75); if (sec >= DROP) k = 40 * Math.pow(m.r / s.rHole, 0.3); z = k / m.r; z = z / Math.sqrt(1 + z * z / 1.1);

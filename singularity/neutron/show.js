@@ -17,7 +17,7 @@
     if (!skip) return { n: I.forHour(hour), next: I.forHour(hour + 1), sec: now % 3600 };
     var s = skip.at + now - skip.from;
     if (s >= 3600) { skip = null; return where(); }
-    return { n: skip.n, next: I.forHour(hour + 1), sec: s };
+    return { n: skip.n, next: I.forHour(hour), sec: s };           // after a replay, the live pair comes back
   }
   function go(n, sec) { skip = { n: n, at: Math.max(0, Math.min(3599, sec)), from: Date.now() / 1000 }; look.yaw = look.pitch = 0; words = ''; tick(); }
   /* milliseconds since contact */
@@ -77,11 +77,11 @@
   function tick() {
     var w = where(), f = pair(w.n), sec = w.sec, inBreak = sec >= FALL, g = inBreak ? pair(w.next) : f, left = I.leftAt(sec), e = I.state(f, left);
     stage.classList.toggle('bumper', inBreak); sky.hidden = inBreak; bump.hidden = !inBreak;
-    var s = inBreak ? 'The next pair begins in ' + mmss(I.HOUR - sec) : say(f, e, sec);
+    var s = inBreak ? (skip ? 'This replay ends in ' : 'The next pair begins in ') + mmss(I.HOUR - sec) : say(f, e, sec);
     if (s !== words) { el('line').setAttribute('aria-live', inBreak ? 'off' : 'polite'); text('line', s); }
     words = s;
-    text('kind', (inBreak ? 'Next. ' : '') + who(g));
-    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['They start', near(I.state(g, REAL).r, 10) + ' km apart'], ['Turns until they touch', near(I.state(g, REAL).phase / 2 / Math.PI, 100)]]);
+    text('kind', (inBreak ? skip ? 'Live this hour. ' : 'Next. ' : '') + who(g));
+    if (inBreak) facts([['Simulation', 'No. ' + whole(g.n + 1) + ' of 10,000,000'], ['Distance at the start', near(I.state(g, REAL).r, 10) + ' km'], ['Turns until they touch', near(I.state(g, REAL).phase / 2 / Math.PI, 100)]]);
     else if (sec >= TOUCH) facts([['Since you touched', after(f, sec).toFixed(2) + ' thousandths of a second'], ['Black hole’s mass (estimate)', suns(f.hole.m)], ['Black hole’s spin (estimate)', whole(f.hole.a * 100) + '% of the limit']]);
     else facts([['Centre to centre', e.r < 100 ? e.r.toFixed(1) + ' km' : whole(e.r) + ' km'], ['Round each other', (e.turns < 100 ? e.turns.toFixed(1) : whole(e.turns)) + ' times a second'], ['Turns left', e.phase < 200 ? (e.phase / 2 / Math.PI).toFixed(1) : whole(e.phase / 2 / Math.PI)], sec < REAL ? ['You touch in', mmss(Math.ceil(left))] : ['Time left', ms(left)]]);
     if (!dragging) scrub.value = sec;
@@ -102,6 +102,9 @@
   var view = null, scale = 0.6, slow = 0, fast = 0, before = 0, seen = true, look = { yaw: 0, pitch: 0 };
   try { view = window.View && new View(sky); if (view && !view.gl) view = null; } catch (x) { view = null; if (window.console) console.error(x); }
   if (!view) { sky.classList.add('blank'); el('noview').hidden = false; }
+  /* phones sometimes stop and restart their 3D graphics: carry on when they come back */
+  sky.addEventListener('webglcontextlost', function (e) { e.preventDefault(); view = null; });
+  sky.addEventListener('webglcontextrestored', function () { try { view = new View(sky); if (!view.gl) view = null; } catch (x) { view = null; } });
   function draw(f, sec) {
     var left = I.leftAt(sec), e = I.state(f, left), p = f.look * 6.28, t = calm ? 0 : sec, sink = smooth(TOUCH, SINK, sec), s = View.scene(f, e.r, sink), aim = View.aim(s), late = smooth(1500, 40, e.r) * 0.5 + smooth(120, 26, e.r) * 0.5;
     /* now and then, turn right round to see the middle of the rings */

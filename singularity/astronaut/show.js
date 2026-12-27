@@ -132,7 +132,7 @@
     var f = s.pair, m = moment(s, Math.min(sec, GONE)), t = calm ? 0 : sec, gap = m.e.r, tall = sky.clientWidth < sky.clientHeight, p = f.look * 6.28, sink = smooth(TOUCH, DROP, sec), deep = smooth(DROP, GONE, sec), k, z;
     k = 40 * Math.pow(Math.max(1, gap / 25), 0.75); if (sec >= DROP) k = 40 * Math.pow(m.r / s.rHole, 0.3); z = k / m.r; z = z / Math.sqrt(1 + z * z / 1.1);
     var o = { zoom: z, D: m.r, gap: gap, beta: m.speed, sink: sink, blur: sec < REAL || calm, time: sec % 1000, seed: Math.floor(f.look * 97), roll: 0.16 * Math.sin(t / 53 + p) + (calm ? 0 : 0.9 * deep * deep), look: [look.x * z, look.y * z],
-      mid: tall ? [0, 0.62] : [0, 0.2], spd: 2 * Math.PI * m.e.turns * gap / C,
+      mid: tall ? [0, sky.clientHeight < 600 ? 0.42 : 0.62] : [0, 0.2], spd: 2 * Math.PI * m.e.turns * gap / C,
       crack: smooth(TOUCH - 6, TOUCH + 6, sec), heat: 0.3 * smooth(TOUCH - 5, TOUCH + 3, sec) + 0.8 * sink, dim: 1 - smooth(DROP - 13, DROP - 1, sec), rot: [0, 0], phase: 0, white: 0, glow: 40 * Math.pow(gap / 1165, 0.6) };
     if (sec >= REAL && !calm) { var gone = Math.max(0, m.ago), own = m.left - gone; o.phase = (-m.e.phase + 2 * Math.PI * m.e.turns * gone) % (2 * Math.PI); o.rot = [(-2 * Math.PI * f.a.spin * own) % (2 * Math.PI), (-2 * Math.PI * f.b.spin * own) % (2 * Math.PI)]; }
     if (calm && sec >= REAL) { o.blur = sec < TOUCH - 8; }
@@ -215,7 +215,8 @@
   }
   function breakPicture(w) {
     var k = Math.min(1.5, window.devicePixelRatio || 1); size(bump, k);
-    var x = bump.getContext('2d'), W = bump.clientWidth, H = bump.clientHeight, t = w.sec - BREAK, top = 80, h = H * (W < 820 ? 0.36 : 0.42), i, part = Math.floor(t / 20) % 2, c, at, end;
+    var x = bump.getContext('2d'), W = bump.clientWidth, H = bump.clientHeight, t = w.sec - BREAK, low = H < 500 || W < 380, top = low ? 62 : 80, h = Math.max(40, Math.min(H * (W < 820 ? 0.36 : 0.42), document.querySelector('.now').offsetTop - top - 40)), i,      // the chart and its caption end above the words
+       part = Math.floor(t / 20) % 2, c, at, end;
     x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = '#ffc845'; x.fillRect(0, 0, W, H); x.imageSmoothingEnabled = true; x.globalAlpha = 0.6;
     if (part) { at = plan(x, 4, DARK, 0, top, W, h); x.globalAlpha = 1; [[top, 1], [top + h, -1]].forEach(function (e) { var g = x.createLinearGradient(0, e[0], 0, e[0] + e[1] * h * 0.3); g.addColorStop(0, 'rgba(255,200,69,1)'); g.addColorStop(1, 'rgba(255,200,69,0)'); x.fillStyle = g; x.fillRect(0, e[1] > 0 ? top - 1 : top + h * 0.7, W, h * 0.3 + 1); }); } else { c = cloudOf('dist', 0, DARK); x.drawImage(c, 0.5, 0, c.width - 1, c.height, 0, top, W, h); }
     x.globalAlpha = 1; x.lineJoin = 'round'; x.lineCap = 'round'; x.save(); x.beginPath(); x.rect(0, 0, W, top + h + 9); x.clip();
@@ -223,9 +224,9 @@
       var life = 12, q = (t - i * life / 9) / life, born = Math.floor(q), p = q - born, s = slot(chosen(born * 9 + i + 99), i, part ? 60 * W / h : 0), go_ = calm ? 1 : Math.min(1, p * 1.12);
       x.globalAlpha = calm ? 1 : 1 - smooth(0.86, 1, p); x.strokeStyle = i % 3 ? ORANGE : CREAM; x.lineWidth = i % 3 ? 4 : 5;
       end = part ? trace(x, s, at, 26 * Math.pow(s.end / 26, go_)) : fallLine(x, s, go_, 0, top, W, h);
-      if (end) { x.beginPath(); x.arc(end[0], end[1], 9, 0, 7); x.fillStyle = INK; x.fill(); }
+      if (end) { x.beginPath(); x.arc(end[0], end[1], low ? 6 : 9, 0, 7); x.fillStyle = INK; x.fill(); }
     }
-    x.restore(); x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 18px ' + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000,000 falls: into the hole' : 'All 10,000,000 falls: the 52 minutes', Math.max(18, W * 0.05), top + h + 28);
+    x.restore(); x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 ' + (low ? 15 : 18) + 'px ' + FONT; x.textAlign = 'left'; x.fillText(part ? 'All 10,000,000 falls: into the hole' : 'All 10,000,000 falls: the 52 minutes', Math.max(18, W * 0.05), top + h + 28);
     x.fillRect(0, H - 8, W * t / 300, 8);
   }
 

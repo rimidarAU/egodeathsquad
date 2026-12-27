@@ -30,7 +30,7 @@
     var z = f.a * f.a * f.c * f.c, S = r * r + z, q = f.q * f.q, L = f.mass * F.KM * 1000;
     return Math.abs((2 * r * (r * r - 3 * z) - 2 * q * (r * r - z)) / (S * S * S) - q / (S * S)) * 2 * 8.98755e16 / (L * L) / 9.80665;
   }
-  function pullWords(g) { return g < 1e-6 ? 'Under a millionth of 1 g' : g < 0.001 ? whole(g * 1e6) + ' millionths of 1 g' : g < 1 ? g.toFixed(3) + ' g' : whole(g) + ' g'; }
+  function pullWords(g) { return g < 1e-6 ? 'Under a millionth of 1 g' : g < 0.001 ? whole(g * 1e6) + (g < 1.5e-6 ? ' millionth' : ' millionths') + ' of 1 g' : g < 1 ? g.toFixed(3) + ' g' : whole(g) + ' g'; }
   function say(f, r, sec) {
     var to = f.cross - sec, end = F.FALL - sec, ergo = 1 + Math.sqrt(Math.max(0, 1 - f.q * f.q - f.a * f.a * f.c * f.c));
     if (end < 12) return f.kind ? 'The inner horizon. Past here, the equations can’t be trusted' : 'In the last tenth of a second, the stretch goes from bearable to fatal';
@@ -77,7 +77,10 @@
   /* ---------- the view ---------- */
   var view = null, scale = 0.62, slow = 0, fast = 0, before = 0, seen = true, look = { yaw: 0, pitch: 0 };
   try { view = window.View && new View(sky); if (view && !view.gl) view = null; } catch (e) { view = null; if (window.console) console.error(e); }
-  if (!view) { sky.hidden = true; text('kind', 'This browser can’t draw the view, but the numbers still run'); }
+  if (!view) { sky.classList.add('blank'); el('noview').hidden = false; }
+  /* phones sometimes stop and restart their 3D graphics: carry on when they come back */
+  sky.addEventListener('webglcontextlost', function (e) { e.preventDefault(); view = null; });
+  sky.addEventListener('webglcontextrestored', function () { try { view = new View(sky); if (!view.gl) view = null; } catch (x) { view = null; } });
   function camera(f, sec, r) {
     var near = Math.max(0, Math.min(1, (9 - r) / 7)), p = f.look * 6.28, side = f.look > 0.5 ? 1 : -1, t = calm ? 0 : sec;
     var yaw = side * (0.12 + 0.72 * near) + 0.22 * Math.sin(t / 47 + p), turn = 0;
@@ -139,7 +142,7 @@
       x.globalAlpha = calm ? 1 : 1 - smooth(0.86, 1, p); x.strokeStyle = i % 3 ? ORANGE : '#fff3df'; x.lineWidth = i % 3 ? 4 : 5; trace(x, f, sec, 0, top, W, h);
       x.beginPath(); x.arc(W * sec / F.FALL, yOf(f, sec, top, h), 9, 0, 7); x.fillStyle = INK; x.fill();
     }
-    x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 18px ' + FONT; x.textAlign = 'left'; x.fillText(['All 10,000,000 falls, merged', 'The simple holes', 'The pulsar-style holes', 'The magnetar-style holes'][Math.floor(t / 20) % 4], Math.max(18, W * 0.05), top + h * 0.72);
+    x.globalAlpha = 1; x.fillStyle = INK; x.font = '700 18px ' + FONT; x.textAlign = 'left'; x.fillText(['All 10,000,000 falls, merged', 'The simple holes', 'The pulsar-style holes', 'The magnetar-style holes'][Math.floor(t / 20) % 4], Math.max(18, W * 0.05), top + h * (H < 500 ? 0.62 : 0.72));
     x.fillRect(0, H - 8, W * t / 300, 8);
   }
 

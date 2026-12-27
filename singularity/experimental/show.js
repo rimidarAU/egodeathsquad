@@ -100,6 +100,9 @@
   var view = null, scale = 0.6, slow = 0, fast = 0, before = 0, seen = true, look = { yaw: 0, pitch: 0 };
   try { view = window.View && new View(sky); if (view && !view.gl) view = null; } catch (x) { view = null; if (window.console) console.error(x); }
   if (!view) { sky.classList.add('blank'); el('noview').hidden = false; }
+  /* phones sometimes stop and restart their 3D graphics: carry on when they come back */
+  sky.addEventListener('webglcontextlost', function (e) { e.preventDefault(); view = null; });
+  sky.addEventListener('webglcontextrestored', function () { try { view = new View(sky); if (!view.gl) view = null; } catch (x) { view = null; } });
   function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function camera(f, e, sec) {
     var side = f.look > 0.5 ? 1 : -1, p = f.look * 6.28, t = calm ? 0 : Math.min(sec, I.STOP), turn = 0, c = (sec + f.look * 200) % 420, end = smooth(I.SLOW - 420, I.SLOW - 120, sec);

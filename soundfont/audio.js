@@ -1,5 +1,5 @@
 // Plays zones in the browser, close to how a soundfont player would.
-import { speed } from './sf2.js?v=3';
+import { speed } from './sf2.js?v=4';
 
 let ctx, out;
 const buffers = new WeakMap(), voices = new Map();
@@ -117,6 +117,7 @@ function note(p, ch, z, { key, vel }, t, off) {
   g.gain.setValueAtTime(top * now, off); g.gain.exponentialRampToValueAtTime(1e-5, end);
   src.connect(g);
   if (z.pan) { const s = ctx.createStereoPanner(); s.pan.value = z.pan; g.connect(s).connect(ch.gain); } else g.connect(ch.gain);
-  src.start(t); src.stop(end + 0.02); p.sources.add(src); ch.notes.push({ src, rate, end });
+  src.start(t); src.stop(end + 0.02); p.sources.add(src); if (ch.notes.length > 64) ch.notes = ch.notes.filter(n => n.end > t);
+  ch.notes.push({ src, rate, end });
   src.onended = () => { p.sources.delete(src); g.disconnect(); };
 }

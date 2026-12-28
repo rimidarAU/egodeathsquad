@@ -1,9 +1,9 @@
-import { writeSF2, noteName, speed } from './sf2.js?v=3';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=3';
-import { openGame } from './open.js?v=3';
-import { writeMIDI, clock } from './seq.js?v=3';
-import { writeWAV, writeZIP } from './files.js?v=3';
-import * as audio from './audio.js?v=3';
+import { writeSF2, noteName, speed } from './sf2.js?v=4';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=4';
+import { openGame } from './open.js?v=4';
+import { writeMIDI, clock } from './seq.js?v=4';
+import { writeWAV, writeZIP } from './files.js?v=4';
+import * as audio from './audio.js?v=4';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -200,6 +200,7 @@ $('search').oninput = tree;
 
 function choose(r) {
   audio.stopSong(); const was = chosen; chosen = r; if (was) mark(was); mark(r);
+  if (was && was !== r) was.item.pcm = null;          // decoded recordings are large, so keep only one
   const { kind, item } = r, song = kind === 'song', stream = kind === 'stream';
   $('status').textContent = ''; $('item-name').textContent = r.name;
   bank = song ? item.bank : stream ? null : item;
@@ -208,7 +209,7 @@ function choose(r) {
     const { seq } = item; if (bank) list = bank.instruments.filter(i => seq.programs.has(i.program));
     about = `${time(seq.seconds)}, ${plural(seq.tracks.length, 'track')}, ${plural(seq.notes, 'note')}${seq.loop ? ', loops' : ''}. ${bank ? `Uses the bank ${bank.name}.` : 'Its instruments are missing from the game file.'}`;
   } else if (stream) about = `${time(item.seconds)}, recorded audio. There are no separate notes or instruments in it.`;
-  else about = bank.songs?.length ? `${plural(list.length, 'instrument')}, played by ${plural(bank.songs.length, 'sequence')}:` : game.archives.includes(bank) ? 'Sounds that no instrument uses, such as voices.' : 'No song in the game uses this bank.';
+  else about = bank.songs?.length ? `${plural(list.length, 'instrument')}, used by ${bank.songs.length === 1 ? '1 song or effect' : `${bank.songs.length} songs or effects`}:` : game.archives.includes(bank) ? 'Sounds that no instrument uses, such as voices.' : 'No song in the game uses this bank.';
   $('item-about').textContent = about;
   // Links from a bank to the songs that use it.
   const uses = kind === 'bank' && bank.songs ? bank.songs.slice().sort((a, b) => b.music - a.music) : [];
@@ -406,7 +407,7 @@ kc.oncontextmenu = e => e.preventDefault();
 
 const CODES = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL'], typed = new Map();
 addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select, #name')) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select, #name, #search')) return;
   const i = CODES.indexOf(e.code); if (i < 0) return;
   const k = base + Math.floor((octaves - 1) / 2) * 12 + i; if (k < 128) { typed.set(e.code, k); on(k); }
 });

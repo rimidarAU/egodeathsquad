@@ -1,6 +1,6 @@
 // Reads instruments from the SDAT sound archives used by most DS games.
-import { Sample } from './sf2.js?v=3';
-import { assemble, Walk, isMusic } from './seq.js?v=3';
+import { Sample } from './sf2.js?v=4';
+import { assemble, Walk, isMusic } from './seq.js?v=4';
 
 const TICK = 192;                 // envelope steps each second
 const FLOOR = 723 * 128;          // silence, in the driver's units (72.3 dB)
@@ -156,6 +156,7 @@ export function readSDAT(buffer) {
 function readSequence(dv, base, start, stop, volume) {
   const vars = new Int16Array(256).fill(-1), starts = [{ at: start, t: 0 }], opened = new Set();
   const walk = ({ at, t }, stopAtLoop, end) => {
+    if (at === start) vars.fill(-1);                    // the main track comes first, so each pass begins the same way
     const w = new Walk(at, t), loops = [];
     let shift = 0, bend = 0, range = 2, wait = true, truth = true, depth = 0, pitchMod = true;
     const u8 = () => { if (w.o >= stop) throw new RangeError(); return dv.getUint8(w.o++); };
@@ -201,7 +202,6 @@ function readSequence(dv, base, start, stop, volume) {
   };
   // Tracks are opened by other tracks, so walk through once to find them all.
   for (let i = 0; i < starts.length; i++) walk(starts[i], true, 48 * 1200);
-  vars.fill(-1);
   return assemble(starts, walk, 48, Math.min(volume, 127));
 }
 
@@ -212,7 +212,7 @@ export function readSTRM(buffer, o, size) {
   if (dv.byteLength < 0x68 || dv.getUint32(0) !== 0x5354524d) return null;
   const u32 = p => dv.getUint32(p, true), type = dv.getUint8(0x18), chans = dv.getUint8(0x1a), rate = dv.getUint16(0x1c, true), total = u32(0x24);
   const at = u32(0x28), blocks = u32(0x2c), len = u32(0x30), per = u32(0x34), lastLen = u32(0x38), lastPer = u32(0x3c);
-  if (type > 2 || chans < 1 || chans > 2 || rate < 1000 || !total || total > 1e8 || !blocks || blocks > 1e6 || at + ((blocks - 1) * len + lastLen) * chans > dv.byteLength + 64) return null;
+  if (type > 2 || chans < 1 || chans > 16 || rate < 1000 || !total || total > 1e8 || !blocks || blocks > 1e6 || at + ((blocks - 1) * len + lastLen) * chans > dv.byteLength + 64) return null;
   // Recordings made of one long compressed block leave its 4-byte header out of the length.
   const single = blocks === 1 && type === 2 && at + (lastLen + 4) * chans <= dv.byteLength;
   const loop = dv.getUint8(0x19) && u32(0x20) < total ? [u32(0x20), total] : null;
@@ -227,7 +227,9 @@ export function readSTRM(buffer, o, size) {
       }
       t += points; p = at + (p - at + 3 & ~3);
     }
-    return out;
+    if (chans < 3) return out;
+    // More than two channels are usually left and right pairs, so mix them down to one pair.
+    return [0, 1].map(side => Int16Array.from({ length: total }, (_, i) => { let v = 0; for (let c = side; c < chans; c += 2) v += out[c][i]; return Math.max(-32768, Math.min(32767, v)); }));
   } };
 }
 

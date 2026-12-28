@@ -1,7 +1,7 @@
-import { writeSF2, noteName, speed } from './sf2.js?v=1';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=1';
-import { openGame } from './open.js?v=1';
-import * as audio from './audio.js?v=1';
+import { writeSF2, noteName, speed } from './sf2.js?v=2';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=2';
+import { openGame } from './open.js?v=2';
+import * as audio from './audio.js?v=2';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -133,7 +133,7 @@ async function openSound(file) {
     let d;
     try { d = await decode(file); } catch { throw new Error('This browser can’t read that file as sound. Try a WAV or MP3 file.'); }
     loadSound(d, file.name.replace(/\.[^.]*$/, '')); centre(+$('root').value);
-  } catch (e) { info('sample-info', '', e.message, true); }
+  } catch (e) { info('sample-info', '', `${e.message} The last sound is still loaded.`, true); }
 }
 
 /* ---------- A game ---------- */
@@ -153,7 +153,7 @@ async function openROM(file) {
     $('game').hidden = false; $('status').textContent = '';
     parts = null; chooseBank(0);
   } catch (e) {
-    info('game-info', '', e instanceof Error && e.name === 'Error' ? e.message : 'Something went wrong while reading that file.', true);
+    info('game-info', '', (e instanceof Error && e.name === 'Error' ? e.message : 'Something went wrong while reading that file.') + (game ? ` ${game.title} is still open.` : ''), true);
     if (e.name !== 'Error') console.error(e);
   }
   buttons();

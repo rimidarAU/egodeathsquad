@@ -1,10 +1,11 @@
 // Turning one recording into an instrument: decoding, pitch detection, loop finding.
-import { Sample } from './sf2.js?v=1';
+import { Sample } from './sf2.js?v=2';
 
 export async function decode(file) {
   const buf = await file.arrayBuffer(), wav = readWav(buf);
-  const rate = wav && wav.rate >= 8000 && wav.rate <= 96000 ? wav.rate : 44100;
-  const audio = await new OfflineAudioContext(1, 1, rate).decodeAudioData(buf);
+  let rate = wav && wav.rate >= 8000 && wav.rate <= 96000 ? wav.rate : 44100, ctx;
+  try { ctx = new OfflineAudioContext(1, 1, rate); } catch { rate = 44100; ctx = new OfflineAudioContext(1, 1, rate); }   // not every browser allows every rate
+  const audio = await ctx.decodeAudioData(buf);
   const x = new Float32Array(audio.length);
   for (let c = 0; c < audio.numberOfChannels; c++) { const d = audio.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / audio.numberOfChannels; }
   const loop = wav && wav.rate === rate && wav.loop && wav.loop[0] < wav.loop[1] && wav.loop[1] <= x.length ? wav.loop : null;
@@ -38,6 +39,17 @@ export function trim(x, rate) {
 
 // YIN pitch detection. Returns { key, cents } or null when there is no clear note.
 export function detect(x, rate, a, b) {
+  // Low-rate recordings leave too few points in each wave of a high note, so fill in between them first.
+  const up = Math.ceil(40000 / rate);
+  if (up > 1) {
+    const end = Math.min(b, a + rate * 4), y = new Float32Array((end - a) * up), H = 12;
+    for (let f = 0; f < up; f++) {
+      const t = f / up, taps = [];
+      for (let k = 1 - H; k <= H; k++) { const d = Math.PI * (t - k); taps.push(d ? Math.sin(d) / d * Math.cos(d / 2 / (H + 1)) ** 2 : 1); }
+      for (let i = 0; i < end - a; i++) { let v = 0; for (let k = 0; k < 2 * H; k++) v += (x[a + i + k + 1 - H] || 0) * taps[k]; y[i * up + f] = v; }
+    }
+    return detect(y, rate * up, 0, y.length);
+  }
   const hits = [], lags = Math.floor(rate / 40), W = Math.min(2048, lags);
   if (b - a < 256) return null;
   for (let w = 0; w < 8; w++) {

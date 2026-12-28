@@ -1,5 +1,5 @@
 // Reads instruments from the SDAT sound archives used by most DS games.
-import { Sample } from './sf2.js?v=1';
+import { Sample } from './sf2.js?v=2';
 
 const TICK = 192;                 // envelope steps each second
 const FLOOR = 723 * 128;          // silence, in the driver's units (72.3 dB)
@@ -101,7 +101,7 @@ export function readSDAT(buffer) {
   for (const r of records(0)) if (r) uses.set(u16(r + 4), (uses.get(u16(r + 4)) || 0) + 1);
 
   const banks = [], bankNames = names(2);
-  records(2).forEach((r, n) => {
+  const readBank = (r, n) => {
     const f = r && file(u16(r)); if (!f || !tag(f.o, 'SBNK')) return;
     const wars = [0, 1, 2, 3].map(i => u16(r + 4 + i * 2)), list = [];
     const count = Math.min(u32(f.o + 0x38), 16384);
@@ -123,7 +123,9 @@ export function readSDAT(buffer) {
       if (zones.length) list.push({ program: i, kind, zones, used: true, name: zones.length > 1 || type > 4 ? `${kind} ${i}` : zones[0].sample.name });
     }
     if (list.length) banks.push({ name: bankNames[n] || `Bank ${n}`, songs: uses.get(n) || 0, instruments: list });
-  });
+  };
+  // One damaged bank should not lose the rest.
+  records(2).forEach((r, n) => { try { readBank(r, n); } catch (e) { if (!(e instanceof RangeError)) throw e; } });
   return banks;
 }
 

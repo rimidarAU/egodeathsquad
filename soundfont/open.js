@@ -1,6 +1,6 @@
 // Works out what a file is, unzips it if needed, and returns { title, system, banks, loose }.
-import { readGBA } from './gba.js?v=1';
-import { readSDAT, findSDATs } from './nds.js?v=1';
+import { readGBA } from './gba.js?v=2';
+import { readSDAT, findSDATs } from './nds.js?v=2';
 
 const LOGO = [0x24, 0xff, 0xae, 0x51];
 
@@ -60,7 +60,8 @@ async function unzip(blob) {
       const start = local + 30 + lh.getUint16(26, true) + lh.getUint16(28, true), body = blob.slice(start, start + packed);
       if (method === 0) return { blob: body, name };
       if (method !== 8) throw new Error('That zip file uses a compression method this page can’t open. Extract it first.');
-      return { blob: await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(), name };
+      try { return { blob: await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(), name }; }
+      catch { throw new Error('That zip file couldn’t be unpacked. It may be damaged. Try extracting it first.'); }
     }
     o += 46 + nl + dv.getUint16(o + 30, true) + dv.getUint16(o + 32, true);
   }

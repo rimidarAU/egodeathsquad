@@ -71,7 +71,7 @@ summary::before { content: ''; flex: none; border: 5px solid transparent; border
 summary small, .file small { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 details + details > summary { border-top: 2px solid var(--ink); }
 #files ul { margin: 0; padding: 0; list-style: none; }
-.file { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px 6px 28px; border: 0; background: none; text-align: left; content-visibility: auto; contain-intrinsic-height: 44px; }
+.file { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px 6px 28px; border: 0; background: none; text-align: left; content-visibility: auto; contain-intrinsic-height: 44px; scroll-margin-top: 46px; }
 .file span { overflow-wrap: anywhere; }
 .file:hover { background: #3A2B62; }
 .file[aria-current] { background: var(--key); color: var(--ink); font-weight: 700; }

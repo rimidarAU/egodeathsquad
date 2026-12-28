@@ -1,6 +1,6 @@
 // Reads instruments from GBA games that use Nintendo's standard sound driver (MusicPlayer2000, or "Sappy").
-import { Sample } from './sf2.js?v=3';
-import { assemble, Walk, isMusic } from './seq.js?v=3';
+import { Sample } from './sf2.js?v=4';
+import { assemble, Walk, isMusic } from './seq.js?v=4';
 
 const FRAME = 59.7275;            // envelope steps each second
 const MIX_RATE = 13379;           // the driver's usual output rate, used by fixed-pitch voices

@@ -1,5 +1,5 @@
 // Plays zones in the browser, close to how a soundfont player would.
-import { speed } from './sf2.js?v=6';
+import { speed } from './sf2.js?v=7';
 
 let ctx, out;
 const buffers = new WeakMap(), voices = new Map();

@@ -1,7 +1,9 @@
-import { writeSF2, noteName, speed } from './sf2.js?v=2';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=2';
-import { openGame } from './open.js?v=2';
-import * as audio from './audio.js?v=2';
+import { writeSF2, noteName, speed } from './sf2.js?v=3';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=3';
+import { openGame } from './open.js?v=3';
+import { writeMIDI, clock } from './seq.js?v=3';
+import { writeWAV, writeZIP } from './files.js?v=3';
+import * as audio from './audio.js?v=3';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -138,20 +140,35 @@ async function openSound(file) {
 
 /* ---------- A game ---------- */
 
+const plural = (c, w) => `${c.toLocaleString('en-AU')} ${w}${c === 1 ? '' : 's'}`;
+const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const and = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0];
+
 async function openROM(file) {
   show('game'); info('game-info', '', 'Looking for sounds…');
   try {
     const g = await openGame(file, p => info('game-info', '', `Looking for sounds… ${Math.round(p * 100)}%`));
-    game = g;
+    audio.stopSong(); game = g;
     for (const b of g.banks) if (!b.instruments.some(i => i.used)) b.instruments.forEach(i => { i.used = true; });
-    const n = g.banks.reduce((s, b) => s + b.instruments.filter(i => i.used).length, 0), pl = (c, w) => `${c} ${w}${c === 1 ? '' : 's'}`;
-    info('game-info', g.title, g.loose ? `${g.system}. No instrument list found, but these ${pl(n, 'loose sample')} look like sound. Some may be noise.`
-      : `${g.system}. Found ${pl(n, 'instrument')} in ${pl(g.banks.length, 'bank')}.`);
-    $('bank').replaceChildren(...g.banks.map((b, i) => new Option(b.name + (b.songs ? `, used by ${pl(b.songs, 'song')}` : ''), i)));
-    $('unused').checked = false;
-    $('unused-box').hidden = !g.banks.some(b => b.instruments.some(i => !i.used));
-    $('game').hidden = false; $('status').textContent = '';
-    parts = null; chooseBank(0);
+    for (const s of g.songs) if (s.bank) (s.bank.songs ||= []).push(s);
+    const music = g.songs.filter(s => s.music), row = (kind, about) => item => ({ kind, item, name: item.name, about: about(item) });
+    const ofBank = b => plural(b.instruments.filter(i => i.used).length, 'instrument'), song = row('song', s => time(s.seq.seconds));
+    if (g.loose) { g.archives = g.banks; g.banks = []; }
+    g.folders = [
+      ['Music', music.map(song)],
+      ['Recorded audio', g.streams.map(row('stream', s => time(s.seconds)))],
+      ['Music instruments', g.banks.filter(b => b.songs?.some(s => s.music)).map(row('bank', ofBank))],
+      ['Other instruments', g.banks.filter(b => !b.songs?.some(s => s.music)).map(row('bank', ofBank))],
+      ['Sound effects', g.songs.filter(s => !s.music).map(song)],
+      ['Loose samples', g.archives.map(row('bank', b => plural(b.instruments.length, 'sample')))],
+    ].filter(f => f[1].length).map(([name, rows]) => ({ name, rows }));
+    const n = g.banks.reduce((s, b) => s + b.instruments.filter(i => i.used).length, 0);
+    const found = [music.length && plural(music.length, 'song'), g.streams.length && plural(g.streams.length, 'recording'), n && `${plural(n, 'instrument')} in ${plural(g.banks.length, 'bank')}`].filter(Boolean);
+    info('game-info', g.title, g.loose ? `${g.system}. No songs or instrument list found, but these loose samples look like sound. Some may be noise.`
+      : `${g.system}. ${found.length ? `Found ${and(found)}.` : 'Found only loose samples.'}${!music.length && g.streams.length ? ' Its music is probably recorded audio, which has no notes to turn into MIDI.' : ''}`);
+    $('search').value = ''; $('unused').checked = false; $('game').hidden = false; $('status').textContent = '';
+    parts = null; bank = picked = lastZone = null; tree(); choose(g.folders[0].rows[0]);
   } catch (e) {
     info('game-info', '', (e instanceof Error && e.name === 'Error' ? e.message : 'Something went wrong while reading that file.') + (game ? ` ${game.title} is still open.` : ''), true);
     if (e.name !== 'Error') console.error(e);
@@ -159,30 +176,104 @@ async function openROM(file) {
   buttons();
 }
 const visible = b => b.instruments.filter(i => i.used || $('unused').checked);
+const everyBank = () => game.banks.concat(game.archives);
 
-function chooseBank(i) {
-  bank = game.banks[i]; $('bank').value = i;
-  const list = visible(bank);
+/* The file browser */
+let chosen = null;
+function tree() {
+  const find = $('search').value.trim().toLowerCase(); let hits = 0;
+  $('files').replaceChildren(...game.folders.flatMap((f, i) => {
+    const rows = find ? f.rows.filter(r => r.name.toLowerCase().includes(find)) : f.rows;
+    if (!rows.length) return [];
+    hits += rows.length;
+    const d = make('details'), head = make('summary', f.name), list = make('ul'); head.append(make('small', rows.length.toLocaleString('en-AU')));
+    // Long folders are only filled in when they are opened.
+    const fill = () => { if (d.open && !list.firstChild) list.append(...rows.map(r => {
+      const li = make('li'), b = make('button', '', 'file'); b.append(make('span', r.name), make('small', r.about)); b.onclick = () => choose(r); r.el = b; mark(r); li.append(b); return li;
+    })); };
+    d.append(head, list); d.ontoggle = () => { if (!find) f.open = d.open; fill(); }; d.open = find ? true : f.open ?? i === 0; fill();
+    return [d];
+  }), ...(hits ? [] : [make('p', 'Nothing by that name.')]));
+}
+const mark = r => { if (r.el) { if (r === chosen) r.el.setAttribute('aria-current', 'true'); else r.el.removeAttribute('aria-current'); } };
+$('search').oninput = tree;
+
+function choose(r) {
+  audio.stopSong(); const was = chosen; chosen = r; if (was) mark(was); mark(r);
+  const { kind, item } = r, song = kind === 'song', stream = kind === 'stream';
+  $('status').textContent = ''; $('item-name').textContent = r.name;
+  bank = song ? item.bank : stream ? null : item;
+  let list = bank ? visible(bank) : [], about;
+  if (song) {
+    const { seq } = item; if (bank) list = bank.instruments.filter(i => seq.programs.has(i.program));
+    about = `${time(seq.seconds)}, ${plural(seq.tracks.length, 'track')}, ${plural(seq.notes, 'note')}${seq.loop ? ', loops' : ''}. ${bank ? `Uses the bank ${bank.name}.` : 'Its instruments are missing from the game file.'}`;
+  } else if (stream) about = `${time(item.seconds)}, recorded audio. There are no separate notes or instruments in it.`;
+  else about = bank.songs?.length ? `${plural(list.length, 'instrument')}, played by ${plural(bank.songs.length, 'sequence')}:` : game.archives.includes(bank) ? 'Sounds that no instrument uses, such as voices.' : 'No song in the game uses this bank.';
+  $('item-about').textContent = about;
+  // Links from a bank to the songs that use it.
+  const uses = kind === 'bank' && bank.songs ? bank.songs.slice().sort((a, b) => b.music - a.music) : [];
+  $('item-uses').replaceChildren(...uses.slice(0, 8).map(s => { const b = make('button', s.name); b.onclick = () => reveal(s); return b; }), ...(uses.length > 8 ? [make('span', `and ${uses.length - 8} more`)] : []));
+  $('item-uses').hidden = !uses.length;
+  $('player').hidden = kind === 'bank'; $('take').textContent = stream ? 'Download WAV' : 'Download MIDI';
+  $('take-all').hidden = !song || game.folders[0].name !== 'Music'; $('midi-tip').hidden = !song || !bank;
+  $('unused-box').hidden = kind !== 'bank' || !bank.instruments.some(i => !i.used);
+  $('list-name').textContent = song && list.length ? 'Instruments in this song' : ''; progress();
+  $('instruments').hidden = !list.length;
   $('instruments').replaceChildren(...list.map(v => {
-    const el = document.createElement('button'), n = document.createElement('b'), k = document.createElement('small');
-    el.setAttribute('role', 'option'); n.textContent = v.name;
-    const c = new Set(v.zones.map(z => z.sample)).size;
-    k.textContent = `${v.program + 1}. ${v.kind}${v.zones.length > 1 ? `, ${c} sound${c === 1 ? '' : 's'}` : ''}`;
-    el.append(n, k); el.onclick = () => { pick(v); }; v.el = el; return el;
+    const el = make('button'), c = new Set(v.zones.map(z => z.sample)).size;
+    el.setAttribute('role', 'option');
+    el.append(make('b', v.name), make('small', `${v.program + 1}. ${v.kind}${v.zones.length > 1 ? `, ${plural(c, 'sound')}` : ''}`));
+    el.onclick = () => pick(v); v.el = el; return el;
   }));
   $('instruments').scrollTop = 0;
-  pick(list.find(v => v.kind === 'Sample') || list[0]);
+  pick(list.find(v => v.kind === 'Sample') || list.find(v => v.kind === 'Key split') || list[0] || null);
+}
+function reveal(s) {
+  const f = game.folders.find(f => f.rows.some(r => r.item === s)), r = f.rows.find(r => r.item === s);
+  $('search').value = ''; f.open = true; tree(); choose(r); r.el?.scrollIntoView({ block: 'nearest' });
 }
 function pick(v) {
-  picked = v; zones = v.zones; lastZone = zones[0];
-  for (const i of visible(bank)) i.el.setAttribute('aria-selected', i === v);
-  const drums = v.kind === 'Drum kit';
-  centre(drums ? (v.zones.some(z => z.lo >= 36 && z.lo < 60) ? 36 : v.zones[0].lo) : 60, drums); drawKeys(); buttons();
+  audio.stopAll(); picked = v; zones = v ? v.zones : []; lastZone = zones[0] || null;
+  for (const el of $('instruments').children) el.setAttribute('aria-selected', !!v && el === v.el);
+  if (v) { const drums = v.kind === 'Drum kit'; centre(drums ? (v.zones.some(z => z.lo >= 36 && z.lo < 60) ? 36 : v.zones[0].lo) : 60, drums); }
+  drawKeys(); buttons();
 }
-$('bank').onchange = () => chooseBank(+$('bank').value);
-$('unused').onchange = () => { parts = null; chooseBank(+$('bank').value); };
+$('unused').onchange = () => { parts = null; choose(chosen); };
+
+/* The player */
+let clockTick = 0;
+function progress() {
+  cancelAnimationFrame(clockTick);
+  const now = audio.songTime(), total = chosen.kind === 'song' ? chosen.item.seq.seconds : chosen.item.seconds || 0;
+  $('play').textContent = now ? 'Stop' : 'Play';
+  $('bar').value = now ? now.at / now.total : 0; $('time').textContent = `${time(now ? now.at : 0)} / ${time(total)}`;
+  if (now) clockTick = requestAnimationFrame(progress);
+}
+$('play').onclick = () => {
+  if (audio.songTime()) return audio.stopSong();
+  const { kind, item } = chosen;
+  if (kind === 'stream') audio.playRecording(item.pcm ||= item.decode(), item.rate, progress);
+  else audio.playSong(item.seq, new Map((item.bank?.instruments || []).map(i => [i.program, i])), clock(item.seq), progress);
+  progress();
+};
+$('take').onclick = async () => {
+  const { kind, item } = chosen, name = safe(`${game.title} ${item.name}`), stream = kind === 'stream';
+  await keep(() => stream ? writeWAV(item.pcm ||= item.decode(), item.rate, item.loop) : [writeMIDI(item.seq, item.name)], name + (stream ? '.wav' : '.mid'));
+};
+$('take-all').onclick = () => keep(() => {
+  const taken = new Set();
+  return writeZIP(game.folders[0].rows.map(({ item }) => {
+    let n = safe(item.name), i = 2; while (taken.has(n.toLowerCase())) n = `${safe(item.name)} ${i++}`;
+    taken.add(n.toLowerCase()); return { name: n + '.mid', data: writeMIDI(item.seq, item.name) };
+  }));
+}, safe(`${game.title} music`) + '.zip');
 
 $('send').onclick = () => {
+  if (chosen.kind === 'stream') {
+    const c = chosen.item.pcm ||= chosen.item.decode(), x = Float32Array.from(c[0], (v, i) => c.reduce((s, d) => s + d[i], 0) / c.length / 32768);
+    try { loadSound({ x, rate: chosen.item.rate, loop: null }, chosen.item.name); show('sample'); centre(+$('root').value); scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { $('status').textContent = e.message; }
+    return;
+  }
   const s = lastZone.sample, x = Float32Array.from(s.data, v => v / 32768), root = lastZone.scale === 100 ? lastZone.root : 60;
   // A little of the loop is repeated, so very short chip waves are long enough to edit.
   let loop = s.loop ? [s.ls, s.le] : null, y = x;
@@ -202,7 +293,7 @@ $('send').onclick = () => {
 /* ---------- Tabs, files ---------- */
 
 function show(t) {
-  audio.stopAll(); tab = t;
+  audio.stopAll(); audio.stopSong(); tab = t;
   for (const k of ['sample', 'game']) {
     const on = k === t; $('tab-' + k).setAttribute('aria-selected', on); $('tab-' + k).tabIndex = on ? 0 : -1; $('view-' + k).hidden = !on;
   }
@@ -215,8 +306,9 @@ for (const k of ['sample', 'game']) {
 }
 function buttons() {
   const g = tab === 'game';
-  $('name-box').hidden = g; $('send').hidden = !g || !lastZone; $('save-all').hidden = !g || !game || game.banks.length < 2;
-  $('save').textContent = g ? 'Download this bank' : 'Download .sf2'; $('save').disabled = g && !game;
+  const stream = g && chosen?.kind === 'stream';
+  $('name-box').hidden = g; $('send').hidden = !g || !(lastZone || stream); $('save-all').hidden = !g || !game || everyBank().length < 2;
+  $('save').textContent = g ? 'Download this bank .sf2' : 'Download .sf2'; $('save').disabled = g && !bank;
 }
 const take = (id, fn) => { $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) fn(f); }; };
 take('sample-file', openSound); take('game-file', openROM);
@@ -332,18 +424,21 @@ async function saveFile(blob, name) {
 const safe = s => s.replace(/[^\p{L}\p{N} _-]+/gu, '_').trim() || 'soundfont';
 const size = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB';
 
-async function save(title, presets, file) {
+// Builds a file, saves it and reports how that went. build returns the parts of a Blob.
+async function keep(build, file) {
   const s = $('status'); s.textContent = 'Building…';
   await new Promise(r => setTimeout(r, 30));
   try {
-    const blob = new Blob(writeSF2(title, presets), { type: 'application/octet-stream' });
-    await saveFile(blob, safe(file) + '.sf2');
-    s.textContent = `Made ${safe(file)}.sf2 (${size(blob.size)}).`;
+    const blob = new Blob(build(), { type: 'application/octet-stream' });
+    await saveFile(blob, file);
+    s.textContent = `Made ${file} (${size(blob.size)}).`;
+    return true;
   } catch (e) {
     console.error(e);
-    s.textContent = /too big/.test(e.message) ? 'That’s more than one soundfont can hold. Try a single bank, or hide the unused sounds.' : 'The file couldn’t be made. Your device may be short of memory, so try a single bank.';
+    s.textContent = /too big/.test(e.message) ? 'That’s more than one soundfont can hold. Try a single bank, or hide the unused sounds.' : 'The file couldn’t be made. Your device may be short of memory, so try a smaller item.';
   }
 }
+const save = (title, presets, file) => keep(() => writeSF2(title, presets), safe(file) + '.sf2');
 const presetsOf = (b, at) => visible(b).map(i => ({ bank: at + (i.program >> 7), program: i.program & 127, name: i.name, zones: i.zones }));
 
 $('save').onclick = () => {
@@ -356,7 +451,7 @@ let parts = null, next = 0;
 $('save-all').onclick = async () => {
   if (!parts) {
     parts = [[]]; next = 0; let slot = 0, count = 0;
-    for (const b of game.banks) {
+    for (const b of everyBank()) {
       const list = visible(b); if (!list.length) continue;
       const slots = (Math.max(...list.map(i => i.program)) >> 7) + 1, n = list.reduce((s, i) => s + i.zones.length, 0);
       if (parts.at(-1).length && (slot + slots > 128 || count + n > 5800)) { parts.push([]); slot = count = 0; }
@@ -364,9 +459,9 @@ $('save-all').onclick = async () => {
     }
   }
   const total = parts.length, i = next, label = total > 1 ? ` part ${i + 1} of ${total}` : '';
+  if (!await save(game.title + label, parts[i], game.title + label)) return;
   next = (next + 1) % total;
-  await save(game.title + label, parts[i], game.title + label);
-  if (total > 1 && next) $('status').textContent += ` This game needs ${total} files. Press “Download whole game” again for part ${next + 1}.`;
+  if (total > 1 && next) $('status').textContent += ` This game needs ${total} files. Press “Download every bank” again for part ${next + 1}.`;
 };
 
 /* ---------- Start ---------- */

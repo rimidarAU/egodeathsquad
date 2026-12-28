@@ -24,6 +24,20 @@ export class Sample {
   }
 }
 
+// A playable instrument made of one plain sample.
+export const plain = (sample, program) => ({ program, kind: 'Sample', name: sample.name, used: true,
+  zones: [{ lo: 0, hi: 127, sample, root: 60, cents: 0, scale: 100, pan: 0, env: { a: 0, d: 0, s: 0, r: 0.1 } }] });
+
+// Names an instrument after its samples, so they can be found: "SEQ 34", "SEQ 34-37", or "SEQ 34 (+2)" for 34 and two others.
+export function describe(kind, zones, program) {
+  const names = [...new Set(zones.map(z => z.sample.name))];
+  if (kind === 'Drum kit') return { kind, name: `Drum kit ${program}` };
+  if (names.length === 1) return { kind: kind === 'Multi-sample' ? 'Sample' : kind, name: names[0] };
+  const split = names.map(n => /^(.*) (\d+)$/.exec(n)), ids = split.map(m => m ? +m[2] : NaN), lo = Math.min(...ids), hi = Math.max(...ids);
+  if (split.every(m => m && m[1] === split[0][1]) && hi - lo === names.length - 1) return { kind, name: `${split[0][1]} ${lo}-${hi}` };
+  return { kind, name: `${names[0]} (+${names.length - 1})` };
+}
+
 // Playback speed of a zone at a key, relative to the sample's own rate.
 export const speed = (z, key) => 2 ** (((key - z.root) * z.scale + z.cents) / 1200);
 

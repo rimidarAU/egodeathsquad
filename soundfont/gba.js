@@ -1,6 +1,6 @@
 // Reads instruments from GBA games that use Nintendo's standard sound driver (MusicPlayer2000, or "Sappy").
-import { Sample } from './sf2.js?v=4';
-import { assemble, Walk, isMusic } from './seq.js?v=4';
+import { Sample, plain, describe } from './sf2.js?v=5';
+import { assemble, Walk, isMusic } from './seq.js?v=5';
 
 const FRAME = 59.7275;            // envelope steps each second
 const MIX_RATE = 13379;           // the driver's usual output rate, used by fixed-pitch voices
@@ -208,7 +208,7 @@ export function readGBA(buffer) {
         const z = v < 128 && g + v * 12 + 12 <= size ? voice(g + v * 12) : null;
         if (z) zones.push({ ...z, lo: k, hi: k, v });
       }
-      return zones.length ? { kind: 'Key split', zones } : null;
+      return zones.length ? { kind: 'Multi-sample', zones } : null;
     }
     const z = voice(o);
     return z && { kind: kindOf(z), zones: [z] };
@@ -220,8 +220,7 @@ export function readGBA(buffer) {
     for (let i = 0; i < 128; i++) {
       const v = instrument(o + i * 12);
       if (!v) continue;
-      const name = v.kind === 'Drum kit' || v.kind === 'Key split' ? `${v.kind} ${i}` : v.zones[0].sample.name;
-      list.push({ program: i, name, ...v, used: g.used.has(i) });
+      list.push({ program: i, zones: v.zones, ...describe(v.kind, v.zones, i), used: g.used.has(i) });
     }
     if (list.length) banks.push({ name: `Bank ${banks.length + 1}`, instruments: list }), bankAt.set(o, banks.at(-1));
   }
@@ -229,7 +228,10 @@ export function readGBA(buffer) {
     const name = 'Song ' + String(number).padStart(3, '0');
     return { name, seq, bank: bankAt.get(voices) || null, music: isMusic('', seq) };
   });
-  if (banks.length) return { banks, songs: tunes, streams: [], archives: [], loose: false };
+  if (banks.length) {
+    const all = [...samples].filter(([, s]) => s).sort((a, b) => a[0] - b[0]).map(([, s], i) => plain(s, i));
+    return { banks, songs: tunes, streams: [], archives: all.length ? [{ name: 'Every sample', instruments: all }] : [], loose: false };
+  }
 
   // No song table: collect anything that looks like a sample, without instrument settings.
   const list = [];
@@ -241,8 +243,7 @@ export function readGBA(buffer) {
     if (!soundsReal(o + 16, n)) continue;
     const s = wave(ROM + o, false);
     if (!s) continue;
-    list.push({ program: list.length, name: s.name, kind: 'Sample', used: true,
-      zones: [{ lo: 0, hi: 127, sample: s, root: 60, cents: 0, scale: 100, pan: 0, env: { a: 0, d: 0, s: 0, r: 0.1 } }] });
+    list.push(plain(s, list.length));
     o += 12 + (n & ~3);
   }
   return { banks: list.length ? [{ name: 'Loose samples', instruments: list }] : [], songs: [], streams: [], archives: [], loose: true };

@@ -3,51 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soundfont</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0A0A0B">
+<meta name="theme-color" content="#FF6A3D">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Space+Mono:wght@400;700&display=swap">
-<style>
-  :root { --bg: #0A0A0B; --line: #2B2B2F; --text: #EDEDE6; --dim: #9A9A92; --lime: #C8FF2E; --pink: #FF2D95; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); }
-  body { color: var(--text); font-family: 'Space Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; }
-  .mono-label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-  .shell { max-width: 1200px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-  .status, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 12px 24px; color: var(--dim); }
-  .status { border-bottom: 1px solid var(--line); }
-  footer { border-top: 1px solid var(--line); }
-  .status .live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--pink); }
-  main { flex: 1; display: flex; flex-direction: column; background: var(--lime); color: var(--bg); padding: 24px 24px 20px; min-height: 260px; overflow: hidden; }
-  .top { display: flex; justify-content: space-between; gap: 16px; }
-  .barcode { width: 150px; height: 44px; flex: none; background: repeating-linear-gradient(90deg, var(--bg) 0 2px, transparent 2px 5px, var(--bg) 5px 6px, transparent 6px 10px, var(--bg) 10px 14px, transparent 14px 16px, var(--bg) 16px 17px, transparent 17px 21px); }
-  h1 { margin: auto 0 0; padding-top: 24px; font-family: 'Archivo', 'Arial Black', sans-serif; font-stretch: 125%; font-weight: 900; font-size: clamp(44px, min(12.5vw, 26vh), 170px); line-height: 0.84; letter-spacing: -0.045em; text-transform: uppercase; margin-left: -0.04em; }
-  h1 .dot { color: var(--pink); }
-  .bottom { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 16px; padding-top: 12px; border-top: 3px solid var(--bg); }
-  .bottom a { margin: -12px 0; padding: 12px 0; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  .bottom a:hover { text-decoration-color: var(--pink); }
-  .bottom a:focus-visible { outline: 3px solid var(--bg); outline-offset: 2px; }
-  .hazard { height: 12px; background: repeating-linear-gradient(-45deg, var(--lime) 0 14px, var(--bg) 14px 28px); }
-  @media (max-width: 720px) { .status, footer, main { padding-left: 16px; padding-right: 16px; } }
-  @media (max-height: 480px) { main { min-height: 0; padding-top: 16px; padding-bottom: 14px; } h1 { padding-top: 12px; font-size: clamp(36px, min(12.5vw, 19vh), 170px); } }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="module" src="app.js?v=1"></script>
 </head>
 <body>
-<div class="shell">
-  <div class="status mono-label"><span class="live">Draft</span><span>egodeathsquad.au/soundfont</span></div>
-  <main>
-    <h1>Sound<br>font<span class="dot">.</span></h1>
-    <div class="bottom mono-label"><span>Nothing here yet</span><a href="/">egodeathsquad.au</a></div>
-  </main>
-  <div class="hazard" aria-hidden="true"></div>
-  <footer class="mono-label"><span>End of file</span><span>egodeathsquad.au///</span></footer>
-</div>
+<header>
+  <h1 aria-label="Soundfont"><span aria-hidden="true"><i>S</i><i>o</i><i>u</i><i>n</i><i>d</i><i>f</i><i>o</i><i>n</i><i>t</i></span></h1>
+  <p>Stretch one sound across a whole keyboard, or pull the instruments out of a DS or GBA game. Then download it as an .sf2 soundfont.</p>
+</header>
+
+<main>
+  <div class="tabs" role="tablist" aria-label="Where the sound comes from">
+    <button role="tab" id="tab-sample" aria-controls="view-sample" aria-selected="true">One sample</button>
+    <button role="tab" id="tab-game" aria-controls="view-game" aria-selected="false" tabindex="-1">DS or GBA game</button>
+  </div>
+
+  <div class="screen">
+    <section id="view-sample" role="tabpanel" aria-labelledby="tab-sample">
+      <div class="row">
+        <label class="btn"><input type="file" id="sample-file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff">Open a sound</label>
+        <p id="sample-info" class="info" role="status"></p>
+      </div>
+      <div class="wave" id="wave">
+        <canvas></canvas>
+        <button class="grip" data-at="a" role="slider" aria-label="Start"></button>
+        <button class="grip" data-at="b" role="slider" aria-label="End"></button>
+        <button class="grip loop" data-at="ls" role="slider" aria-label="Loop start"></button>
+        <button class="grip loop" data-at="le" role="slider" aria-label="Loop end"></button>
+      </div>
+      <div class="controls">
+        <div class="field">
+          <label for="root">Original note</label>
+          <select id="root"></select>
+          <small id="root-info"></small>
+        </div>
+        <fieldset class="field">
+          <legend>Stretch across</legend>
+          <div class="pick">
+            <label><input type="radio" name="span" value="1"><span>One octave</span></label>
+            <label><input type="radio" name="span" value="3"><span>Three</span></label>
+            <label><input type="radio" name="span" value="all" checked><span>All keys</span></label>
+          </div>
+          <small id="span-info"></small>
+        </fieldset>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="loop"><span>Loop while held</span></label>
+          <small>Repeats the marked part, so short sounds can hold long notes.</small>
+        </div>
+        <div class="field">
+          <label for="attack">Fade in <output id="attack-out"></output></label>
+          <input type="range" id="attack" min="0" max="2" step="0.01" value="0">
+          <label for="release">Fade out <output id="release-out"></output></label>
+          <input type="range" id="release" min="0" max="3" step="0.01" value="0.15">
+        </div>
+      </div>
+    </section>
+
+    <section id="view-game" role="tabpanel" aria-labelledby="tab-game" hidden>
+      <div class="row">
+        <label class="btn"><input type="file" id="game-file">Open a game</label>
+        <p id="game-info" class="info" role="status">Choose a .nds, .gba or .zip file, or drop one here. It stays on your device.</p>
+      </div>
+      <div id="game" hidden>
+        <div class="row">
+          <label class="field bank" for="bank"><span>Instrument bank</span><select id="bank"></select></label>
+          <label class="check" id="unused-box"><input type="checkbox" id="unused"><span>Show sounds the music doesn’t use</span></label>
+        </div>
+        <div id="instruments" role="listbox" aria-label="Instruments"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="keys">
+    <canvas id="keys" tabindex="0" role="img" aria-label="Playable keyboard. Play with a pointer, or with the computer keys A to K."></canvas>
+  </div>
+
+  <div class="save">
+    <div class="shift">
+      <button id="down" aria-label="Lower octave">−</button>
+      <span id="range"></span>
+      <button id="up" aria-label="Higher octave">+</button>
+    </div>
+    <p id="hint">Each key shows the sound as it will play: low notes run longer, high notes shorter.</p>
+    <div class="out">
+      <label id="name-box">Name <input id="name" maxlength="19" autocomplete="off" spellcheck="false"></label>
+      <button id="send" hidden>Stretch this sound</button>
+      <button id="save-all" hidden>Download whole game</button>
+      <button id="save" class="main">Download .sf2</button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+</main>
+
+<footer>
+  <section>
+    <h2>What it can open</h2>
+    <p>Most DS games, and GBA games that use Nintendo’s standard sound system, which covers a large share of them. Some games use a system of their own. If a GBA game has no readable instrument list, the page looks for loose samples instead.</p>
+  </section>
+  <section>
+    <h2>Where to use it</h2>
+    <p>An .sf2 file opens in any soundfont player. MuseScore Studio and LMMS have one built in. Other music programs may need a soundfont player plug-in, and there are free ones.</p>
+  </section>
+  <section>
+    <h2>Your files</h2>
+    <p>Everything happens in your browser. No file is uploaded. Game sounds usually belong to the people who made them, so use games you own and check the rights before you release music with them.</p>
+  </section>
+  <a href="/">egodeathsquad.au</a>
+</footer>
 </body>
 </html>

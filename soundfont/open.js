@@ -1,6 +1,6 @@
-// Works out what a file is, unzips it if needed, and returns { title, system, banks, loose }.
-import { readGBA } from './gba.js?v=2';
-import { readSDAT, findSDATs } from './nds.js?v=2';
+// Works out what a file is, unzips it if needed, and returns { title, system, banks, songs, streams, archives, loose }.
+import { readGBA } from './gba.js?v=3';
+import { readSDAT, readSTRM, findSDATs } from './nds.js?v=3';
 
 const LOGO = [0x24, 0xff, 0xae, 0x51];
 
@@ -24,18 +24,20 @@ export async function openGame(file, onProgress) {
   }
   const nds = LOGO.every((v, i) => head[0xc0 + i] === v) || ext === 'nds' || ext === 'srl';
   if (nds || starts(head, [0x53, 0x44, 0x41, 0x54])) {
-    const found = await findSDATs(blob, onProgress), banks = [];
-    let set = 0;
+    const found = await findSDATs(blob, onProgress), all = { banks: [], songs: [], streams: [], archives: [] };
+    let set = 0, spare = 0;
     for (const f of found) {
-      let list = [];
-      try { list = readSDAT(await blob.slice(f.at, f.at + f.size).arrayBuffer()); } catch (e) { if (!(e instanceof RangeError)) throw e; }
-      if (!list.length) continue;
+      const buf = await blob.slice(f.at, f.at + f.size).arrayBuffer();
+      if (f.kind === 'STRM') { const s = readSTRM(buf, 0, buf.byteLength); if (s) all.streams.push({ name: `Recording ${++spare}`, ...s }); continue; }
+      let part = null;
+      try { part = readSDAT(buf); } catch (e) { if (!(e instanceof RangeError)) throw e; }
+      if (!part || !Object.values(part).some(l => l.length)) continue;
       set++;
-      for (const b of list) banks.push(set > 1 ? { ...b, name: `${b.name} (set ${set})` } : b);
+      for (const k in all) for (const item of part[k]) { if (set > 1) item.name += ` (set ${set})`; all[k].push(item); }
     }
-    if (!banks.length) throw new Error(found.length ? 'This game has a sound archive, but no instruments could be read from it.'
+    if (!Object.values(all).some(l => l.length)) throw new Error(found.length ? 'This game has a sound archive, but nothing could be read from it.'
       : 'No sound archive found. This game probably uses its own sound system instead of Nintendo’s standard one.');
-    return { title: nds ? text(head, 0) || base : base, base, system: 'DS', banks, loose: false };
+    return { title: nds ? text(head, 0) || base : base, base, system: 'DS', ...all, loose: false };
   }
   throw new Error('That doesn’t look like a DS or GBA game. Open a .nds, .gba or .sdat file, or a zip that contains one.');
 }

@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Soundfont Maker</title>
-<meta name="description" content="Stretch one sound across a whole keyboard, or pull the instruments out of a DS or GBA game. Download it as an .sf2 soundfont.">
+<meta name="description" content="Stretch one sound across a whole keyboard, or pull the instruments and songs out of a DS or GBA game. Download .sf2 soundfonts and MIDI files.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FF6A3D">
 <link rel="icon" href="favicon.ico?v=2" sizes="32x32">
@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script type="module" src="app.js?v=3"></script>
 </head>
 <body>
 <header>
   <h1 aria-label="Soundfont"><span aria-hidden="true"><i>S</i><i>o</i><i>u</i><i>n</i><i>d</i><i>f</i><i>o</i><i>n</i><i>t</i></span></h1>
-  <p>Stretch one sound across a whole keyboard, or pull the instruments out of a DS or GBA game. Then download it as an .sf2 soundfont.</p>
+  <p>Stretch one sound across a whole keyboard, or pull the instruments and songs out of a DS or GBA game. Download .sf2 soundfonts and MIDI files.</p>
 </header>
 
 <main>
@@ -77,11 +77,26 @@
         <p id="game-info" class="info" role="status">Choose a .nds, .gba or .zip file, or drop one here. It stays on your device.</p>
       </div>
       <div id="game" hidden>
-        <div class="row">
-          <label class="field bank" for="bank"><span>Instrument bank</span><select id="bank"></select></label>
+        <nav aria-label="Sounds in this game">
+          <input type="search" id="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off" spellcheck="false">
+          <div id="files"></div>
+        </nav>
+        <div class="item">
+          <h2 id="item-name"></h2>
+          <p id="item-about" class="info"></p>
+          <div id="item-uses"></div>
+          <div id="player">
+            <button id="play">Play</button>
+            <progress id="bar" max="1" value="0" aria-label="Position"></progress>
+            <span id="time"></span>
+            <button id="take">Download MIDI</button>
+            <button id="take-all">All music as MIDI .zip</button>
+          </div>
+          <p id="midi-tip" class="info">Pair the MIDI with this bank’s .sf2, below, so each part plays the right instrument.</p>
           <label class="check" id="unused-box"><input type="checkbox" id="unused"><span>Show sounds the music doesn’t use</span></label>
+          <h3 id="list-name"></h3>
+          <div id="instruments" role="listbox" aria-label="Instruments"></div>
         </div>
-        <div id="instruments" role="listbox" aria-label="Instruments"></div>
       </div>
     </section>
   </div>
@@ -100,7 +115,7 @@
     <div class="out">
       <label id="name-box">Name <input id="name" maxlength="19" autocomplete="off" spellcheck="false"></label>
       <button id="send" hidden>Stretch this sound</button>
-      <button id="save-all" hidden>Download whole game</button>
+      <button id="save-all" hidden>Download every bank</button>
       <button id="save" class="main">Download .sf2</button>
     </div>
     <p id="status" role="status"></p>
@@ -110,7 +125,7 @@
 <footer>
   <section>
     <h2>What it can open</h2>
-    <p>Most DS games, and the many GBA games that use Nintendo’s standard sound system. Games with a sound system of their own may not work. If a GBA game has no readable instrument list, the page looks for loose samples instead.</p>
+    <p>Most DS games, and the many GBA games that use Nintendo’s standard sound system. Songs become MIDI files, and recorded music becomes WAV files. Games with a sound system of their own may not work. If a GBA game has no readable instrument list, the page looks for loose samples instead.</p>
   </section>
   <section>
     <h2>Where to use it</h2>

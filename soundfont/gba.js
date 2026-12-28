@@ -1,10 +1,12 @@
 // Reads instruments from GBA games that use Nintendo's standard sound driver (MusicPlayer2000, or "Sappy").
-import { Sample } from './sf2.js?v=2';
+import { Sample } from './sf2.js?v=3';
+import { assemble, Walk, isMusic } from './seq.js?v=3';
 
 const FRAME = 59.7275;            // envelope steps each second
 const MIX_RATE = 13379;           // the driver's usual output rate, used by fixed-pitch voices
 const DELTA = [0, 1, 4, 9, 16, 25, 36, 49, -64, -49, -36, -25, -16, -9, -4, -1];
 const ROM = 0x08000000;
+const LENGTHS = [...Array(25).keys(), 28, 30, 32, 36, 40, 42, 44, 48, 52, 54, 56, 60, 64, 66, 68, 72, 76, 78, 80, 84, 88, 90, 92, 96];
 
 export function readGBA(buffer) {
   const u8 = new Uint8Array(buffer), dv = new DataView(buffer), size = u8.length;
@@ -40,41 +42,64 @@ export function readGBA(buffer) {
     if (!entry(o)) continue;
     const run = [];
     let p = o, s;
-    while ((s = entry(p))) { run.push(s); p += 8; }
+    while ((s = entry(p))) { s.number ??= run.length; run.push(s); p += 8; }
     const real = run.filter(s => s.tracks.length);
     if (real.length >= 3) { found.push(...real); o = p - 4; }
   }
 
   // Which voices each group's songs ask for.
-  const groups = new Map();
+  const groups = new Map(), played = [], done = new Set();
   for (const s of found) {
-    if (!groups.has(s.voices)) groups.set(s.voices, { songs: new Set(), used: new Set() });
-    const g = groups.get(s.voices);
-    if (g.songs.has(s)) continue;
-    g.songs.add(s);
-    for (const t of s.tracks) voicesUsed(t, g.used);
+    if (done.has(s)) continue; done.add(s);
+    const seq = assemble(s.tracks, walk, 24);
+    if (!groups.has(s.voices)) groups.set(s.voices, { songs: 0, used: new Set() });
+    const g = groups.get(s.voices); g.songs++;
+    for (const p of seq.programs) g.used.add(p);
+    if (seq.notes) played.push({ seq, voices: s.voices, number: s.number });
   }
 
-  function voicesUsed(start, used) {
-    const todo = [start], seen = new Set();
-    while (todo.length) {
-      let o = todo.pop(), status = 0;
-      while (o < size && !seen.has(o)) {
-        seen.add(o);
-        let b = u8[o++];
-        if (b < 0x80) { if (status === 0xbd) used.add(b); continue; }   // repeats the last command
-        if (b >= 0xbd) status = b;
-        if (b === 0xb1) break;
-        if (b === 0xb2 || b === 0xb3 || b === 0xb5) {
-          if (b === 0xb5) o++;
-          if (o + 4 > size) break;
-          const t = at(u32(o)); o += 4;
-          if (t > 0) todo.push(t);
-          if (b === 0xb2) break;
-        } else if (b === 0xb9) o += 3;
-        else if (b >= 0xba && b <= 0xbc) o++;
+  // Reads one track's commands.
+  function walk(start, stopAtLoop, end) {
+    const w = new Walk(start, 0), held = new Map(), loops = new Map();
+    let status = 0, key = 60, vel = 127, gate = 0, shift = 0, bend = 0, range = 2, tune = 0, vibrato = true, depth = 0;
+    const pitch = () => w.add('bend', (bend * range + tune) / 64);
+    const arg = () => w.o < size && u8[w.o] < 0x80 ? u8[w.o++] : -1;
+    const loud = v => 127 * Math.sqrt(v / 127);      // this driver's volumes are linear; MIDI's are not
+    const release = k => { const n = held.get(k); if (n) { n.dur = Math.max(1, w.t - n.t); w.tail = Math.max(w.tail, w.t); held.delete(k); } };
+    while (w.o < size && w.step(end)) {
+      let b = u8[w.o];
+      if (b < 0x80) { if (!status) { w.o++; continue; } b = status; } else { w.o++; if (b >= 0xbd) status = b; }
+      if (b <= 0xb0) { w.t += LENGTHS[b - 0x80]; continue; }
+      if (b >= 0xcf) {
+        const k = arg(); if (k >= 0) { key = k; const v = arg(); if (v >= 0) { vel = v; gate = Math.max(0, arg()); } else gate = 0; } else gate = 0;
+        const at = key + shift;
+        if (b === 0xcf) { release(at); held.set(at, w.note(at, loud(vel), 1)); } else w.note(at, loud(vel), LENGTHS[b - 0xcf] + gate);
+        continue;
+      }
+      if (b === 0xb1) break;
+      if (b === 0xb2 || b === 0xb3 || b === 0xb5) {
+        const from = w.o, count = b === 0xb5 ? u8[w.o++] : 0;
+        if (w.o + 4 > size) break;
+        const to = at(u32(w.o)); w.o += 4; if (to <= 0) break;
+        if (b === 0xb3) { if (w.calls.length > 8) break; w.calls.push(w.o); w.o = to; }
+        else if (b === 0xb5 && count) { const n = (loops.get(from) || 0) + 1; if (n < count) { loops.set(from, n); w.o = to; } else loops.delete(from); }
+        else if (w.jump(to) && stopAtLoop) break;
+      } else if (b === 0xb4) { if (w.calls.length) w.o = w.calls.pop(); }
+      else if (b === 0xb9) { const op = u8[w.o]; w.o += 3; if (op >= 6) w.o += 4; }
+      else if (b === 0xba) w.o++;
+      else if (b === 0xbb) w.add('tempo', u8[w.o++] * 2);
+      else if (b === 0xbc) shift = u8[w.o++] << 24 >> 24;
+      else if (b === 0xce) { const k = arg(); if (k >= 0) key = k; release(key + shift); }
+      else if (b === 0xcd) { const x = arg(); w.o += x === 1 || x === 13 ? 4 : x === 12 ? 2 : x === 0 || x === 3 ? 0 : 1; }
+      else {
+        const v = arg(); if (v < 0) continue;
+        if (b === 0xbd) w.add('prog', v); else if (b === 0xbe) w.add('vol', loud(v)); else if (b === 0xbf) w.add('pan', v);
+        else if (b === 0xc0) { bend = v - 64; pitch(); } else if (b === 0xc1) { range = v; if (bend) pitch(); } else if (b === 0xc8) { tune = v - 64; pitch(); }
+        else if (b === 0xc4) { depth = v; if (vibrato) w.add('mod', v); } else if (b === 0xc5) { vibrato = v === 0; w.add('mod', vibrato ? depth : 0); }
       }
     }
+    for (const k of [...held.keys()]) release(k);
+    return w.done();
   }
 
   const samples = new Map();
@@ -189,7 +214,7 @@ export function readGBA(buffer) {
     return z && { kind: kindOf(z), zones: [z] };
   }
 
-  const banks = [];
+  const banks = [], bankAt = new Map();
   for (const [o, g] of [...groups].sort((a, b) => a[0] - b[0])) {
     const list = [];
     for (let i = 0; i < 128; i++) {
@@ -198,9 +223,13 @@ export function readGBA(buffer) {
       const name = v.kind === 'Drum kit' || v.kind === 'Key split' ? `${v.kind} ${i}` : v.zones[0].sample.name;
       list.push({ program: i, name, ...v, used: g.used.has(i) });
     }
-    if (list.length) banks.push({ name: `Bank ${banks.length + 1}`, songs: g.songs.size, instruments: list });
+    if (list.length) banks.push({ name: `Bank ${banks.length + 1}`, instruments: list }), bankAt.set(o, banks.at(-1));
   }
-  if (banks.length) return { banks, loose: false };
+  const tunes = played.sort((a, b) => a.number - b.number).map(({ seq, voices, number }) => {
+    const name = 'Song ' + String(number).padStart(3, '0');
+    return { name, seq, bank: bankAt.get(voices) || null, music: isMusic('', seq) };
+  });
+  if (banks.length) return { banks, songs: tunes, streams: [], archives: [], loose: false };
 
   // No song table: collect anything that looks like a sample, without instrument settings.
   const list = [];
@@ -216,7 +245,7 @@ export function readGBA(buffer) {
       zones: [{ lo: 0, hi: 127, sample: s, root: 60, cents: 0, scale: 100, pan: 0, env: { a: 0, d: 0, s: 0, r: 0.1 } }] });
     o += 12 + (n & ~3);
   }
-  return { banks: list.length ? [{ name: 'Loose samples', songs: 0, instruments: list }] : [], loose: true };
+  return { banks: list.length ? [{ name: 'Loose samples', instruments: list }] : [], songs: [], streams: [], archives: [], loose: true };
 
   // Audio moves smoothly from point to point; code and graphics do not.
   function soundsReal(o, n) {

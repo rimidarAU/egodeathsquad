@@ -1,6 +1,6 @@
 // Reads instruments from the SDAT sound archives used by most DS games.
-import { Sample } from './sf2.js?v=4';
-import { assemble, Walk, isMusic } from './seq.js?v=4';
+import { Sample, plain, describe } from './sf2.js?v=5';
+import { assemble, Walk, isMusic } from './seq.js?v=5';
 
 const TICK = 192;                 // envelope steps each second
 const FLOOR = 723 * 128;          // silence, in the driver's units (72.3 dB)
@@ -84,11 +84,10 @@ export function readSDAT(buffer) {
       env: { a: attack(a), d: s >= 127 ? 0 : fall(d), s: s ? Math.min(72.3, -40 * Math.log10(Math.min(s, 127) / 127)) : 100, r: fall(r) } };
   }
 
-  const banks = [], bankAt = new Map(), heard = new Set(), bankNames = names(2);
+  const banks = [], bankAt = new Map(), bankNames = names(2);
   const readBank = (r, n) => {
     const f = r && file(u16(r)); if (!f || !tag(f.o, 'SBNK')) return;
     const wars = [0, 1, 2, 3].map(i => u16(r + 4 + i * 2)), list = [];
-    wars.forEach(w => heard.add(w));
     const count = Math.min(u32(f.o + 0x38), 16384);
     for (let i = 0; i < count && f.o + 0x40 + i * 4 <= end; i++) {
       const e = f.o + 0x3c + i * 4, type = u8[e], o = f.o + u16(e + 1);
@@ -98,14 +97,14 @@ export function readSDAT(buffer) {
         const lo = u8[o], hi = Math.min(127, u8[o + 1]); kind = 'Drum kit';
         for (let k = lo; k <= hi; k++) zones.push(zone(u16(o + 2 + (k - lo) * 12), o + 4 + (k - lo) * 12, wars, k, k));
       } else if (type === 17) {
-        kind = 'Key split';
+        kind = 'Multi-sample';
         for (let k = 0, lo = 0; k < 8 && lo < 128; k++) {
           const hi = Math.min(127, u8[o + k]); if (hi < lo) break;
           zones.push(zone(u16(o + 8 + k * 12), o + 10 + k * 12, wars, lo, hi)); lo = hi + 1;
         }
       }
       zones = zones.filter(Boolean);
-      if (zones.length) list.push({ program: i, kind, zones, used: true, name: zones.length > 1 || type > 4 ? `${kind} ${i}` : zones[0].sample.name });
+      if (zones.length) list.push({ program: i, zones, used: true, ...describe(kind, zones, i) });
     }
     if (list.length) banks.push({ name: bankNames[n] || `Bank ${n}`, instruments: list }), bankAt.set(n, banks.at(-1));
   };
@@ -137,18 +136,15 @@ export function readSDAT(buffer) {
   const streams = [], streamNames = names(7);
   each(records(7), (r, n) => { const f = file(u32(r) & 0xffffff), s = f && readSTRM(buffer, f.o, f.n); if (s) streams.push({ name: streamNames[n] || `Recording ${n}`, ...s }); });
 
-  // Wave archives that no instrument uses, such as voices.
-  const loose = [];
+  // Every sample, by archive, including ones that no instrument uses.
+  const stores = [];
   each(archives, (r, n) => {
-    const f = file(u32(r) & 0xffffff); if (heard.has(n) || !f || !tag(f.o, 'SWAR')) return;
+    const f = file(u32(r) & 0xffffff); if (!f || !tag(f.o, 'SWAR')) return;
     const list = [], count = Math.min(u32(f.o + 0x38), 16384);
-    for (let i = 0; i < count; i++) {
-      const s = wave(n, i); if (!s) continue;
-      list.push({ program: i, kind: 'Sample', name: s.name, used: true, zones: [{ lo: 0, hi: 127, sample: s, root: 60, cents: 0, scale: 100, pan: 0, env: { a: 0, d: 0, s: 0, r: 0.1 } }] });
-    }
-    if (list.length) loose.push({ name: archiveNames[n] || `Samples ${n}`, instruments: list });
+    for (let i = 0; i < count; i++) { const s = wave(n, i); if (s) list.push(plain(s, i)); }
+    if (list.length) stores.push({ name: archiveNames[n] || `Samples ${n}`, instruments: list });
   });
-  return { banks, songs, streams, archives: loose };
+  return { banks, songs, streams, archives: stores };
 }
 
 /* ---------- Note sequences ---------- */

@@ -75,7 +75,8 @@ export function clock({ tempos, division }) {
 // Channel 10 means drums in most players, so leave it until last.
 export const channelOf = i => i < 9 ? i : i < 15 ? i + 1 : 9;
 
-export function writeMIDI(song, name) {
+// labels: Map from program number to instrument name, for naming tracks. renumber: Map from old to new program numbers.
+export function writeMIDI(song, name, labels = new Map(), renumber = null) {
   const chunks = [], text = new TextEncoder().encode(name);
   const track = list => {
     // Notes end before anything else at the same moment, and start after it.
@@ -96,11 +97,14 @@ export function writeMIDI(song, name) {
     const c = channelOf(i), list = [], cc = (t, n, v) => list.push({ t, o: 1, b: [0xb0 | c, n, Math.max(0, Math.min(127, Math.round(v)))] });
     const range = Math.min(48, Math.max(2, Math.ceil(Math.max(0, ...events.map(e => e.k === 'bend' ? Math.abs(e.v) : 0)))));
     cc(0, 101, 0); cc(0, 100, 0); cc(0, 6, range); cc(0, 38, 0); cc(0, 10, 64); cc(0, 11, 127);
+    const lead = events.find((e, j) => e.k === 'prog' && events.slice(j).find(f => f.k === 'on' || f.k === 'prog' && f !== e)?.k === 'on') || { v: 0 };
+    if (labels.get(lead.v)) list.push({ t: 0, o: 0, b: meta(3, new TextEncoder().encode(labels.get(lead.v)).slice(0, 120)) });
     let bank = 0;
+    if (renumber?.get(0) && song.programs.has(0)) list.push({ t: 0, o: 1, b: [0xc0 | c, renumber.get(0)] });
     for (const e of events) {
       if (e.t > song.end) break;
       if (e.k === 'vol') cc(e.t, 7, e.v); else if (e.k === 'expr') cc(e.t, 11, e.v); else if (e.k === 'pan') cc(e.t, 10, e.v); else if (e.k === 'mod') cc(e.t, 1, e.v);
-      else if (e.k === 'prog') { const b = e.v >> 7 & 127; if (b !== bank) { cc(e.t, 0, b); bank = b; } list.push({ t: e.t, o: 1, b: [0xc0 | c, e.v & 127] }); }
+      else if (e.k === 'prog') { const v = renumber ? renumber.get(e.v) ?? 0 : e.v, b = v >> 7 & 127; if (b !== bank) { cc(e.t, 0, b); bank = b; } list.push({ t: e.t, o: 1, b: [0xc0 | c, v & 127] }); }
       else if (e.k === 'bend') { const v = Math.max(0, Math.min(16383, Math.round(8192 + e.v / range * 8192))); list.push({ t: e.t, o: 1, b: [0xe0 | c, v & 127, v >> 7] }); }
       else if (e.k === 'on') list.push({ t: e.t, o: 2, b: [0x90 | c, e.key, Math.round(e.vel)] }, { t: e.t + e.dur, o: 0, b: [0x80 | c, e.key, 0] });
     }

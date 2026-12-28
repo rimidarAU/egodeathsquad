@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
-<script type="module" src="app.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script type="module" src="app.js?v=5"></script>
 </head>
 <body>
 <header>
@@ -78,7 +78,7 @@
       </div>
       <div id="game" hidden>
         <nav aria-label="Sounds in this game">
-          <input type="search" id="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off" spellcheck="false">
+          <input type="search" id="search" placeholder="Search songs and samples" aria-label="Search songs and samples" autocomplete="off" spellcheck="false">
           <div id="files"></div>
         </nav>
         <div class="item">
@@ -90,9 +90,9 @@
             <progress id="bar" max="1" value="0" aria-label="Position"></progress>
             <span id="time"></span>
             <button id="take">Download MIDI</button>
-            <button id="take-all">All music as MIDI .zip</button>
+            <button id="take-all">Download all music .zip</button>
           </div>
-          <p id="midi-tip" class="info">Pair the MIDI with this bank’s .sf2, below, so each part plays the right instrument.</p>
+          <p id="midi-tip" class="info">The zip holds the MIDI and a soundfont with just this song’s instruments. Use them together, so each part plays the right one.</p>
           <label class="check" id="unused-box"><input type="checkbox" id="unused"><span>Show sounds the music doesn’t use</span></label>
           <h3 id="list-name"></h3>
           <div id="instruments" role="listbox" aria-label="Instruments"></div>
@@ -115,7 +115,7 @@
     <div class="out">
       <label id="name-box">Name <input id="name" maxlength="19" autocomplete="off" spellcheck="false"></label>
       <button id="send" hidden>Stretch this sound</button>
-      <button id="save-all" hidden>Download every bank</button>
+      <button id="save-all" hidden>Download all banks .zip</button>
       <button id="save" class="main">Download .sf2</button>
     </div>
     <p id="status" role="status"></p>

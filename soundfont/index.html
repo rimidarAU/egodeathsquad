@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
-<script type="module" src="app.js?v=5"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script type="module" src="app.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -79,10 +79,15 @@
       <div id="game" hidden>
         <nav aria-label="Sounds in this game">
           <input type="search" id="search" placeholder="Search songs and samples" aria-label="Search songs and samples" autocomplete="off" spellcheck="false">
+          <button id="mine" class="file"></button>
           <div id="files"></div>
         </nav>
         <div class="item">
-          <h2 id="item-name"></h2>
+          <div class="title">
+            <h2 id="item-name"></h2>
+            <input id="item-edit" maxlength="60" aria-label="New name" autocomplete="off" spellcheck="false" hidden>
+            <button id="rename">Rename</button>
+          </div>
           <p id="item-about" class="info"></p>
           <div id="item-uses"></div>
           <div id="player">
@@ -96,6 +101,14 @@
           <label class="check" id="unused-box"><input type="checkbox" id="unused"><span>Show sounds the music doesn’t use</span></label>
           <h3 id="list-name"></h3>
           <div id="instruments" role="listbox" aria-label="Instruments"></div>
+          <div id="tool">
+            <label>Name <input id="inst-name" maxlength="19" autocomplete="off" spellcheck="false"></label>
+            <label id="patch-box">Patch <select id="patch"></select></label>
+            <button id="wav">Download .wav</button>
+            <button id="add">Add to my soundfont</button>
+            <button id="remove">Remove</button>
+          </div>
+          <p id="added" class="info" role="status"></p>
         </div>
       </div>
     </section>
@@ -115,6 +128,7 @@
     <div class="out">
       <label id="name-box">Name <input id="name" maxlength="19" autocomplete="off" spellcheck="false"></label>
       <button id="send" hidden>Stretch this sound</button>
+      <button id="wavs" hidden>Download all as .wav</button>
       <button id="save-all" hidden>Download all banks .zip</button>
       <button id="save" class="main">Download .sf2</button>
     </div>
@@ -133,7 +147,7 @@
   </section>
   <section>
     <h2>Your files</h2>
-    <p>Everything happens in your browser. No file is uploaded. Game sounds usually belong to the people who made them, so use games you own and check the rights before you release music with them.</p>
+    <p>Everything happens in your browser. No file is uploaded. New names are remembered in this browser, but your own soundfont is lost when you close the page, so download it first. Game sounds usually belong to the people who made them, so use games you own and check the rights before you release music with them.</p>
   </section>
   <a href="/">egodeathsquad.au</a>
 </footer>

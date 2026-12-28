@@ -1,9 +1,9 @@
-import { writeSF2, noteName, speed, describe } from './sf2.js?v=6';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=6';
-import { openGame } from './open.js?v=6';
-import { writeMIDI, clock } from './seq.js?v=6';
-import { writeWAV, writeZIP } from './files.js?v=6';
-import * as audio from './audio.js?v=6';
+import { writeSF2, noteName, speed, describe } from './sf2.js?v=7';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=7';
+import { openGame } from './open.js?v=7';
+import { writeMIDI, clock } from './seq.js?v=7';
+import { writeWAV, writeZIP } from './files.js?v=7';
+import * as audio from './audio.js?v=7';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -215,11 +215,12 @@ function edit(on) { $('item-edit').hidden = !on; $('item-name').hidden = $('rena
 $('rename').onclick = () => { edit(true); $('item-edit').focus(); };
 $('item-edit').onblur = () => { if (!$('item-edit').hidden) { edit(false); rename(chosen.item, $('item-edit').value); } };
 $('item-edit').onkeydown = e => {
+  if (e.isComposing) return;                          // Enter is still choosing a character
   if (e.key === 'Escape') $('item-edit').value = chosen.item.name;
   if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); $('item-edit').blur(); $('rename').focus(); }
 };
 $('inst-name').onchange = () => rename(picked, $('inst-name').value);
-$('inst-name').onkeydown = e => { if (e.key === 'Escape') $('inst-name').value = picked.name; if (e.key === 'Escape' || e.key === 'Enter') $('inst-name').blur(); };
+$('inst-name').onkeydown = e => { if (e.isComposing) return; if (e.key === 'Escape') $('inst-name').value = picked.name; if (e.key === 'Escape' || e.key === 'Enter') $('inst-name').blur(); };
 const renameSound = () => { $('inst-name').focus(); $('inst-name').select(); };
 const renameRow = r => { if (r.open) renameSound(); else $('rename').onclick(); };
 addEventListener('keydown', e => {
@@ -251,7 +252,7 @@ $('patch').onchange = () => {
   const v = picked, to = +$('patch').value, other = mine.instruments.find(i => i.program === to);
   if (other) other.program = v.program; v.program = to; sortMine(); mineChanged(); choose(mineRow, v);
 };
-addEventListener('beforeunload', e => { if (mine.unsaved) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (mine.unsaved) { e.preventDefault(); e.returnValue = true; } });       // older browsers need both
 
 /* Extracting sounds */
 // One WAV for each sample, with its loop and the key it was recorded at. Drum pads sit on any key, so they get middle C.
@@ -259,11 +260,11 @@ function wavOf({ sample: s, scale, root, cents, lo, hi }) {
   const x = s.data; return writeWAV([x], s.rate, s.loop ? [s.ls, s.le] : null, scale === 100 && lo !== hi ? Math.max(0, Math.min(127, root - Math.round(cents / 100))) : 60);
 }
 async function wavFiles(list) {
-  const name = unique(), seen = new Set(), files = [], all = list.flatMap(v => v.zones);
-  for (const [i, z] of all.entries()) {
+  const name = unique(), seen = new Set(), files = [], all = list.flatMap(v => v.zones.map(z => [v, z]));
+  for (const [i, [v, z]] of all.entries()) {
     if (seen.has(z.sample)) continue; seen.add(z.sample);
     // A sound with one sample is saved under its own name.
-    const v = list.find(v => v.zones.includes(z)), one = v.zones.every(o => o.sample === z.sample);
+    const one = v.zones.every(o => o.sample === z.sample);
     files.push({ name: name(one ? v.name : z.sample.name) + '.wav', parts: wavOf(z) });
     if (files.length % 100 === 0) { $('status').textContent = `Building… ${Math.round(i / all.length * 100)}%`; await new Promise(r => setTimeout(r)); }
   }

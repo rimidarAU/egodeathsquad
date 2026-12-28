@@ -62,6 +62,13 @@ function prepare(s) {
 }
 function pad(a, n) { const b = new Int16Array(n); b.set(a); return b; }
 
+// Fits a name into n characters. Long names lose their middle, because the number at the end tells them apart.
+function short(s, n) {
+  if (s.length <= n) return s;
+  const end = /(?: \(\+\d+\)|[ _]?\d+(?:-\d+)?)$/.exec(s)?.[0] || '';
+  return end.length < n - 3 ? s.slice(0, n - end.length).trim() + end : s.slice(0, n);
+}
+
 class Bytes {
   constructor(n) { this.u8 = new Uint8Array(n); this.dv = new DataView(this.u8.buffer); this.p = 0; }
   u8_(v) { this.dv.setUint8(this.p, v); this.p += 1; return this; }
@@ -70,7 +77,7 @@ class Bytes {
   i16(v) { this.dv.setInt16(this.p, v, true); this.p += 2; return this; }
   u32(v) { this.dv.setUint32(this.p, v, true); this.p += 4; return this; }
   str(s, n) {
-    const plainText = s.replace(/♯/g, '#').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').trim(), t = (plainText || 'Unnamed').slice(0, n - 1);
+    const plainText = s.replace(/♯/g, '#').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').trim(), t = short(plainText || 'Unnamed', n - 1);
     for (let i = 0; i < t.length; i++) this.u8[this.p + i] = t.charCodeAt(i);
     this.p += n; return this;
   }

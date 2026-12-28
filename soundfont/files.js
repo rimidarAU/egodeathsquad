@@ -1,13 +1,16 @@
 // WAV and ZIP writers. Both return lists of parts for a Blob.
-export function writeWAV(channels, rate, loop) {
-  const n = channels[0].length, c = channels.length, bytes = n * c * 2, extra = loop ? 68 : 0;
+// root: the key that plays the sound at its own speed. Samplers read it, and the loop, from the smpl chunk.
+export function writeWAV(channels, rate, loop, root) {
+  rate = Math.max(1, Math.round(rate));
+  const n = channels[0].length, c = channels.length, bytes = n * c * 2, extra = loop ? 68 : root === undefined ? 0 : 44;
   const h = new DataView(new ArrayBuffer(44)), pcm = new Int16Array(n * c);
   channels.forEach((d, k) => { for (let i = 0; i < n; i++) pcm[i * c + k] = d[i]; });
   const tag = (v, o, s) => { for (let i = 0; i < 4; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   tag(h, 0, 'RIFF'); h.setUint32(4, 36 + bytes + extra, true); tag(h, 8, 'WAVE'); tag(h, 12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true);
   h.setUint16(22, c, true); h.setUint32(24, rate, true); h.setUint32(28, rate * c * 2, true); h.setUint16(32, c * 2, true); h.setUint16(34, 16, true); tag(h, 36, 'data'); h.setUint32(40, bytes, true);
-  if (!loop) return [h, pcm];
-  const s = new DataView(new ArrayBuffer(68)); tag(s, 0, 'smpl'); s.setUint32(4, 60, true); s.setUint32(16, Math.round(1e9 / rate), true); s.setUint32(20, 60, true);
+  if (!extra) return [h, pcm];
+  const s = new DataView(new ArrayBuffer(extra)); tag(s, 0, 'smpl'); s.setUint32(4, extra - 8, true); s.setUint32(16, Math.round(1e9 / rate), true); s.setUint32(20, root ?? 60, true);
+  if (!loop) return [h, pcm, s];
   s.setUint32(36, 1, true); s.setUint32(52, loop[0], true); s.setUint32(56, loop[1] - 1, true);
   return [h, pcm, s];
 }

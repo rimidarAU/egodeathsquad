@@ -70,7 +70,7 @@ class Bytes {
   i16(v) { this.dv.setInt16(this.p, v, true); this.p += 2; return this; }
   u32(v) { this.dv.setUint32(this.p, v, true); this.p += 4; return this; }
   str(s, n) {
-    const t = s.replace(/♯/g, '#').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').slice(0, n - 1);
+    const plainText = s.replace(/♯/g, '#').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').trim(), t = (plainText || 'Unnamed').slice(0, n - 1);
     for (let i = 0; i < t.length; i++) this.u8[this.p + i] = t.charCodeAt(i);
     this.p += n; return this;
   }

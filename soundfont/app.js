@@ -1,9 +1,9 @@
-import { writeSF2, noteName, speed } from './sf2.js?v=5';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=5';
-import { openGame } from './open.js?v=5';
-import { writeMIDI, clock } from './seq.js?v=5';
-import { writeWAV, writeZIP } from './files.js?v=5';
-import * as audio from './audio.js?v=5';
+import { writeSF2, noteName, speed, describe } from './sf2.js?v=6';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=6';
+import { openGame } from './open.js?v=6';
+import { writeMIDI, clock } from './seq.js?v=6';
+import { writeWAV, writeZIP } from './files.js?v=6';
+import * as audio from './audio.js?v=6';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -149,12 +149,11 @@ async function openROM(file) {
   show('game'); info('game-info', '', 'Looking for sounds…');
   try {
     const g = await openGame(file, p => info('game-info', '', `Looking for sounds… ${Math.round(p * 100)}%`));
-    audio.stopSong(); game = g;
+    audio.stopSong(); game = g; recall(g, `soundfont:${g.title}:${file.size}`);
     for (const b of g.banks) if (!b.instruments.some(i => i.used)) b.instruments.forEach(i => { i.used = true; });
     for (const s of g.songs) if (s.bank) (s.bank.songs ||= []).push(s);
-    const music = g.songs.filter(s => s.music), row = (kind, about) => item => ({ kind, item, name: item.name, about: about(item) });
+    const music = g.songs.filter(s => s.music), row = (kind, about) => item => ({ kind, item, about: about(item) });
     const ofBank = b => plural(b.instruments.filter(i => i.used).length, 'instrument'), song = row('song', s => time(s.seq.seconds));
-    if (g.loose) { g.archives = g.banks; g.banks = []; }
     g.folders = [
       ['Music', music.map(song)],
       ['Recorded audio', g.streams.map(row('stream', s => time(s.seconds)))],
@@ -168,55 +167,161 @@ async function openROM(file) {
     info('game-info', g.title, g.loose ? `${g.system}. No songs or instrument list found, but these loose samples look like sound. Some may be noise.`
       : `${g.system}. ${found.length ? `Found ${and(found)}.` : 'Found only samples.'}${!music.length && g.streams.length ? ' Its music is probably recorded audio, which has no notes to turn into MIDI.' : ''}`);
     $('search').value = ''; $('unused').checked = false; $('game').hidden = false; $('status').textContent = '';
-    bank = picked = lastZone = null; tree(); choose(g.folders[0].rows[0]);
+    bank = picked = lastZone = null; g.folders[0].open = true; tree(); choose(g.folders[0].rows[0]);
   } catch (e) {
     info('game-info', '', (e instanceof Error && e.name === 'Error' ? e.message : 'Something went wrong while reading that file.') + (game ? ` ${game.title} is still open.` : ''), true);
     if (e.name !== 'Error') console.error(e);
   }
   buttons();
 }
+
+/* Names */
+// Each thing that can be renamed has an id, so that new names can be found again when the same game is opened.
+function recall(g, key) {
+  if (g.loose) { g.archives = g.banks; g.banks = []; }
+  g.key = key; try { g.names = JSON.parse(localStorage.getItem(key)) || {}; } catch { g.names = {}; }
+  const known = (x, id) => { x.id = id; x.was = x.name; };
+  g.songs.forEach((s, i) => known(s, `song ${i}`)); g.streams.forEach((s, i) => known(s, `stream ${i}`));
+  for (const [kind, list] of [['bank', g.banks], ['archive', g.archives]]) list.forEach((b, i) => { known(b, `${kind} ${i}`); for (const v of b.instruments) known(v, `${kind} ${i} ${v.program}`); });
+  // Samples go first, because instruments take their names from them.
+  const all = [...g.archives.flatMap(b => b.instruments), ...g.songs, ...g.streams, ...g.banks, ...g.archives, ...g.banks.flatMap(b => b.instruments)];
+  for (const x of all) if (typeof g.names[x.id] === 'string') setName(x, g.names[x.id], g);
+}
+// An empty name brings back the original.
+function setName(x, name, g = game) {
+  name = name.trim();
+  if (mine === x || mine.instruments.includes(x)) { x.name = name || x.was; mine.unsaved = mine.instruments.length > 0; return; }
+  const sample = x.id.startsWith('archive ') && x.zones?.[0].sample, bank = x.zones && !sample;
+  const usual = bank ? describe(x.kind, x.zones, x.program).name : x.was;
+  x.name = name || usual;
+  if (x.name === usual) delete g.names[x.id]; else g.names[x.id] = x.name;
+  if (sample) {
+    sample.name = x.name;
+    for (const b of g.banks) for (const v of b.instruments) if (!(v.id in g.names) && v.zones.some(z => z.sample === sample)) v.name = describe(v.kind, v.zones, v.program).name;
+  }
+}
+function rename(x, name) {
+  if (name.trim() === x.name) return;
+  setName(x, name);
+  try { if (Object.keys(game.names).length) localStorage.setItem(game.key, JSON.stringify(game.names)); else localStorage.removeItem(game.key); } catch { /* Private windows may not keep names. */ }
+  // Labels are changed in place, so a click that ends the typing still lands.
+  for (const r of drawn) r.el.firstChild.textContent = nameOf(r);
+  $('mine').firstChild.textContent = mine.name; $('item-name').textContent = chosen.item.name;
+  for (const v of listed) v.el.firstChild.textContent = v.name;
+  if (picked) $('inst-name').value = picked.name;
+}
+const nameOf = r => (r.open || r.item).name;
+function edit(on) { $('item-edit').hidden = !on; $('item-name').hidden = $('rename').hidden = on; if (on) { $('item-edit').value = chosen.item.name; $('item-edit').select(); } }
+$('rename').onclick = () => { edit(true); $('item-edit').focus(); };
+$('item-edit').onblur = () => { if (!$('item-edit').hidden) { edit(false); rename(chosen.item, $('item-edit').value); } };
+$('item-edit').onkeydown = e => {
+  if (e.key === 'Escape') $('item-edit').value = chosen.item.name;
+  if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); $('item-edit').blur(); $('rename').focus(); }
+};
+$('inst-name').onchange = () => rename(picked, $('inst-name').value);
+$('inst-name').onkeydown = e => { if (e.key === 'Escape') $('inst-name').value = picked.name; if (e.key === 'Escape' || e.key === 'Enter') $('inst-name').blur(); };
+const renameSound = () => { $('inst-name').focus(); $('inst-name').select(); };
+const renameRow = r => { if (r.open) renameSound(); else $('rename').onclick(); };
+addEventListener('keydown', e => {
+  if (e.key !== 'F2' || tab !== 'game' || !chosen) return;
+  if (e.target.closest('#instruments') && picked) renameSound(); else if (e.target.closest('nav')) renameRow(chosen); else return;
+  e.preventDefault();
+});
+
+/* Your own soundfont, which can mix instruments from several games */
+const mine = { name: 'My soundfont', was: 'My soundfont', instruments: [], unsaved: false }, mineRow = { kind: 'bank', item: mine, el: $('mine') };
+$('mine').append(make('span', mine.name), make('small', 'Empty')); $('mine').onclick = () => choose(mineRow); $('mine').ondblclick = () => renameRow(mineRow);
+function mineChanged() { mine.unsaved = mine.instruments.length > 0; $('mine').lastChild.textContent = mine.instruments.length ? plural(mine.instruments.length, 'instrument') : 'Empty'; }
+$('add').onclick = () => {
+  const say = t => { $('added').textContent = t; }, v = picked, there = mine.instruments.find(i => i.zones === v.zones);
+  if (there) return say(`${v.name} is already in ${mine.name}, as patch ${there.program}.`);
+  const taken = new Set(mine.instruments.map(i => i.program)), program = [...Array(128).keys()].find(n => !taken.has(n));
+  if (program === undefined) return say(`${mine.name} is full. It holds 128 instruments.`);
+  // Decoded now, so the whole game doesn't have to stay in memory.
+  for (const z of v.zones) if (z.sample.data) z.sample.decode = null;
+  mine.instruments.push({ program, name: v.name, was: v.name, kind: v.kind, zones: v.zones, used: true }); sortMine(); mineChanged();
+  say(`Added ${v.name} to ${mine.name} as patch ${program}.`);
+};
+const sortMine = () => mine.instruments.sort((a, b) => a.program - b.program);
+$('remove').onclick = () => {
+  const at = mine.instruments.indexOf(picked), [gone] = mine.instruments.splice(at, 1); mineChanged();
+  choose(mineRow, mine.instruments[Math.min(at, mine.instruments.length - 1)]); $('added').textContent = `Removed ${gone.name}.`;
+};
+$('patch').onchange = () => {
+  const v = picked, to = +$('patch').value, other = mine.instruments.find(i => i.program === to);
+  if (other) other.program = v.program; v.program = to; sortMine(); mineChanged(); choose(mineRow, v);
+};
+addEventListener('beforeunload', e => { if (mine.unsaved) e.preventDefault(); });
+
+/* Extracting sounds */
+// One WAV for each sample, with its loop and the key it was recorded at. Drum pads sit on any key, so they get middle C.
+function wavOf({ sample: s, scale, root, cents, lo, hi }) {
+  const x = s.data; return writeWAV([x], s.rate, s.loop ? [s.ls, s.le] : null, scale === 100 && lo !== hi ? Math.max(0, Math.min(127, root - Math.round(cents / 100))) : 60);
+}
+async function wavFiles(list) {
+  const name = unique(), seen = new Set(), files = [], all = list.flatMap(v => v.zones);
+  for (const [i, z] of all.entries()) {
+    if (seen.has(z.sample)) continue; seen.add(z.sample);
+    // A sound with one sample is saved under its own name.
+    const v = list.find(v => v.zones.includes(z)), one = v.zones.every(o => o.sample === z.sample);
+    files.push({ name: name(one ? v.name : z.sample.name) + '.wav', parts: wavOf(z) });
+    if (files.length % 100 === 0) { $('status').textContent = `Building… ${Math.round(i / all.length * 100)}%`; await new Promise(r => setTimeout(r)); }
+  }
+  return files;
+}
+const from = name => safe(chosen.item === mine ? name : `${game.title} ${name}`);
+$('wav').onclick = () => {
+  const v = picked;
+  if (samplesIn(v) > 1) keep(async () => writeZIP(await wavFiles([v])), from(v.name) + ' samples.zip'); else keep(() => wavOf(v.zones[0]), from(v.name) + '.wav');
+};
+$('wavs').onclick = () => { const list = visible(bank); keep(async () => writeZIP(await wavFiles(list)), from(bank.name) + ' samples.zip'); };
+const samplesIn = v => new Set(v.zones.map(z => z.sample)).size;
+
 const visible = b => b.instruments.filter(i => i.used || $('unused').checked);
 
 /* The file browser */
-let chosen = null;
+let chosen = null, drawn = [], listed = [];
 function tree() {
+  drawn = [];
   const find = $('search').value.trim().toLowerCase(); let hits = 0;
   // A search also looks inside banks and archives for instruments and samples.
-  const inside = find.length < 2 ? [] : game.archives.concat(game.banks).flatMap(b => visible(b).filter(i => i.name.toLowerCase().includes(find) || i.zones.some(z => z.sample.name.toLowerCase().includes(find)))
-    .map(i => ({ kind: 'bank', item: b, open: i, name: i.name, about: b.name })));
+  const has = x => x.name.toLowerCase().includes(find) || !!x.was?.toLowerCase().includes(find);      // new or original name
+  const inside = find.length < 2 ? [] : game.archives.concat(game.banks).flatMap(b => visible(b).filter(i => has(i) || i.zones.some(z => z.sample.name.toLowerCase().includes(find)))
+    .map(i => ({ kind: 'bank', item: b, open: i, about: b.name })));
   // Exact names first, then names that start or end with the search.
   const rank = n => n === find ? 0 : n.startsWith(find) || n.endsWith(find) ? 1 : 2;
-  inside.sort((a, b) => rank(a.name.toLowerCase()) - rank(b.name.toLowerCase()));
+  inside.sort((a, b) => rank(nameOf(a).toLowerCase()) - rank(nameOf(b).toLowerCase()));
   const extra = inside.length ? [{ name: 'Instruments and samples', rows: inside.slice(0, 200), found: true }] : [];
   $('files').replaceChildren(...extra.concat(game.folders).flatMap((f, i) => {
-    const rows = find && !f.found ? f.rows.filter(r => r.name.toLowerCase().includes(find)) : f.rows;
+    const rows = find && !f.found ? f.rows.filter(r => has(r.item)) : f.rows;
     if (!rows.length) return [];
     hits += rows.length;
     const d = make('details'), head = make('summary', f.name), list = make('ul'); head.append(make('small', rows.length.toLocaleString('en-AU')));
     // Long folders are only filled in when they are opened.
     const fill = () => { if (d.open && !list.firstChild) list.append(...rows.map(r => {
-      const li = make('li'), b = make('button', '', 'file'); b.append(make('span', r.name), make('small', r.about)); b.onclick = () => choose(r); r.el = b; mark(r); li.append(b); return li;
+      const li = make('li'), b = make('button', '', 'file'); b.append(make('span', nameOf(r)), make('small', r.about)); b.onclick = () => choose(r); b.ondblclick = () => renameRow(r); r.el = b; drawn.push(r); mark(r); li.append(b); return li;
     })); };
-    d.append(head, list); d.ontoggle = () => { if (!find) f.open = d.open; fill(); }; d.open = find ? true : f.open ?? i === 0; fill();
+    d.append(head, list); d.ontoggle = () => { if (!find) f.open = d.open; fill(); }; d.open = find ? true : !!f.open; fill();
     return [d];
   }), ...(hits ? [] : [make('p', 'Nothing by that name.')]));
 }
-const mark = r => { if (r.el) { if (r === chosen) r.el.setAttribute('aria-current', 'true'); else r.el.removeAttribute('aria-current'); } };
+const mark = r => { if (r.el) { if (r === chosen || chosen && r.item === chosen.item && r.open === chosen.open) r.el.setAttribute('aria-current', 'true'); else r.el.removeAttribute('aria-current'); } };
 $('search').oninput = tree;
 
-function choose(r) {
-  audio.stopSong(); const was = chosen; chosen = r; if (was) mark(was); mark(r);
+function choose(r, open = r.open) {
+  audio.stopSong(); edit(false); const was = chosen; chosen = r; if (was) mark(was); mark(r);
   if (was && was !== r) was.item.pcm = null;          // decoded recordings are large, so keep only one
   const { kind, item } = r, song = kind === 'song', stream = kind === 'stream';
-  $('status').textContent = ''; $('item-name').textContent = item.name;
+  $('status').textContent = $('added').textContent = ''; $('item-name').textContent = item.name;
   bank = song ? item.bank : stream ? null : item;
   let list = bank ? visible(bank) : [], about;
   if (song) {
     const { seq } = item; if (bank) list = bank.instruments.filter(i => seq.programs.has(i.program));
     about = `${time(seq.seconds)}, ${plural(seq.tracks.length, 'track')}, ${plural(seq.notes, 'note')}${seq.loop ? ', loops' : ''}. ${bank ? `Uses the bank ${bank.name}.` : 'Its instruments are missing from the game file.'}`;
   } else if (stream) about = `${time(item.seconds)}, recorded audio. There are no separate notes or instruments in it.`;
+  else if (bank === mine) about = list.length ? 'Choose a patch number, a new name or Remove for each instrument, then download it below.' : 'Nothing here yet. Choose an instrument from any song or bank, then “Add to my soundfont”. You can mix instruments from different games.';
   else about = bank.songs?.length ? `${plural(list.length, 'instrument')}, used by ${bank.songs.length === 1 ? '1 song or effect' : `${bank.songs.length} songs or effects`}:` : game.archives.includes(bank) ? `${plural(list.length, 'sample')}, including any that no instrument uses.` : 'No song in the game uses this bank.';
-  $('item-about').textContent = about;
+  $('item-about').textContent = (item !== mine && item.name !== item.was ? `Called ${item.was} in the game. ` : '') + about;
   // Links from a bank to the songs that use it.
   const uses = kind === 'bank' && bank.songs ? bank.songs.slice().sort((a, b) => b.music - a.music) : [];
   $('item-uses').replaceChildren(...uses.slice(0, 8).map(s => { const b = make('button', s.name); b.onclick = () => reveal(s); return b; }), ...(uses.length > 8 ? [make('span', `and ${uses.length - 8} more`)] : []));
@@ -226,15 +331,16 @@ function choose(r) {
   $('unused-box').hidden = kind !== 'bank' || !bank.instruments.some(i => !i.used);
   $('list-name').textContent = song && list.length ? 'Instruments in this song' : ''; progress();
   $('instruments').hidden = !list.length;
+  listed = list;
   $('instruments').replaceChildren(...list.map(v => {
-    const el = make('button'), c = new Set(v.zones.map(z => z.sample)).size;
+    const el = make('button'), c = samplesIn(v);
     el.setAttribute('role', 'option');
     el.append(make('b', v.name), make('small', `Patch ${v.program}, ${v.kind.toLowerCase()}${c > 1 ? ` of ${c}` : ''}`));
-    el.onclick = () => pick(v); v.el = el; return el;
+    el.onclick = () => pick(v); el.ondblclick = renameSound; v.el = el; return el;
   }));
   $('instruments').scrollTop = 0;
-  pick(r.open || list.find(v => v.kind === 'Sample') || list.find(v => v.kind === 'Multi-sample') || list[0] || null);
-  if (r.open) $('instruments').scrollTop = r.open.el.offsetTop - $('instruments').offsetTop;
+  pick(open || list.find(v => v.kind === 'Sample') || list.find(v => v.kind === 'Multi-sample') || list[0] || null);
+  if (open) $('instruments').scrollTop = open.el.offsetTop - $('instruments').offsetTop;
 }
 function reveal(s) {
   const f = game.folders.find(f => f.rows.some(r => r.item === s)), r = f.rows.find(r => r.item === s);
@@ -244,13 +350,22 @@ function pick(v) {
   audio.stopAll(); picked = v; zones = v ? v.zones : []; lastZone = zones[0] || null;
   for (const el of $('instruments').children) el.setAttribute('aria-selected', !!v && el === v.el);
   if (v) { const drums = v.kind === 'Drum kit'; centre(drums ? (v.zones.some(z => z.lo >= 36 && z.lo < 60) ? 36 : v.zones[0].lo) : 60, drums); }
+  $('tool').hidden = !v;
+  if (v) {
+    const own = bank === mine; $('inst-name').value = v.name; $('wav').textContent = samplesIn(v) > 1 ? 'Download .wav files' : 'Download .wav';
+    $('add').hidden = own; $('remove').hidden = $('patch-box').hidden = !own; $('added').textContent = '';
+    if (own) {
+      const used = new Map(mine.instruments.map(i => [i.program, i.name]));
+      $('patch').replaceChildren(...Array.from({ length: 128 }, (_, n) => new Option(n === v.program || !used.has(n) ? n : `${n}, swap with ${used.get(n)}`, n))); $('patch').value = v.program;
+    }
+  }
   drawKeys(); buttons(); hint();
 }
 $('unused').onchange = () => { choose(chosen); };
 
 // Explains the chosen instrument, or names the sample behind the last key played.
 function hint(k) {
-  const v = tab === 'game' && picked, c = v ? new Set(v.zones.map(z => z.sample)).size : 0;
+  const v = tab === 'game' && picked, c = v ? samplesIn(v) : 0;
   $('hint').textContent = c > 1 && k !== undefined ? `${noteName(k)} plays ${lastZone.sample.name}.`
     : c > 1 ? (v.kind === 'Drum kit' ? 'A drum kit: each key plays its own sound.' : `A multi-sample instrument: ${c} samples share the keyboard, each covering its own range of keys.`) + ' Play a key to see its sample.'
       : 'Each key shows the sound as it will play: low notes run longer, high notes shorter.';
@@ -351,7 +466,8 @@ function buttons() {
   const g = tab === 'game';
   const stream = g && chosen?.kind === 'stream';
   $('name-box').hidden = g; $('send').hidden = !g || !(lastZone || stream); $('save-all').hidden = !g || !game || game.banks.length < 2;
-  $('save').textContent = g ? 'Download this bank .sf2' : 'Download .sf2'; $('save').disabled = g && !bank;
+  $('wavs').hidden = !g || chosen?.kind !== 'bank' || !visible(bank).length;
+  $('save').textContent = !g || bank === mine ? 'Download .sf2' : 'Download this bank .sf2'; $('save').disabled = g && (!bank || !visible(bank).length);
 }
 const take = (id, fn) => { $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) fn(f); }; };
 take('sample-file', openSound); take('game-file', openROM);
@@ -449,7 +565,7 @@ kc.oncontextmenu = e => e.preventDefault();
 
 const CODES = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL'], typed = new Map();
 addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select, #name, #search')) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select, #name, #search, #item-edit, #inst-name')) return;
   const i = CODES.indexOf(e.code); if (i < 0) return;
   const k = base + Math.floor((octaves - 1) / 2) * 12 + i; if (k < 128) { typed.set(e.code, k); on(k); }
 });
@@ -464,7 +580,7 @@ async function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-const safe = s => s.replace(/[^\p{L}\p{N} _-]+/gu, '_').trim() || 'soundfont';
+const safe = s => s.replace(/[^\p{L}\p{N} _()+&%,'-]+/gu, '_').trim() || 'soundfont';
 const size = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB';
 
 // Builds a file, saves it and reports how that went. build returns the parts of a Blob.
@@ -486,6 +602,7 @@ const presetsOf = (b, at) => visible(b).map(i => ({ bank: at + (i.program >> 7),
 
 $('save').onclick = () => {
   if (tab === 'sample') { const n = $('name').value.trim() || 'My sound'; zones = buildSample(); return save(n, [{ bank: 0, program: 0, name: n, zones }], n); }
+  if (bank === mine) return save(mine.name, presetsOf(mine, 0), mine.name).then(ok => { if (ok) mine.unsaved = false; });
   save(`${game.title} ${bank.name}`, presetsOf(bank, 0), `${game.title} ${bank.name}`);
 };
 

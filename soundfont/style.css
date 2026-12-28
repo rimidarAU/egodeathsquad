@@ -71,13 +71,24 @@ summary::before { content: ''; flex: none; border: 5px solid transparent; border
 summary small, .file small { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 details + details > summary { border-top: 2px solid var(--ink); }
 #files ul { margin: 0; padding: 0; list-style: none; }
-.file { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px 6px 28px; border: 0; background: none; text-align: left; content-visibility: auto; contain-intrinsic-height: 44px; scroll-margin-top: 46px; }
+.file { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px 6px 28px; border: 0; background: none; text-align: left; scroll-margin-top: 46px; }
 .file span { overflow-wrap: anywhere; }
+#mine { flex: none; padding-left: 12px; border-radius: 8px; background: #40306B; font-weight: 700; }
+#mine[aria-current] { background: var(--key); }
 .file:hover { background: #3A2B62; }
 .file[aria-current] { background: var(--key); color: var(--ink); font-weight: 700; }
 .file[aria-current] small { color: #5A4E78; }
-#files :focus-visible, #search:focus-visible { outline-offset: -3px; }
-.item h2 { overflow-wrap: anywhere; font-size: 26px; }
+#files :focus-visible, #search:focus-visible, #mine:focus-visible { outline-offset: -3px; }
+.title { display: flex; align-items: center; gap: 8px 14px; margin-bottom: 6px; }
+.item h2 { margin: 0; overflow-wrap: anywhere; font-size: 26px; }
+#item-edit { flex: 1; max-width: 460px; font-family: var(--wide); font-weight: 800; font-size: 20px; }
+#item-edit, #inst-name { min-height: 44px; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--key); color: var(--ink); }
+#rename { flex: none; min-height: 44px; padding: 4px 10px; border: 0; background: none; color: var(--signal); text-decoration: underline; text-underline-offset: 4px; }
+#tool { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; }
+#tool label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+#tool input { width: 200px; font-weight: 400; }
+#tool select { width: auto; max-width: 200px; font-weight: 400; }
+#tool button { min-height: 44px; padding: 6px 16px; border: 2px solid var(--signal); border-radius: 10px; background: none; font-weight: 700; }
 .item h3 { margin: 18px 0 0; font-size: 16px; }
 .item h3:empty { display: none; }
 #item-uses { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; color: var(--soft); }
@@ -131,10 +142,12 @@ body.drop .screen { outline: 6px dashed var(--signal); outline-offset: -10px; }
   header p { font-size: 17px; }
   .tabs button { flex: 1; padding: 8px; }
   .controls, footer, #game { grid-template-columns: minmax(0, 1fr); }
-  nav { height: 320px; }
+  nav { height: 372px; }
   .save { grid-template-columns: minmax(0, 1fr); }
   .shift { justify-content: space-between; }
   .out > * { flex: 1 1 100%; }
+  #tool > * { flex: 1 1 100%; }
+  #tool input, #tool select { flex: 1; max-width: none; }
   #name { flex: 1; }
   #instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

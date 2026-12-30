@@ -1,6 +1,6 @@
 // Works out what a file is, unzips it if needed, and returns { title, size, system, banks, songs, streams, archives, loose }.
-import { readGBA } from './gba.js?v=8';
-import { readSDAT, readSTRM, findSDATs } from './nds.js?v=8';
+import { readGBA } from './gba.js?v=10';
+import { readSDAT, readSTRM, findSDATs } from './nds.js?v=10';
 
 const LOGO = [0x24, 0xff, 0xae, 0x51];
 
@@ -46,26 +46,32 @@ const bytes = async (b, a, z) => new Uint8Array(await b.slice(a, z).arrayBuffer(
 const starts = (u, sig) => sig.every((v, i) => u[i] === v);
 const text = (u, o) => { let s = ''; for (let i = o; i < o + 12 && u[i] >= 32 && u[i] < 127; i++) s += String.fromCharCode(u[i]); return s.trim(); };
 
-async function unzip(blob) {
+// Lists what is in a zip file.
+export async function zipList(blob) {
   const tail = await bytes(blob, Math.max(0, blob.size - 65557), blob.size), tv = new DataView(tail.buffer);
   let e = tail.length - 22;
   while (e >= 0 && tv.getUint32(e, true) !== 0x06054b50) e--;
   if (e < 0) throw new Error('That zip file is damaged.');
-  const n = tv.getUint16(e + 10, true), size = tv.getUint32(e + 12, true), at = tv.getUint32(e + 16, true);
+  const n = tv.getUint16(e + 10, true), size = tv.getUint32(e + 12, true), at = tv.getUint32(e + 16, true), list = [];
   const dir = await bytes(blob, at, at + size), dv = new DataView(dir.buffer);
   for (let i = 0, o = 0; i < n && o + 46 <= dir.length; i++) {
-    const method = dv.getUint16(o + 10, true), packed = dv.getUint32(o + 20, true), nl = dv.getUint16(o + 28, true), local = dv.getUint32(o + 42, true);
-    const name = new TextDecoder().decode(dir.subarray(o + 46, o + 46 + nl));
-    if (/\.(gba|nds|srl|sdat)$/i.test(name) && !name.startsWith('__MACOSX')) {
-      if (dv.getUint16(o + 8, true) & 1) throw new Error('That zip file has a password. Extract it first.');
-      const lh = new DataView((await bytes(blob, local, local + 30)).buffer);
-      const start = local + 30 + lh.getUint16(26, true) + lh.getUint16(28, true), body = blob.slice(start, start + packed);
-      if (method === 0) return { blob: body, name };
-      if (method !== 8) throw new Error('That zip file uses a compression method this page can’t open. Extract it first.');
-      try { return { blob: await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(), name }; }
-      catch { throw new Error('That zip file couldn’t be unpacked. It may be damaged. Try extracting it first.'); }
-    }
+    const nl = dv.getUint16(o + 28, true);
+    list.push({ name: new TextDecoder().decode(dir.subarray(o + 46, o + 46 + nl)), locked: !!(dv.getUint16(o + 8, true) & 1), method: dv.getUint16(o + 10, true), packed: dv.getUint32(o + 20, true), local: dv.getUint32(o + 42, true) });
     o += 46 + nl + dv.getUint16(o + 30, true) + dv.getUint16(o + 32, true);
   }
-  throw new Error('That zip file has no .gba or .nds game in it.');
+  return list;
+}
+export async function zipRead(blob, { locked, method, packed, local }) {
+  if (locked) throw new Error('That zip file has a password. Extract it first.');
+  const lh = new DataView((await bytes(blob, local, local + 30)).buffer);
+  const start = local + 30 + lh.getUint16(26, true) + lh.getUint16(28, true), body = blob.slice(start, start + packed);
+  if (method === 0) return body;
+  if (method !== 8) throw new Error('That zip file uses a compression method this page can’t open. Extract it first.');
+  try { return await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); }
+  catch { throw new Error('That zip file couldn’t be unpacked. It may be damaged. Try extracting it first.'); }
+}
+async function unzip(blob) {
+  const e = (await zipList(blob)).find(e => /\.(gba|nds|srl|sdat)$/i.test(e.name) && !e.name.startsWith('__MACOSX'));
+  if (!e) throw new Error('That zip file has no .gba or .nds game in it.');
+  return { blob: await zipRead(blob, e), name: e.name };
 }

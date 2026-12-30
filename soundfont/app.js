@@ -1,16 +1,19 @@
-import { writeSF2, noteName, speed, describe } from './sf2.js?v=8';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=8';
-import { openGame } from './open.js?v=8';
-import { writeMIDI, clock } from './seq.js?v=8';
-import { writeWAV, writeZIP } from './files.js?v=8';
-import * as audio from './audio.js?v=8';
+import { writeSF2, noteName, speed, describe } from './sf2.js?v=10';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=10';
+import { openGame } from './open.js?v=10';
+import { writeMIDI, clock } from './seq.js?v=10';
+import { writeWAV, writeZIP } from './files.js?v=10';
+import { FAMILIES, PATCHES, BANKS, KIT, drumName, isDrum, exactMark, looseMark, offset, shiftZones, padZones, fillGaps, refit } from './gm.js?v=10';
+import { pack, toFile, fromFile, store, stored, fetchStored, forget } from './workspace.js?v=10';
+import * as audio from './audio.js?v=10';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
 
 let tab = 'sample';
 let snd = null;         // { x, rate, a, b, ls, le, loop, ownLoop, cents }
-let game = null, bank = null, picked = null, lastZone = null;
+const noGame = { key: '', title: '', names: {}, all: [], banks: [], songs: [], streams: [], archives: [], folders: [] };
+let game = noGame, bank = null, picked = null, lastZone = null;
 let zones = [];         // what the keyboard plays now
 
 /* ---------- One sample ---------- */
@@ -150,6 +153,8 @@ async function openROM(file) {
   const turn = ++opening;                             // if another game is opened meanwhile, the last one wins
   show('game'); info('game-info', '', 'Looking for sounds…');
   try {
+    const work = await fromFile(file); if (turn !== opening) return;
+    if (work) { info('game-info', '', 'Opened a workspace. Open its games too if you want their songs.'); return void await openWork(work); }
     const g = await openGame(file, p => { if (turn === opening) info('game-info', '', `Looking for sounds… ${Math.round(p * 100)}%`); });
     if (turn !== opening) return;
     audio.stopSong(); game = g; recall(g, `soundfont:${g.title}:`, g.size, file.size);
@@ -169,11 +174,11 @@ async function openROM(file) {
     const found = [music.length && plural(music.length, 'song'), g.streams.length && plural(g.streams.length, 'recording'), n && `${plural(n, 'instrument')} in ${plural(g.banks.length, 'bank')}`].filter(Boolean);
     info('game-info', g.title, g.loose ? `${g.system}. No songs or instrument list found, but these loose samples look like sound. Some may be noise.`
       : `${g.system}. ${found.length ? `Found ${and(found)}.` : 'Found only samples.'}${!music.length && g.streams.length ? ' Its music is probably recorded audio, which has no notes to turn into MIDI.' : ''}`);
-    $('search').value = ''; $('unused').checked = false; $('game').hidden = false; $('status').textContent = '';
-    bank = picked = lastZone = null; g.folders[0].open = true; tree(); choose(g.folders[0].rows[0]);
+    $('search').value = ''; $('unused').checked = false; $('status').textContent = '';
+    bank = picked = lastZone = null; link(g); g.folders[0].open = true; tree(); choose(g.folders[0].rows[0]);
   } catch (e) {
     if (turn !== opening) return;
-    info('game-info', '', (e instanceof Error && e.name === 'Error' ? e.message : 'Something went wrong while reading that file.') + (game ? ` ${game.title} is still open.` : ''), true);
+    info('game-info', '', (e instanceof Error && e.name === 'Error' ? e.message : 'Something went wrong while reading that file.') + (game.key ? ` ${game.title} is still open.` : ''), true);
     if (e.name !== 'Error') console.error(e);
   }
   buttons();
@@ -187,15 +192,16 @@ function recall(g, key, size, fileSize) {
   g.key = key + size; try { g.names = JSON.parse(localStorage.getItem(g.key) || localStorage.getItem(key + fileSize)) || {}; } catch { g.names = {}; }
   const known = (x, id) => { x.id = id; x.was = x.name; };
   g.songs.forEach((s, i) => known(s, `song ${i}`)); g.streams.forEach((s, i) => known(s, `stream ${i}`));
-  for (const [kind, list] of [['bank', g.banks], ['archive', g.archives]]) list.forEach((b, i) => { known(b, `${kind} ${i}`); for (const v of b.instruments) known(v, `${kind} ${i} ${v.program}`); });
+  for (const [kind, list] of [['bank', g.banks], ['archive', g.archives]]) list.forEach((b, i) => { known(b, `${kind} ${i}`); for (const v of b.instruments) v.home = b, known(v, `${kind} ${i} ${v.program}`); });
   // Samples go first, because instruments take their names from them.
   const all = [...g.archives.flatMap(b => b.instruments), ...g.songs, ...g.streams, ...g.banks, ...g.archives, ...g.banks.flatMap(b => b.instruments)];
+  g.all = all;
   for (const x of all) if (typeof g.names[x.id] === 'string') setName(x, g.names[x.id], g);
 }
 // An empty name brings back the original.
 function setName(x, name, g = game) {
   name = name.trim();
-  if (mine === x || mine.instruments.includes(x)) { x.name = name || x.was; mine.unsaved = mine.instruments.length > 0; return; }
+  if (mine === x || mine.slots.includes(x)) { x.name = name || x.was; edited(); return; }
   const sample = x.id.startsWith('archive ') && x.zones?.[0].sample, bank = x.zones && !sample;
   const usual = bank ? describe(x.kind, x.zones, x.program).name : x.was;
   x.name = name || usual;
@@ -208,7 +214,7 @@ function setName(x, name, g = game) {
 function rename(x, name) {
   if (name.trim() === x.name) return;
   setName(x, name);
-  try { if (Object.keys(game.names).length) localStorage.setItem(game.key, JSON.stringify(game.names)); else localStorage.removeItem(game.key); } catch { /* Private windows may not keep names. */ }
+  if (game.key) try { if (Object.keys(game.names).length) localStorage.setItem(game.key, JSON.stringify(game.names)); else localStorage.removeItem(game.key); } catch { /* Private windows may not keep names. */ }
   // Labels are changed in place, so a click that ends the typing still lands.
   for (const r of drawn) r.el.firstChild.textContent = nameOf(r);
   $('mine').firstChild.textContent = mine.name; $('item-name').textContent = chosen.item.name;
@@ -235,29 +241,251 @@ addEventListener('keydown', e => {
 });
 
 /* Your own soundfont, which can mix instruments from several games */
-const mine = { name: 'My soundfont', was: 'My soundfont', instruments: [], unsaved: false }, mineRow = { kind: 'bank', item: mine, el: $('mine') };
+// Each slot is one patch, or one drum. It holds every game sound mapped to it, and plays the picked one.
+class Slot {
+  constructor(o) { Object.assign(this, { pick: 0, used: true }, o); if (this.name === undefined) this.name = this.was = this.usual; }
+  get sound() { return this.sounds[this.pick]; }
+  get drum() { return this.bank === KIT; }
+  get kind() { return this.drum ? 'Drum' : this.sound.kind; }
+  get usual() { return this.drum ? drumName(this.program) : this.bank ? this.sound.name : PATCHES[this.program]; }
+  get zones() {
+    const s = this.sound, tag = this.drum ? `drum ${this.program}` : s.shift;
+    if (s.tag !== tag) { s.tag = tag; s.out = this.drum ? padZones(s.zones, s.key, this.program) : shiftZones(s.zones, s.shift); }
+    return s.out;
+  }
+}
+const mine = { id: '', name: 'My soundfont', was: 'My soundfont', slots: [], fill: false, show: 0, index: null, unsaved: false, get instruments() { return this.slots.filter(s => s.bank === this.show); } };
+const mineRow = { kind: 'bank', item: mine, el: $('mine') }, bankName = b => BANKS.find(x => x[0] === b)?.[1] || `Bank ${b}`;
 $('mine').append(make('span', mine.name), make('small', 'Empty')); $('mine').onclick = () => choose(mineRow); $('mine').ondblclick = () => renameRow(mineRow);
-function mineChanged() { mine.unsaved = mine.instruments.length > 0; $('mine').lastChild.textContent = mine.instruments.length ? plural(mine.instruments.length, 'instrument') : 'Empty'; }
-$('add').onclick = () => {
-  const say = t => { $('added').textContent = t; }, v = picked, there = mine.instruments.find(i => i.zones === v.zones);
-  if (there) return say(`${v.name} is already in ${mine.name}, as patch ${there.program}.`);
-  const taken = new Set(mine.instruments.map(i => i.program)), program = [...Array(128).keys()].find(n => !taken.has(n));
-  if (program === undefined) return say(`${mine.name} is full. It holds 128 instruments.`);
+const slotAt = (b, p) => mine.slots.find(s => s.bank === b && s.program === p);
+const freeIn = b => Array.from(Array(128).keys()).find(n => !slotAt(b, n));
+const kit = () => mine.slots.filter(s => s.drum).flatMap(s => s.zones);
+const say = t => { $('added').textContent = t; };
+
+// Which slot each game instrument goes to. Single keys that are drums have entries of their own.
+function placeOf(v, key, g = game) {
+  if (!mine.index) { mine.index = new Map(); for (const slot of mine.slots) for (const sound of slot.sounds) mine.index.set(`${sound.game} ${sound.id}${slot.drum ? ' ' + (sound.every ? '*' : sound.key) : ''}`, { slot, sound }); }
+  const at = `${g.key} ${v.id}`; return key !== undefined && (mine.index.get(`${at} ${key}`) || mine.index.get(at + ' *')) || mine.index.get(at);
+}
+const findPlace = (v, key) => { const p = placeOf(v, key); return p && (p.slot.drum ? { drum: p.slot.program } : { bank: p.slot.bank, program: p.slot.program, shift: p.sound.shift }); };
+const placeName = v => { const p = placeOf(v); if (p) return p.slot.bank ? `${bankName(p.slot.bank)} ${p.slot.program}` : `${p.slot.program} ${PATCHES[p.slot.program]}`; return mine.slots.some(s => s.drum && s.sounds.some(o => o.game === game.key && o.id === v.id)) ? 'Drum kit' : ''; };
+
+// Finds a game's instruments again if a newer version of the page has numbered them differently.
+function link(g) {
+  const ids = new Map(g.all.filter(x => x.zones).map(v => [v.id, v])), marks = new Map();
+  for (const slot of mine.slots) for (const s of slot.sounds) if (s.game === g.key) {
+    const v = ids.get(s.id); if (v && exactMark(v) === s.mark) continue;
+    if (!marks.size) for (const v of ids.values()) if (!marks.has(exactMark(v))) marks.set(exactMark(v), v);
+    if (marks.has(s.mark)) s.id = marks.get(s.mark).id;
+  }
+  mine.index = null;
+}
+// How often the music plays each key of each instrument.
+function usage(g = game) {
+  if (g.usage) return g.usage; g.usage = new Map();
+  for (const { seq, bank: b, music } of g.songs) if (b && music) {
+    b.by ??= new Map(b.instruments.map(v => [v.program, v]));
+    for (const { events } of seq.tracks) { let v = b.by.get(0); for (const e of events) if (e.k === 'prog') v = b.by.get(e.v); else if (e.k === 'on' && v) { if (!g.usage.has(v)) g.usage.set(v, new Map()); const m = g.usage.get(v); m.set(e.key, (m.get(e.key) || 0) + 1); } }
+  }
+  return g.usage;
+}
+const loose = v => v.loose ??= looseMark(v);
+// Instruments the music needs that have no place yet, one from each set of matching sounds.
+function todo() {
+  const seen = new Map();
+  for (const [v, keys] of usage()) if ([...keys.keys()].some(k => !placeOf(v, k))) { if (seen.has(loose(v))) seen.get(loose(v)).n++; else seen.set(loose(v), { v, n: 1 }); }
+  return [...seen.values()];
+}
+const matching = v => game.banks.flatMap(b => b.instruments).filter(m => m !== v && loose(m) === loose(v));
+
+function unplace(test) {
+  mine.slots = mine.slots.filter(slot => { const now = slot.sound; slot.sounds = slot.sounds.filter(s => !test(s, slot)); slot.pick = Math.max(0, slot.sounds.indexOf(now)); return slot.sounds.length; });
+  mine.index = null;
+}
+function put(b, program, v, more) {
   // Decoded now, so the whole game doesn't have to stay in memory.
   for (const z of v.zones) if (z.sample.data) z.sample.decode = null;
-  mine.instruments.push({ program, name: v.name, was: v.name, kind: v.kind, zones: v.zones, used: true }); sortMine(); mineChanged();
-  say(`Added ${v.name} to ${mine.name} as patch ${program}.`);
+  const sound = { game: game.key, title: game.title, id: v.id, mark: exactMark(v), name: v.name, kind: v.kind, zones: v.zones, shift: 0, ...more };
+  if (b === KIT) sound.zones = v.zones.filter(z => sound.key >= z.lo && sound.key <= z.hi);
+  let slot = slotAt(b, program); if (slot) slot.sounds.push(sound); else mine.slots.push(slot = new Slot({ bank: b, program, sounds: [sound] }));
+  mine.index = null; return slot;
+}
+const from1 = v => s => s.game === game.key && s.id === v.id;
+$('place').onchange = () => {
+  const v = picked, to = $('place').value, all = [v, ...($('match').checked ? matching(v) : [])], was = placeOf(v)?.sound.shift || 0;
+  let [b, p] = to.replace('new:', '').split(':').map(Number); if (to.startsWith('new:')) p = freeIn(b);
+  if (to && p === undefined) { offer(v); return say(`${bankName(b)} is full. It holds 128 patches.`); }
+  const there = to && slotAt(b, p); let slot;
+  for (const m of all) { unplace((s, slot) => !slot.drum && from1(m)(s)); if (to) slot = put(b, p, m, { shift: was + offset(v, m) }); }
+  placed(); if (!to) return say(`${v.name} is no longer in ${mine.name}.`);
+  const others = all.length > 1 ? ` and ${plural(all.length - 1, 'matching sound')}` : '';
+  say(`Put ${v.name}${others} in ${bankName(b)}, patch ${p}.${there && slot.sound.mark !== exactMark(v) ? ` That patch already plays ${slot.sound.name}. Open ${mine.name} to choose which one it uses.` : ''}`);
 };
-const sortMine = () => mine.instruments.sort((a, b) => a.program - b.program);
+function addDrum(v, key, drum, every) {
+  if (!v.zones.some(z => key >= z.lo && key <= z.hi)) return 0;
+  let n = 0; const mark = k => v2 => v2.zones.find(z => k >= z.lo && k <= z.hi)?.sample.mark, sound = mark(key)(v);
+  for (const m of [v, ...($('match').checked ? matching(v) : [])]) {
+    const k = key + offset(v, m); if (k < 0 || k > 127 || mark(k)(m) !== sound) continue;
+    unplace((s, slot) => slot.drum && from1(m)(s) && (every ? s.every : !s.every && s.key === k)); put(KIT, drum, m, { key: k, every }); n++;
+  }
+  return n;
+}
+$('add-drum').onclick = () => {
+  const v = picked, key = +$('from-key').value, drum = +$('to-drum').value, before = slotAt(KIT, drum), every = $('every').checked;
+  if (!addDrum(v, key, drum, every)) return say(`${v.name} has no sound on ${noteName(key)}.`);
+  placed(); say(`${every ? `Every key of ${v.name}` : `${noteName(key)} of ${v.name}`} is now ${drumName(drum)} (${noteName(drum)}).${before && before.sound.id !== v.id ? ` That drum already plays ${before.sound.name}. Open ${mine.name} to choose which one it uses.` : ''}`);
+};
+$('add-kit').onclick = () => {
+  const v = picked, keys = [...new Set(v.zones.flatMap(z => z.hi - z.lo < 12 ? Array.from({ length: z.hi - z.lo + 1 }, (_, i) => z.lo + i) : []))]; let n = 0;
+  for (const k of keys) if (addDrum(v, k, k, false)) n++;
+  placed(); say(`Added ${plural(n, 'drum')} on the same keys. Check them against the standard drum names, because games don’t always follow them.`);
+};
+// Shows a change to what is placed where, without losing your spot.
+function placed() { edited(); const s = $('files').scrollTop; tree(); $('files').scrollTop = s; for (const v of listed) v.el.lastChild.replaceWith(whereTo(v)); offer(picked); buttons(); }
+const whereTo = v => { const n = bank === mine ? '' : placeName(v), e = make('small', n && `→ ${n}`, 'to'); e.hidden = !n; return e; };
+
+const group = (label, options) => { const g = document.createElement('optgroup'); g.label = label; g.append(...options); return g; };
+const drumOptions = () => { const o = k => new Option(`${noteName(k)} ${drumName(k)}${slotAt(KIT, k) ? ', filled' : ''}`, k), all = [...Array(128).keys()]; return [group('Standard drums', all.filter(isDrum).map(o)), group('Other keys', all.filter(k => !isDrum(k)).map(o))]; };
+const patchOptions = text => FAMILIES.map((f, i) => group(f, Array.from({ length: 8 }, (_, j) => new Option(`${i * 8 + j} ${PATCHES[i * 8 + j]}${text(i * 8 + j)}`, `0:${i * 8 + j}`))));
+// Fills in the menus for the chosen instrument.
+function offer(v) {
+  const own = bank === mine, left = game.key ? todo() : [];
+  $('tool').hidden = !v; $('place-box').hidden = $('drum-box').hidden = !v || own; $('own-box').hidden = !v || !own;
+  $('next').hidden = !left.length || !mine.slots.length; $('next').textContent = `Next to place (${left.length} left)`;
+  if (!v) return;
+  if (!own) {
+    const at = placeOf(v), extra = BANKS.filter(([b]) => b && b !== KIT), match = matching(v);
+    $('place').replaceChildren(new Option('Not in it yet', ''), ...patchOptions(p => slotAt(0, p) ? ', filled' : ''),
+      ...extra.map(([b, n]) => group(n, [new Option(`New patch in ${n}`, `new:${b}`), ...mine.slots.filter(s => s.bank === b).sort((x, y) => x.program - y.program).map(s => new Option(`${s.program} ${s.name}`, `${b}:${s.program}`))])));
+    $('place').value = at && !at.slot.drum ? `${at.slot.bank}:${at.slot.program}` : '';
+    $('match-box').hidden = !match.length; $('match-text').textContent = match.length === 1 ? 'Also place 1 matching sound' : `Also place ${match.length} matching sounds`;
+    const keys = usage().get(v) || new Map();
+    $('from-key').replaceChildren(...Array.from({ length: 128 }, (_, k) => new Option(noteName(k) + (keys.has(k) ? `, played ${keys.get(k).toLocaleString('en-AU')} times`.replace('played 1 times', 'played once') : ''), k)));
+    const busiest = [...keys].sort((a, b) => b[1] - a[1])[0]?.[0]; setFrom(v.kind === 'Drum kit' ? lastZone?.lo ?? 36 : busiest ?? 60);
+    $('every').checked = v.kind !== 'Drum kit'; $('add-kit').hidden = v.kind !== 'Drum kit'; return;
+  }
+  const sets = soundSets(v);
+  $('sound').replaceChildren(...sets.map(l => new Option(`${l[0].name}${v.drum ? ` ${noteName(l[0].key)}` : ''}, ${l[0].title}${l.length > 1 ? ` (${l.length} the same)` : ''}`, v.sounds.indexOf(l[0]))));
+  $('sound').value = v.sounds.indexOf(sets.find(l => l.includes(v.sound))[0]); $('sound').disabled = sets.length < 2; $('drop').hidden = sets.length < 2;
+  $('remove').textContent = v.drum ? 'Remove drum' : 'Remove patch'; $('pitch-box').hidden = $('octave').hidden = v.drum; $('pitch').value = v.sound.shift;
+  const swap = (b, p) => { const o = slotAt(b, p); return o && o !== v ? `, swap with ${o.name}` : ''; };
+  if (v.drum) $('patch').replaceChildren(...drumOptions().map(g => { for (const o of g.children) { o.text = o.text.replace(', filled', '') + swap(KIT, +o.value); o.value = `${KIT}:${o.value}`; } return g; }));
+  else $('patch').replaceChildren(...patchOptions(p => swap(0, p)), ...BANKS.filter(([b]) => b && b !== KIT).map(([b, n]) => group(n, b === v.bank ? Array.from({ length: 128 }, (_, p) => new Option(`${n} ${p}${swap(b, p)}`, `${b}:${p}`)) : [new Option(`Move to ${n}`, `new:${b}`)])));
+  $('patch').value = `${v.bank}:${v.program}`;
+}
+function setFrom(k) { $('from-key').value = k; $('to-drum').replaceChildren(...drumOptions()); $('to-drum').value = picked?.kind === 'Drum kit' && isDrum(k) ? k : 36; }
+// Sounds that are exactly the same are offered once.
+function soundSets(v) { const m = new Map(); for (const s of v.sounds) { const k = `${s.mark} ${s.key} ${s.shift}`; if (!m.has(k)) m.set(k, []); m.get(k).push(s); } return [...m.values()]; }
+const current = v => soundSets(v).find(l => l.includes(v.sound));
+function ownChanged(v, text) { edited(); mine.show = v ? v.bank : mine.show; tree(); choose(mineRow, v); say(text); }
+$('sound').onchange = () => { const v = picked; v.pick = +$('sound').value; ownChanged(v, `${v.name} now plays ${v.sound.name}.`); };
+$('pitch').append(...Array.from({ length: 73 }, (_, i) => { const n = 36 - i, o = Math.abs(n / 12); return new Option(n ? `${n > 0 ? '+' : '−'}${Math.abs(n)}${n % 12 ? '' : ` (${n > 0 ? 'up' : 'down'} ${o} octave${o > 1 ? 's' : ''})`}` : 'As in the game', n); }));
+$('pitch').onchange = () => { const v = picked, n = +$('pitch').value; for (const s of current(v)) s.shift = n; ownChanged(v, 'Pitch changed. Rebuilt MIDI files allow for it, so songs still play the right notes.'); };
+$('octave').onclick = () => {
+  const v = picked, z = v.sound.zones.find(z => z.lo <= 60 && z.hi >= 60) || v.sound.zones[0], s = z.sample, d = s.data, n = s.loop ? Math.max(d.length, Math.round(s.rate)) : d.length;
+  const x = Float32Array.from({ length: n }, (_, i) => d[i < d.length ? i : s.ls + (i - s.ls) % (s.le - s.ls)] / 32768), heard = z.scale === 100 && detect(x, s.rate, 0, n);
+  const off = heard ? z.root - z.cents / 100 - heard.key - heard.cents / 100 : NaN, to = Math.round(off / 12) * 12;
+  if (!(Math.abs(off - to) < 1.5) || Math.abs(to) > 36) return say('No clear octave found. Compare it by ear, and set the pitch yourself.');
+  if (to === v.sound.shift) return say('The octave already looks right.');
+  for (const s of current(v)) s.shift = to; ownChanged(v, 'Octave set from the sound itself. Check it by ear.');
+};
+$('drop').onclick = () => { const v = picked, gone = new Set(current(v)); unplace(s => gone.has(s)); ownChanged(v, `Removed ${[...gone][0].name} from ${v.name}.`); };
 $('remove').onclick = () => {
-  const at = mine.instruments.indexOf(picked), [gone] = mine.instruments.splice(at, 1); mineChanged();
-  choose(mineRow, mine.instruments[Math.min(at, mine.instruments.length - 1)]); $('added').textContent = `Removed ${gone.name}.`;
+  const list = mine.instruments, at = list.indexOf(picked), gone = picked; mine.slots = mine.slots.filter(s => s !== gone); mine.index = null;
+  ownChanged(list[at + 1] || list[at - 1], `Removed ${gone.name}.`);
 };
 $('patch').onchange = () => {
-  const v = picked, to = +$('patch').value, other = mine.instruments.find(i => i.program === to);
-  if (other) other.program = v.program; v.program = to; sortMine(); mineChanged(); choose(mineRow, v);
+  const v = picked, to = $('patch').value; let [b, p] = to.replace('new:', '').split(':').map(Number); if (to.startsWith('new:')) p = freeIn(b);
+  if (p === undefined) { offer(v); return say(`${bankName(b)} is full. It holds 128 patches.`); }
+  const other = slotAt(b, p), move = (s, b, p) => { const own = s.name !== s.was; s.bank = b; s.program = p; s.was = s.usual; if (!own) s.name = s.was; };
+  if (other) move(other, v.bank, v.program); move(v, b, p); mine.index = null; ownChanged(v, `Moved to ${bankName(b)}, ${v.drum ? noteName(p) : `patch ${p}`}.`);
 };
-addEventListener('beforeunload', e => { if (mine.unsaved) { e.preventDefault(); e.returnValue = true; } });       // older browsers need both
+$('next').onclick = () => { const v = todo()[0]?.v; if (v) { choose({ kind: 'bank', item: v.home, open: v }); say(''); } };
+$('banks').append(...BANKS.map(([b, n]) => { const l = make('label'), i = document.createElement('input'); i.type = 'radio'; i.name = 'own-bank'; i.value = b; i.onchange = () => { mine.show = b; choose(mineRow); }; l.append(i, make('span', n)); return l; }));
+$('fill').onchange = () => { mine.fill = $('fill').checked; edited(); };
+
+function ownPresets() {
+  const list = mine.slots.filter(s => !s.drum).map(s => ({ bank: s.bank, program: s.program, name: s.name, zones: s.zones })), drums = kit();
+  return [...(mine.fill ? fillGaps(list) : list), ...(drums.length ? [{ bank: KIT, program: 0, name: 'Drum kit', zones: drums }] : [])];
+}
+// Songs rewritten to play your soundfont. lost collects what had to be left out.
+function ownMIDI(s, lost) {
+  const { song, missing, crowded } = refit(s.seq, s.bank, findPlace); lost.crowded += crowded;
+  for (const [v, n] of missing) { lost.notes += n; lost.from.add(v ? loose(v) : s); }
+  return writeMIDI(song, s.name, new Map(mine.slots.filter(s => !s.drum).map(s => [s.bank << 7 | s.program, s.name])));
+}
+const nothingLost = () => ({ notes: 0, crowded: 0, from: new Set() });
+const lostText = l => (l.notes ? ` ${plural(l.notes, 'note')} from ${plural(l.from.size, 'instrument')} not in your soundfont yet ${l.notes === 1 ? 'was' : 'were'} left out.` : '') + (l.crowded ? ` ${plural(l.crowded, 'note')} didn’t fit, because a MIDI file has only 15 channels for tunes.` : '');
+$('take-own').onclick = () => { const s = chosen.item, lost = nothingLost(); keep(() => [ownMIDI(s, lost)], safe(`${game.title} ${s.name} for ${mine.name}`) + '.mid', () => lostText(lost)); };
+// The same song and sounds as in the download, for playing on the page.
+function ownSong(s) {
+  const { song } = refit(s.seq, s.bank, findPlace), at = KIT << 7;
+  for (const t of song.tracks) if (t.drum) t.events = t.events.map(e => e.k === 'prog' ? { ...e, v: at } : e);
+  return [song, new Map([...mine.slots.filter(s => !s.drum).map(s => [s.bank << 7 | s.program, s]), [at, { zones: kit() }]])];
+}
+$('own-play').onchange = () => { audio.stopSong(); progress(); };
+$('take-mine').onclick = () => {
+  const lost = nothingLost(), name = unique();
+  keep(async () => {
+    const songs = game.songs.filter(s => s.music), files = [{ name: safe(mine.name) + '.sf2', parts: writeSF2(mine.name, ownPresets()) }];
+    for (const [i, s] of songs.entries()) { files.push({ name: `Songs/${name(s.name)}.mid`, parts: [ownMIDI(s, lost)] }); if (i % 20 === 19) await new Promise(r => setTimeout(r)); }
+    return writeZIP(files);
+  }, safe(`${game.title} music for ${mine.name}`) + '.zip', () => lostText(lost));
+};
+
+/* Workspaces */
+let saveTimer = 0, saving = Promise.resolve(), known = false;          // known: this workspace has been kept before
+const LAST = 'soundfont-last-workspace';
+// Shows the workspace's name and size in the file browser.
+function label() {
+  const n = mine.slots.filter(s => !s.drum).length, d = mine.slots.length - n;
+  $('mine').firstChild.textContent = mine.name; $('mine').lastChild.textContent = [n && (n === 1 ? '1 patch' : `${n} patches`), d && plural(d, 'drum')].filter(Boolean).join(', ') || 'Empty';
+}
+function edited() {                 // something in the workspace changed
+  mine.index = null; label(); if (!mine.slots.length && !known) return;
+  mine.unsaved = true; $('ws-state').textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500);
+}
+const gameNames = () => { const out = {}; for (const k of new Set([game.key, ...mine.slots.flatMap(s => s.sounds.map(o => o.game))])) try { const v = k && JSON.parse(localStorage.getItem(k)); if (v) out[k] = v; } catch { /* no names kept */ } return out; };
+function saveNow() {
+  clearTimeout(saveTimer); if (!mine.unsaved) return saving;
+  mine.id ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8); const id = mine.id, data = pack(mine, gameNames()); mine.unsaved = false;
+  return saving = saving.then(() => store(data)).then(() => { known = true; try { localStorage.setItem(LAST, id); } catch { /* opens the newest instead */ } if (mine.id === id && !mine.unsaved) $('ws-state').textContent = 'Saved in this browser.'; return works(); })
+    .catch(e => { console.warn(e); if (mine.id === id) { mine.unsaved = true; $('ws-state').textContent = 'This browser couldn’t save your workspace. Save it to a file before you leave.'; } });
+}
+async function works() { const all = await stored().catch(() => []); if (!all.some(w => w.id === mine.id)) all.unshift({ id: mine.id, name: mine.name }); $('ws').replaceChildren(...all.map(w => new Option(w.id === mine.id ? mine.name : w.name, w.id))); $('ws').value = mine.id; return all; }
+const newName = async name => { const taken = new Set((await stored().catch(() => [])).map(w => w.name)); let n = name, i = 2; while (taken.has(n)) n = `${name} ${i++}`; return n; };
+function useWork(w) {
+  clearTimeout(saveTimer); Object.assign(mine, { id: w.id, name: w.name, fill: w.fill, slots: w.slots.map(s => new Slot(s)), unsaved: false }); $('fill').checked = mine.fill;
+  mine.show = [mine.show, ...BANKS.map(b => b[0])].find(b => mine.slots.some(s => s.bank === b)) ?? 0;
+  link(game); label(); $('ws-state').textContent = ''; tree(); choose(mineRow);
+}
+async function openWork(w) {
+  await saveNow(); w.id = ''; w.name = await newName(w.name);
+  for (const [k, v] of Object.entries(w.names)) try { localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), ...v })); } catch { /* names are a bonus */ }
+  const names = w.names[game.key]; if (names) for (const x of game.all) if (names[x.id]) setName(x, names[x.id]);
+  known = false; useWork(w); show('game'); edited(); await saveNow();
+}
+$('ws').onchange = async () => { const id = $('ws').value; await saveNow(); try { const w = await fetchStored(id); if (w) { known = true; useWork(w); localStorage.setItem(LAST, id); $('ws-state').textContent = 'Saved in this browser.'; } } catch (e) { $('ws-state').textContent = e.message; } works(); };
+$('ws-new').onclick = async () => { await saveNow(); known = false; useWork({ id: '', name: await newName('My soundfont'), fill: false, slots: [] }); works(); $('ws-state').textContent = 'New workspace. It’s saved once you add something.'; };
+$('ws-save').onclick = () => keep(() => toFile(pack(mine, gameNames())), safe(`${mine.name} workspace`) + '.zip').then(ok => { if (ok) { $('ws-state').textContent = 'Saved to a file. Open that file here to carry on, in any browser.'; } });
+let sure = 0;
+$('ws-delete').onclick = async () => {
+  const b = $('ws-delete'); if (!sure) { b.textContent = 'Delete for good?'; sure = setTimeout(() => { sure = 0; b.textContent = 'Delete'; }, 4000); return; }
+  clearTimeout(sure); sure = 0; b.textContent = 'Delete'; const gone = mine.name; clearTimeout(saveTimer); mine.unsaved = false; await saving; if (mine.id) await forget(mine.id).catch(() => {});
+  known = false; const [next] = await stored().catch(() => []), w = next && await fetchStored(next.id).catch(() => null); known = !!w;
+  useWork(w || { id: '', name: 'My soundfont', fill: false, slots: [] }); works(); $('ws-state').textContent = `Deleted ${gone}.`;
+};
+// Opens the workspace you used last.
+async function resume() {
+  try {
+    const all = await stored(); let id = null; try { id = localStorage.getItem(LAST); } catch { /* use the newest */ }
+    const w = all.length && await fetchStored((all.find(w => w.id === id) || all[0]).id);
+    if (w && !mine.slots.length) { known = true; const at = chosen; useWork(w); if (at && at !== mineRow) choose(at); $('ws-state').textContent = 'Saved in this browser.'; }
+  } catch (e) { console.warn(e); $('ws-state').textContent = 'This browser can’t keep workspaces. Save yours to a file before you leave.'; }
+  works();
+}
+addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+addEventListener('beforeunload', e => { if (mine.unsaved && mine.slots.length) { saveNow(); e.preventDefault(); e.returnValue = true; } });       // older browsers need both
 
 /* Extracting sounds */
 // One WAV for each sample, with its loop and the key it was recorded at. Drum pads sit on any key, so they get middle C.
@@ -280,12 +508,13 @@ $('wav').onclick = () => {
   const v = picked;
   if (samplesIn(v) > 1) keep(async () => writeZIP(await wavFiles([v])), from(v.name) + ' samples.zip'); else keep(() => wavOf(v.zones[0]), from(v.name) + '.wav');
 };
-$('wavs').onclick = () => { const list = visible(bank); keep(async () => writeZIP(await wavFiles(list)), from(bank.name) + ' samples.zip'); };
+$('wavs').onclick = () => { const list = bank === mine ? mine.slots : visible(bank); keep(async () => writeZIP(await wavFiles(list)), from(bank.name) + ' samples.zip'); };
 const samplesIn = v => new Set(v.zones.map(z => z.sample)).size;
 
 const visible = b => b.instruments.filter(i => i.used || $('unused').checked);
 
 /* The file browser */
+const toPlace = { name: 'Still to place', open: false };
 let chosen = null, drawn = [], listed = [];
 function tree() {
   drawn = [];
@@ -298,6 +527,8 @@ function tree() {
   const rank = n => n === find ? 0 : n.startsWith(find) || n.endsWith(find) ? 1 : 2;
   inside.sort((a, b) => rank(nameOf(a).toLowerCase()) - rank(nameOf(b).toLowerCase()));
   const extra = inside.length ? [{ name: 'Instruments and samples', rows: inside.slice(0, 200), all: inside.length, found: true }] : [];
+  const left = find || !mine.slots.length || !game.key ? [] : todo();
+  if (left.length) extra.push(Object.assign(toPlace, { rows: left.map(({ v, n }) => ({ kind: 'bank', item: v.home, open: v, about: n > 1 ? `in ${n} banks` : v.home.name })) }));
   $('files').replaceChildren(...extra.concat(game.folders).flatMap((f, i) => {
     const rows = find && !f.found ? f.rows.filter(r => has(r.item)) : f.rows;
     if (!rows.length) return [];
@@ -310,7 +541,7 @@ function tree() {
     }), ...(all > rows.length ? [make('li', 'Type more of the name to narrow this down.', 'more')] : [])); };
     d.append(head, list); d.ontoggle = () => { if (!find) f.open = d.open; fill(); }; d.open = find ? true : !!f.open; fill();
     return [d];
-  }), ...(hits ? [] : [make('p', 'Nothing by that name.')]));
+  }), ...(hits ? [] : [make('p', game.key ? 'Nothing by that name.' : 'Open a game to see its songs and instruments here.')]));
 }
 const mark = r => { if (r.el) { if (r === chosen || chosen && r.item === chosen.item && r.open === chosen.open) r.el.setAttribute('aria-current', 'true'); else r.el.removeAttribute('aria-current'); } };
 $('search').oninput = tree;
@@ -326,7 +557,8 @@ function choose(r, open = r.open) {
     const { seq } = item; if (bank) list = bank.instruments.filter(i => seq.programs.has(i.program));
     about = `${time(seq.seconds)}, ${plural(seq.tracks.length, 'track')}, ${plural(seq.notes, 'note')}${seq.loop ? ', loops' : ''}. ${bank ? `Uses the bank ${bank.name}.` : 'Its instruments are missing from the game file.'}`;
   } else if (stream) about = `${time(item.seconds)}, recorded audio. There are no separate notes or instruments in it.`;
-  else if (bank === mine) about = list.length ? 'Choose a patch number, a new name or Remove for each instrument, then download it below.' : 'Nothing here yet. Choose an instrument from any song or bank, then “Add to my soundfont”. You can mix instruments from different games.';
+  else if (bank === mine) about = { 0: `${list.length} of 128 General MIDI patches filled.`, [KIT]: `${list.filter(s => isDrum(s.program)).length} of 47 standard drums filled. Each key is a different drum.`, 1: 'For drums that stand alone, outside the main kit.', 2: 'For sounds with no General MIDI equivalent.', 3: 'For loops and phrases.' }[mine.show]
+    + (list.length ? '' : ' Choose an instrument from any song or bank, then pick its place under “My soundfont”. You can mix instruments from different games.');
   else about = bank.songs?.length ? `${plural(list.length, 'instrument')}, used by ${bank.songs.length === 1 ? '1 song or effect' : `${bank.songs.length} songs or effects`}:` : game.archives.includes(bank) ? `${plural(list.length, 'sample')}, including any that no instrument uses.` : 'No song in the game uses this bank.';
   $('item-about').textContent = (item !== mine && item.name !== item.was ? `Called ${item.was} in the game. ` : '') + about;
   // Links from a bank to the songs that use it.
@@ -334,6 +566,8 @@ function choose(r, open = r.open) {
   $('item-uses').replaceChildren(...uses.slice(0, 8).map(s => { const b = make('button', s.name); b.onclick = () => reveal(s); return b; }), ...(uses.length > 8 ? [make('span', `and ${uses.length - 8} more`)] : []));
   $('item-uses').hidden = !uses.length;
   $('player').hidden = kind === 'bank'; $('take').textContent = stream ? 'Download WAV' : bank ? 'Download song .zip' : 'Download MIDI';
+  $('own-play-box').hidden = $('take-own').hidden = !song || !bank || !mine.slots.length; $('mine-box').hidden = $('mine-out').hidden = bank !== mine;
+  if (bank === mine) { for (const i of $('banks').querySelectorAll('input')) i.checked = +i.value === mine.show; list.sort((a, b) => a.program - b.program); $('take-mine').disabled = !mine.slots.length || !game.songs.some(s => s.music); }
   $('take-all').hidden = !song || game.folders[0].name !== 'Music'; $('midi-tip').hidden = !song || !bank;
   $('unused-box').hidden = kind !== 'bank' || !bank.instruments.some(i => !i.used);
   $('list-name').textContent = song && list.length ? 'Instruments in this song' : ''; progress();
@@ -342,7 +576,7 @@ function choose(r, open = r.open) {
   $('instruments').replaceChildren(...list.map(v => {
     const el = make('button'), c = samplesIn(v);
     el.setAttribute('role', 'option');
-    el.append(make('b', v.name), make('small', `Patch ${v.program}, ${v.kind.toLowerCase()}${c > 1 ? ` of ${c}` : ''}`));
+    el.append(make('b', v.name), make('small', bank === mine ? `${v.drum ? noteName(v.program) : `Patch ${v.program}`}, ${soundSets(v).length > 1 ? `1 of ${soundSets(v).length} sounds` : v.sound.name}` : `Patch ${v.program}, ${v.kind.toLowerCase()}${c > 1 ? ` of ${c}` : ''}`), whereTo(v));
     el.onclick = () => pick(v); el.ondblclick = renameSound; v.el = el; return el;
   }));
   $('instruments').scrollTop = 0;
@@ -353,19 +587,15 @@ function reveal(s) {
   const f = game.folders.find(f => f.rows.some(r => r.item === s)), r = f.rows.find(r => r.item === s);
   $('search').value = ''; f.open = true; tree(); choose(r); r.el?.scrollIntoView({ block: 'nearest' });
 }
+// A drum in your own soundfont is shown with the rest of its kit.
+const zonesOf = v => !v ? [] : v.drum ? kit() : v.zones;
+function frame(v) { const drums = v.drum || v.kind === 'Drum kit'; centre(v.drum ? v.program : drums ? (v.zones.some(z => z.lo >= 36 && z.lo < 60) ? 36 : v.zones[0].lo) : 60, drums); }
 function pick(v) {
-  audio.stopAll(); picked = v; zones = v ? v.zones : []; lastZone = zones[0] || null;
+  audio.stopAll(); picked = v;
+  if (tab === 'game') { zones = zonesOf(v); lastZone = v ? v.zones[0] : null; if (v) frame(v); }
   for (const el of $('instruments').children) el.setAttribute('aria-selected', !!v && el === v.el);
-  if (v) { const drums = v.kind === 'Drum kit'; centre(drums ? (v.zones.some(z => z.lo >= 36 && z.lo < 60) ? 36 : v.zones[0].lo) : 60, drums); }
-  $('tool').hidden = !v;
-  if (v) {
-    const own = bank === mine; $('inst-name').value = v.name; $('wav').textContent = samplesIn(v) > 1 ? 'Download .wav files' : 'Download .wav';
-    $('add').hidden = own; $('remove').hidden = $('patch-box').hidden = !own; $('added').textContent = '';
-    if (own) {
-      const used = new Map(mine.instruments.map(i => [i.program, i.name]));
-      $('patch').replaceChildren(...Array.from({ length: 128 }, (_, n) => new Option(n === v.program || !used.has(n) ? n : `${n}, swap with ${used.get(n)}`, n))); $('patch').value = v.program;
-    }
-  }
+  offer(v); say('');
+  if (v) { $('inst-name').value = v.name; $('wav').textContent = samplesIn(v) > 1 ? 'Download .wav files' : 'Download .wav'; }
   drawKeys(); buttons(); hint();
 }
 $('unused').onchange = () => { choose(chosen); };
@@ -373,6 +603,7 @@ $('unused').onchange = () => { choose(chosen); };
 // Explains the chosen instrument, or names the sample behind the last key played.
 function hint(k) {
   const v = tab === 'game' && picked, c = v ? samplesIn(v) : 0;
+  if (v && v.drum) { $('hint').textContent = k !== undefined && slotAt(KIT, k) ? `${noteName(k)} plays ${slotAt(KIT, k).name}.` : 'Your drum kit: each key plays its own drum. MIDI files play it on channel 10.'; return; }
   $('hint').textContent = c > 1 && k !== undefined ? `${noteName(k)} plays ${lastZone.sample.name}.`
     : c > 1 ? (v.kind === 'Drum kit' ? 'A drum kit: each key plays its own sound.' : `A multi-sample instrument: ${c} samples share the keyboard, each covering its own range of keys.`) + ' Play a key to see its sample.'
       : 'Each key shows the sound as it will play: low notes run longer, high notes shorter.';
@@ -391,6 +622,7 @@ $('play').onclick = () => {
   if (audio.songTime()) return audio.stopSong();
   const { kind, item } = chosen;
   if (kind === 'stream') audio.playRecording(item.pcm ||= item.decode(), item.rate, progress);
+  else if (!$('own-play-box').hidden && $('own-play').checked) audio.playSong(...ownSong(item), clock(item.seq), progress);
   else audio.playSong(item.seq, new Map((item.bank?.instruments || []).map(i => [i.program, i])), clock(item.seq), progress);
   progress();
 };
@@ -462,8 +694,8 @@ function show(t) {
   for (const k of ['sample', 'game']) {
     const on = k === t; $('tab-' + k).setAttribute('aria-selected', on); $('tab-' + k).tabIndex = on ? 0 : -1; $('view-' + k).hidden = !on;
   }
-  zones = t === 'sample' ? buildSample() : picked ? picked.zones : [];
-  lastZone = zones[0] || null;             // a key played on the other tab doesn't count here
+  zones = t === 'sample' ? buildSample() : zonesOf(picked);
+  lastZone = (t === 'game' ? picked?.zones[0] : zones[0]) || null; if (t === 'game' && picked) frame(picked);             // a key played on the other tab doesn't count here
   $('status').textContent = ''; drawWave(); drawKeys(); buttons(); hint();
 }
 for (const k of ['sample', 'game']) {
@@ -473,12 +705,13 @@ for (const k of ['sample', 'game']) {
 function buttons() {
   const g = tab === 'game';
   const stream = g && chosen?.kind === 'stream';
-  $('name-box').hidden = g; $('send').hidden = !g || !(lastZone || stream); $('save-all').hidden = !g || !game || game.banks.length < 2;
-  $('wavs').hidden = !g || chosen?.kind !== 'bank' || !visible(bank).length;
-  $('save').textContent = !g || bank === mine ? 'Download .sf2' : 'Download this bank .sf2'; $('save').disabled = g && (!bank || !visible(bank).length);
+  $('name-box').hidden = g; $('send').hidden = !g || !(lastZone || stream); $('save-all').hidden = !g || game.banks.length < 2;
+  const has = bank === mine ? mine.slots.length : bank && visible(bank).length;
+  $('wavs').hidden = !g || chosen?.kind !== 'bank' || !has;
+  $('save').textContent = !g || bank === mine ? 'Download .sf2' : 'Download this bank .sf2'; $('save').disabled = g && !has;
 }
 const take = (id, fn) => { $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) fn(f); }; };
-take('sample-file', openSound); take('game-file', openROM);
+take('sample-file', openSound); take('game-file', openROM); take('ws-file', openROM);
 
 let over = 0;
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drop'); clearTimeout(over); over = setTimeout(() => document.body.classList.remove('drop'), 200); });
@@ -555,7 +788,7 @@ function drawKeys() {
 }
 let tick = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-function on(k) { const z = zonesAt(k); if (z.length) { lastZone = z[0]; audio.start(k, z); drawKeys(); hint(k); } }
+function on(k) { const z = zonesAt(k); if (z.length) { lastZone = z[0]; audio.start(k, z); drawKeys(); hint(k); if (tab === 'game' && picked && !picked.drum && bank !== mine && $('drum-box').open) setFrom(k); } }
 function off(k) { audio.stop(k); drawKeys(); }
 const touch = new Map();
 const hit = e => {
@@ -592,13 +825,13 @@ const safe = s => s.replace(/[^\p{L}\p{N} _()+&%,'-]+/gu, '_').trim() || 'soundf
 const size = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB';
 
 // Builds a file, saves it and reports how that went. build returns the parts of a Blob.
-async function keep(build, file) {
+async function keep(build, file, note) {
   const s = $('status'); s.textContent = 'Building…';
   await new Promise(r => setTimeout(r, 30));
   try {
     const blob = new Blob(await build(), { type: 'application/octet-stream' });
     await saveFile(blob, file);
-    s.textContent = `Made ${file} (${size(blob.size)}).`;
+    s.textContent = `Made ${file} (${size(blob.size)}).${note ? note() : ''}`;
     return true;
   } catch (e) {
     console.error(e);
@@ -610,7 +843,7 @@ const presetsOf = (b, at) => visible(b).map(i => ({ bank: at + (i.program >> 7),
 
 $('save').onclick = () => {
   if (tab === 'sample') { const n = $('name').value.trim() || 'My sound'; zones = buildSample(); return save(n, [{ bank: 0, program: 0, name: n, zones }], n); }
-  if (bank === mine) return save(mine.name, presetsOf(mine, 0), mine.name).then(ok => { if (ok) mine.unsaved = false; });
+  if (bank === mine) return save(mine.name, ownPresets(), mine.name);
   save(`${game.title} ${bank.name}`, presetsOf(bank, 0), `${game.title} ${bank.name}`);
 };
 
@@ -627,3 +860,4 @@ document.fonts?.ready.then(drawKeys);
 loadSound(testTone(), 'Test pluck');
 info('sample-info', 'Test pluck', 'is loaded so you can try the keys. Open or drop in your own sound to replace it.');
 drawKeys(); buttons();
+useWork({ id: '', name: 'My soundfont', fill: false, slots: [] }); resume();

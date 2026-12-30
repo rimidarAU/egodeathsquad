@@ -22,6 +22,15 @@ export class Sample {
     }
     return this.pcm;
   }
+  // A mark that is the same for any two samples with the same sound in them.
+  get mark() {
+    if (!this.known) {
+      const d = this.pcm || this.decode(); let a = 0x811c9dc5, b = 0x1b873593;
+      for (let i = 0; i < d.length; i++) { a = Math.imul(a ^ d[i], 0x01000193); b = Math.imul(b + d[i] ^ b >>> 15, 0x85ebca6b); }
+      this.known = `${d.length}-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`;
+    }
+    return this.known;
+  }
 }
 
 // A playable instrument made of one plain sample.

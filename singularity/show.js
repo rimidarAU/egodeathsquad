@@ -176,6 +176,6 @@
   window.addEventListener('resize', chart);
   if (document.fonts) document.fonts.ready.then(chart);
 
-  window.Show = { go: go };                        // handy for testing from the console: Show.go(number, second)
   numbers(); tick(); setInterval(tick, 250); requestAnimationFrame(frame);
+  window.Show = { go: go };      // last, because late.js takes it to mean that everything worked
 })();

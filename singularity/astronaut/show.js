@@ -262,6 +262,6 @@
   window.addEventListener('resize', charts);
   if (document.fonts) document.fonts.ready.then(charts);
 
-  window.Show = { go: go, view: function () { return view; }, draw: draw, run: run, moment: moment, quiet: function () { seen = false; } };        // handy for testing from the console: Show.go(number, second)
   numbers(); tick(); setInterval(tick, 100); requestAnimationFrame(frame);
+  window.Show = { go: go, view: function () { return view; }, draw: draw, run: run, moment: moment, quiet: function () { seen = false; } };      // last, because late.js takes it to mean that everything worked
 })();

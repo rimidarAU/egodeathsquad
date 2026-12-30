@@ -1,6 +1,6 @@
-// Works out what a file is, unzips it if needed, and returns { title, system, banks, songs, streams, archives, loose }.
-import { readGBA } from './gba.js?v=7';
-import { readSDAT, readSTRM, findSDATs } from './nds.js?v=7';
+// Works out what a file is, unzips it if needed, and returns { title, size, system, banks, songs, streams, archives, loose }.
+import { readGBA } from './gba.js?v=8';
+import { readSDAT, readSTRM, findSDATs } from './nds.js?v=8';
 
 const LOGO = [0x24, 0xff, 0xae, 0x51];
 
@@ -20,7 +20,7 @@ export async function openGame(file, onProgress) {
     await new Promise(r => setTimeout(r));
     const game = readGBA(buf);
     if (!game.banks.length) throw new Error('No sounds found. This game probably uses its own sound system instead of Nintendo’s standard one.');
-    return { title: text(head, 0xa0) || base, base, system: 'GBA', ...game };
+    return { title: text(head, 0xa0) || base, size: blob.size, system: 'GBA', ...game };
   }
   const nds = LOGO.every((v, i) => head[0xc0 + i] === v) || ext === 'nds' || ext === 'srl';
   if (nds || starts(head, [0x53, 0x44, 0x41, 0x54])) {
@@ -37,7 +37,7 @@ export async function openGame(file, onProgress) {
     }
     if (!Object.values(all).some(l => l.length)) throw new Error(found.length ? 'This game has a sound archive, but nothing could be read from it.'
       : 'No sound archive found. This game probably uses its own sound system instead of Nintendo’s standard one.');
-    return { title: nds ? text(head, 0) || base : base, base, system: 'DS', ...all, loose: false };
+    return { title: nds ? text(head, 0) || base : base, size: blob.size, system: 'DS', ...all, loose: false };
   }
   throw new Error('That doesn’t look like a DS or GBA game. Open a .nds, .gba or .sdat file, or a zip that contains one.');
 }

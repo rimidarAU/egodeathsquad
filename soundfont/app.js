@@ -1,9 +1,9 @@
-import { writeSF2, noteName, speed, describe } from './sf2.js?v=7';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=7';
-import { openGame } from './open.js?v=7';
-import { writeMIDI, clock } from './seq.js?v=7';
-import { writeWAV, writeZIP } from './files.js?v=7';
-import * as audio from './audio.js?v=7';
+import { writeSF2, noteName, speed, describe } from './sf2.js?v=8';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=8';
+import { openGame } from './open.js?v=8';
+import { writeMIDI, clock } from './seq.js?v=8';
+import { writeWAV, writeZIP } from './files.js?v=8';
+import * as audio from './audio.js?v=8';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -145,11 +145,14 @@ const time = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const and = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0];
 
+let opening = 0;
 async function openROM(file) {
+  const turn = ++opening;                             // if another game is opened meanwhile, the last one wins
   show('game'); info('game-info', '', 'Looking for sounds…');
   try {
-    const g = await openGame(file, p => info('game-info', '', `Looking for sounds… ${Math.round(p * 100)}%`));
-    audio.stopSong(); game = g; recall(g, `soundfont:${g.title}:${file.size}`);
+    const g = await openGame(file, p => { if (turn === opening) info('game-info', '', `Looking for sounds… ${Math.round(p * 100)}%`); });
+    if (turn !== opening) return;
+    audio.stopSong(); game = g; recall(g, `soundfont:${g.title}:`, g.size, file.size);
     for (const b of g.banks) if (!b.instruments.some(i => i.used)) b.instruments.forEach(i => { i.used = true; });
     for (const s of g.songs) if (s.bank) (s.bank.songs ||= []).push(s);
     const music = g.songs.filter(s => s.music), row = (kind, about) => item => ({ kind, item, about: about(item) });
@@ -169,6 +172,7 @@ async function openROM(file) {
     $('search').value = ''; $('unused').checked = false; $('game').hidden = false; $('status').textContent = '';
     bank = picked = lastZone = null; g.folders[0].open = true; tree(); choose(g.folders[0].rows[0]);
   } catch (e) {
+    if (turn !== opening) return;
     info('game-info', '', (e instanceof Error && e.name === 'Error' ? e.message : 'Something went wrong while reading that file.') + (game ? ` ${game.title} is still open.` : ''), true);
     if (e.name !== 'Error') console.error(e);
   }
@@ -177,9 +181,10 @@ async function openROM(file) {
 
 /* Names */
 // Each thing that can be renamed has an id, so that new names can be found again when the same game is opened.
-function recall(g, key) {
+function recall(g, key, size, fileSize) {
   if (g.loose) { g.archives = g.banks; g.banks = []; }
-  g.key = key; try { g.names = JSON.parse(localStorage.getItem(key)) || {}; } catch { g.names = {}; }
+  // The size is the game's own, so a zip and its contents share names. Names were once kept under the zip's size.
+  g.key = key + size; try { g.names = JSON.parse(localStorage.getItem(g.key) || localStorage.getItem(key + fileSize)) || {}; } catch { g.names = {}; }
   const known = (x, id) => { x.id = id; x.was = x.name; };
   g.songs.forEach((s, i) => known(s, `song ${i}`)); g.streams.forEach((s, i) => known(s, `stream ${i}`));
   for (const [kind, list] of [['bank', g.banks], ['archive', g.archives]]) list.forEach((b, i) => { known(b, `${kind} ${i}`); for (const v of b.instruments) known(v, `${kind} ${i} ${v.program}`); });
@@ -292,16 +297,17 @@ function tree() {
   // Exact names first, then names that start or end with the search.
   const rank = n => n === find ? 0 : n.startsWith(find) || n.endsWith(find) ? 1 : 2;
   inside.sort((a, b) => rank(nameOf(a).toLowerCase()) - rank(nameOf(b).toLowerCase()));
-  const extra = inside.length ? [{ name: 'Instruments and samples', rows: inside.slice(0, 200), found: true }] : [];
+  const extra = inside.length ? [{ name: 'Instruments and samples', rows: inside.slice(0, 200), all: inside.length, found: true }] : [];
   $('files').replaceChildren(...extra.concat(game.folders).flatMap((f, i) => {
     const rows = find && !f.found ? f.rows.filter(r => has(r.item)) : f.rows;
     if (!rows.length) return [];
     hits += rows.length;
-    const d = make('details'), head = make('summary', f.name), list = make('ul'); head.append(make('small', rows.length.toLocaleString('en-AU')));
+    const d = make('details'), head = make('summary', f.name), list = make('ul'); const all = f.all || rows.length;
+    head.append(make('small', (all > rows.length ? `${rows.length} of ` : '') + all.toLocaleString('en-AU')));
     // Long folders are only filled in when they are opened.
     const fill = () => { if (d.open && !list.firstChild) list.append(...rows.map(r => {
       const li = make('li'), b = make('button', '', 'file'); b.append(make('span', nameOf(r)), make('small', r.about)); b.onclick = () => choose(r); b.ondblclick = () => renameRow(r); r.el = b; drawn.push(r); mark(r); li.append(b); return li;
-    })); };
+    }), ...(all > rows.length ? [make('li', 'Type more of the name to narrow this down.', 'more')] : [])); };
     d.append(head, list); d.ontoggle = () => { if (!find) f.open = d.open; fill(); }; d.open = find ? true : !!f.open; fill();
     return [d];
   }), ...(hits ? [] : [make('p', 'Nothing by that name.')]));
@@ -478,7 +484,7 @@ addEventListener('dragover', e => { e.preventDefault(); document.body.classList.
 addEventListener('drop', e => {
   e.preventDefault(); document.body.classList.remove('drop');
   const f = e.dataTransfer.files[0]; if (!f) return;
-  /\.(nds|gba|srl|sdat|zip|7z|rar)$/i.test(f.name) || (tab === 'game' && !f.type.startsWith('audio/')) ? openROM(f) : openSound(f);
+  /\.(nds|gba|srl|sdat|zip|7z|rar)$/i.test(f.name) || (tab === 'game' && !f.type.startsWith('audio/') && !/\.(wav|mp3|ogg|opus|flac|m4a|aac|aiff?)$/i.test(f.name)) ? openROM(f) : openSound(f);
 });
 
 /* ---------- Keyboard ---------- */

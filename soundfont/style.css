@@ -68,7 +68,7 @@ nav { display: flex; flex-direction: column; gap: 8px; height: 420px; }
 #search { min-height: 44px; padding: 6px 12px; border: 0; border-radius: 8px; background: var(--glass); color: var(--key); }
 #search::placeholder { color: var(--soft); opacity: 1; }
 #files { flex: 1; min-height: 0; overflow-y: auto; border-radius: 8px; background: var(--glass); }
-#files > p { padding: 12px; color: var(--soft); }
+#files > p, .more { padding: 12px; color: var(--soft); }
 summary { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; background: #40306B; font-weight: 700; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::before { content: ''; flex: none; border: 5px solid transparent; border-left: 8px solid var(--signal); border-right: 0; }

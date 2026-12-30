@@ -1,15 +1,11 @@
 # KNN Opinion news trial. Reads the last hour's headlines and drafts a satirical script for a person to read.
 # It publishes nothing: its token can only read the repository, and drafts are kept as run artifacts for a week.
-# The hourly schedule takes effect only once this file is on main; until then it runs on pushes to the trial branch.
+# Switched off on 30 December 2026: it no longer runs by itself. To run it once, use "Run workflow" on the Actions page.
+# To bring the hourly run back, add under "on":  schedule:  - cron: '23 * * * *'
 name: KNN Opinion news trial
 
 on:
-  schedule:
-    - cron: '23 * * * *'
   workflow_dispatch:
-  push:
-    branches: [claude/knn24-correspondent]
-    paths: ['.github/opinion-news/**', '.github/workflows/opinion-news-trial.yml']
 
 permissions:
   contents: read

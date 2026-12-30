@@ -40,3 +40,7 @@ body.tv.idle .tv-bar { opacity: 0; pointer-events: none; }
 .tv-bar button:hover, .tv-bar a:hover { background: #fff; color: #000; }
 .tv-bar button:focus-visible, .tv-bar a:focus-visible { outline: 3px solid #35e0ff; outline-offset: 3px; }
 .tv-bar [hidden] { display: none; }
+
+/* shown with the start button, and gone once the broadcast starts */
+.stage .made { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); z-index: 30; padding: 8px 14px; background: #0a0a0b; color: #fff; font-size: 16px; white-space: nowrap; }
+.stage .start.done ~ .made { display: none; }

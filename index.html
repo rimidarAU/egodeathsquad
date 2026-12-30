@@ -24,6 +24,7 @@
   .status, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 12px 24px; color: var(--dim); }
   .status { border-bottom: 1px solid var(--line); }
   footer { border-top: 1px solid var(--line); }
+  .made { margin: 0; padding: 0 24px 12px; color: var(--dim); font-size: 12px; line-height: 1.5; }
   .status .live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--pink); }
   main { flex: 1; display: flex; flex-direction: column; background: var(--lime); color: var(--bg); padding: 24px 24px 20px; min-height: 260px; overflow: hidden; }
   .top { display: flex; justify-content: space-between; gap: 16px; }
@@ -35,7 +36,7 @@
   .bottom a:hover { text-decoration-color: var(--pink); }
   .bottom a:focus-visible { outline: 3px solid var(--bg); outline-offset: 2px; }
   .hazard { height: 12px; background: repeating-linear-gradient(-45deg, var(--lime) 0 14px, var(--bg) 14px 28px); }
-  @media (max-width: 720px) { .status, footer, main { padding-left: 16px; padding-right: 16px; } }
+  @media (max-width: 720px) { .status, footer, main, .made { padding-left: 16px; padding-right: 16px; } }
   @media (max-height: 480px) { main { min-height: 0; padding-top: 16px; padding-bottom: 14px; } h1 { padding-top: 12px; font-size: clamp(36px, min(12.5vw, 19vh), 170px); } }
 </style>
 </head>
@@ -52,6 +53,7 @@
   </main>
   <div class="hazard" aria-hidden="true"></div>
   <footer class="mono-label"><span>End of file</span><span>egodeathsquad.au///</span></footer>
+  <p class="made">Claude, an AI made by Anthropic, was involved in producing this website.</p>
 </div>
 </body>
 </html>

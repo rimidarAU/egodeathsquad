@@ -136,6 +136,7 @@ progress::-moz-progress-bar { background: var(--shell); }
 footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; padding: 36px var(--gut) 40px; background: var(--key); }
 h2 { margin: 0 0 6px; font-family: var(--wide); font-weight: 800; font-size: 21px; line-height: 1.15; }
 footer p { max-width: 60ch; }
+footer .made { grid-column: 1 / -1; margin: 0; }
 footer a { grid-column: 1 / -1; justify-self: start; padding: 10px 0; color: inherit; text-underline-offset: 4px; }
 
 body.drop .screen { outline: 6px dashed var(--signal); outline-offset: -10px; }

@@ -154,7 +154,7 @@ async function openROM(file) {
   show('game'); info('game-info', '', 'Looking for sounds…');
   try {
     const work = await fromFile(file); if (turn !== opening) return;
-    if (work) { info('game-info', '', 'Opened a workspace. Open its games too if you want their songs.'); return void await openWork(work); }
+    if (work) { await openWork(work); return info('game-info', '', 'Opened a workspace. Open its games too if you want their songs.'); }
     const g = await openGame(file, p => { if (turn === opening) info('game-info', '', `Looking for sounds… ${Math.round(p * 100)}%`); });
     if (turn !== opening) return;
     audio.stopSong(); game = g; recall(g, `soundfont:${g.title}:`, g.size, file.size);
@@ -254,7 +254,7 @@ class Slot {
     return s.out;
   }
 }
-const mine = { id: '', name: 'My soundfont', was: 'My soundfont', slots: [], fill: false, show: 0, index: null, unsaved: false, get instruments() { return this.slots.filter(s => s.bank === this.show); } };
+const mine = { id: '', name: 'My soundfont', was: 'My soundfont', slots: [], fill: false, edits: 0, show: 0, index: null, unsaved: false, get instruments() { return this.slots.filter(s => s.bank === this.show); } };
 const mineRow = { kind: 'bank', item: mine, el: $('mine') }, bankName = b => BANKS.find(x => x[0] === b)?.[1] || `Bank ${b}`;
 $('mine').append(make('span', mine.name), make('small', 'Empty')); $('mine').onclick = () => choose(mineRow); $('mine').ondblclick = () => renameRow(mineRow);
 const slotAt = (b, p) => mine.slots.find(s => s.bank === b && s.program === p);
@@ -443,7 +443,7 @@ function label() {
 }
 function edited() {                 // something in the workspace changed
   mine.index = null; label(); if (!mine.slots.length && !known) return;
-  mine.unsaved = true; $('ws-state').textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500);
+  mine.unsaved = true; mine.edits++; $('ws-state').textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500);
 }
 const gameNames = () => { const out = {}; for (const k of new Set([game.key, ...mine.slots.flatMap(s => s.sounds.map(o => o.game))])) try { const v = k && JSON.parse(localStorage.getItem(k)); if (v) out[k] = v; } catch { /* no names kept */ } return out; };
 function saveNow() {
@@ -459,15 +459,17 @@ function useWork(w) {
   mine.show = [mine.show, ...BANKS.map(b => b[0])].find(b => mine.slots.some(s => s.bank === b)) ?? 0;
   link(game); label(); $('ws-state').textContent = ''; tree(); choose(mineRow);
 }
+// Never drops work that could not be saved.
+async function leave() { await saveNow(); if (mine.unsaved && mine.slots.length) throw new Error('This browser can’t keep the workspace you have open. Save it to a file first, then try again.'); }
 async function openWork(w) {
-  await saveNow(); w.id = ''; w.name = await newName(w.name);
+  await leave(); w.id = ''; w.name = await newName(w.name);
   for (const [k, v] of Object.entries(w.names)) try { localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), ...v })); } catch { /* names are a bonus */ }
   const names = w.names[game.key]; if (names) for (const x of game.all) if (names[x.id]) setName(x, names[x.id]);
   known = false; useWork(w); show('game'); edited(); await saveNow();
 }
-$('ws').onchange = async () => { const id = $('ws').value; await saveNow(); try { const w = await fetchStored(id); if (w) { known = true; useWork(w); localStorage.setItem(LAST, id); $('ws-state').textContent = 'Saved in this browser.'; } } catch (e) { $('ws-state').textContent = e.message; } works(); };
-$('ws-new').onclick = async () => { await saveNow(); known = false; useWork({ id: '', name: await newName('My soundfont'), fill: false, slots: [] }); works(); $('ws-state').textContent = 'New workspace. It’s saved once you add something.'; };
-$('ws-save').onclick = () => keep(() => toFile(pack(mine, gameNames())), safe(`${mine.name} workspace`) + '.zip').then(ok => { if (ok) { $('ws-state').textContent = 'Saved to a file. Open that file here to carry on, in any browser.'; } });
+$('ws').onchange = async () => { const id = $('ws').value; try { await leave(); const w = await fetchStored(id); if (w) { known = true; useWork(w); localStorage.setItem(LAST, id); $('ws-state').textContent = 'Saved in this browser.'; } } catch (e) { $('ws-state').textContent = e.message; } works(); };
+$('ws-new').onclick = async () => { try { await leave(); } catch (e) { $('ws-state').textContent = e.message; return; } known = false; useWork({ id: '', name: await newName('My soundfont'), fill: false, slots: [] }); works(); $('ws-state').textContent = 'New workspace. It’s saved once you add something.'; };
+$('ws-save').onclick = () => { const was = mine.edits; keep(() => toFile(pack(mine, gameNames())), safe(`${mine.name} workspace`) + '.zip').then(async ok => { if (ok) { await saveNow(); if (mine.edits === was) mine.unsaved = false; $('ws-state').textContent = 'Saved to a file. Open that file here to carry on, in any browser.'; } }); };
 let sure = 0;
 $('ws-delete').onclick = async () => {
   const b = $('ws-delete'); if (!sure) { b.textContent = 'Delete for good?'; sure = setTimeout(() => { sure = 0; b.textContent = 'Delete'; }, 4000); return; }

@@ -1,11 +1,11 @@
-import { writeSF2, noteName, speed, describe } from './sf2.js?v=13';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=13';
-import { openGame } from './open.js?v=13';
-import { writeMIDI, clock, mixed } from './seq.js?v=13';
-import { writeWAV, writeZIP } from './files.js?v=13';
-import { FAMILIES, PATCHES, BANKS, KIT, drumName, isDrum, exactMark, alike, offset, shiftZones, padZones, fillGaps, refit } from './gm.js?v=13';
-import { pack, toFile, fromFile, store, stored, fetchStored, forget } from './workspace.js?v=13';
-import * as audio from './audio.js?v=13';
+import { writeSF2, noteName, speed, describe } from './sf2.js?v=14';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=14';
+import { openGame } from './open.js?v=14';
+import { writeMIDI, clock, mixed } from './seq.js?v=14';
+import { writeWAV, writeZIP } from './files.js?v=14';
+import { FAMILIES, PATCHES, BANKS, KIT, drumName, isDrum, exactMark, alike, offset, shiftZones, padZones, fillGaps, refit } from './gm.js?v=14';
+import { pack, toFile, fromFile, store, stored, fetchStored, forget } from './workspace.js?v=14';
+import * as audio from './audio.js?v=14';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -242,7 +242,7 @@ addEventListener('keydown', e => {
   e.preventDefault();
 });
 
-/* Your own soundfont, which can mix instruments from several games */
+/* Your own SoundFont, which can mix instruments from several games */
 // Each slot is one patch, or one drum. It holds every game sound mapped to it, and plays the picked one.
 class Slot {
   constructor(o) { Object.assign(this, { pick: 0, used: true }, o); if (this.name === undefined) this.name = this.was = this.usual; }
@@ -256,7 +256,7 @@ class Slot {
     return s.out;
   }
 }
-const mine = { id: '', name: 'My soundfont', was: 'My soundfont', slots: [], fill: false, edits: 0, show: 0, index: null, unsaved: false, get instruments() { return this.slots.filter(s => s.bank === this.show); } };
+const mine = { id: '', name: 'My SoundFont', was: 'My SoundFont', slots: [], fill: false, edits: 0, show: 0, index: null, unsaved: false, get instruments() { return this.slots.filter(s => s.bank === this.show); } };
 const mineRow = { kind: 'bank', item: mine, el: $('mine') }, bankName = b => BANKS.find(x => x[0] === b)?.[1] || `Bank ${b}`;
 $('mine').append(make('span', mine.name), make('small', 'Empty')); $('mine').onclick = () => choose(mineRow); $('mine').ondblclick = () => renameRow(mineRow);
 const slotAt = (b, p) => mine.slots.find(s => s.bank === b && s.program === p);
@@ -300,7 +300,7 @@ function todo() {
 }
 const matching = v => game.banks.flatMap(b => b.instruments).filter(m => m !== v && alike(m, v));
 
-// Earlier states of your soundfont, newest last.
+// Earlier states of your SoundFont, newest last.
 let past = [];
 function snap() { past.push(mine.slots.map(slot => [slot, { bank: slot.bank, program: slot.program, name: slot.name, was: slot.was, pick: slot.pick }, slot.sounds.map(s => [s, s.shift])])); if (past.length > 50) past.shift(); $('undo').hidden = false; }
 const unsnap = () => { past.pop(); $('undo').hidden = !past.length; };
@@ -309,7 +309,7 @@ $('undo').onclick = () => {
   mine.slots = last.map(([slot, was, sounds]) => Object.assign(slot, was, { sounds: sounds.map(([s, shift]) => Object.assign(s, { shift })) })); mine.index = null;
   const left = past.length > 0;
   if (bank === mine) ownChanged(mine.slots.includes(now) ? now : undefined); else placed();
-  $('undo').hidden = !left; say('Undid the last change to your soundfont.'); if (!left) $('mine').focus();
+  $('undo').hidden = !left; say('Undid the last change to your SoundFont.'); if (!left) $('mine').focus();
 };
 function unplace(test) {
   mine.slots = mine.slots.filter(slot => { const now = slot.sound; slot.sounds = slot.sounds.filter(s => !test(s, slot)); slot.pick = Math.max(0, slot.sounds.indexOf(now)); return slot.sounds.length; });
@@ -440,7 +440,7 @@ function ownPresets() {
   const list = mine.slots.filter(s => !s.drum).map(s => ({ bank: s.bank, program: s.program, name: s.name.length > 19 ? s.name.replace('Acoustic', 'Acou.').replace('Electric', 'Elec.') : s.name, zones: s.zones })), drums = kit();
   return [...(mine.fill ? fillGaps(list) : list), ...(drums.length ? [{ bank: KIT, program: 0, name: 'Drum kit', zones: drums }] : [])];
 }
-// Songs rewritten to play your soundfont. lost collects what had to be left out.
+// Songs rewritten to play your SoundFont. lost collects what had to be left out.
 function ownMIDI(s, lost) {
   const { song, missing, crowded } = refit(s.seq, s.bank, findPlace); lost.crowded += crowded; lost.mixed += mixed(song);
   for (const { events } of song.tracks) for (const e of events) if (e.k === 'prog' && e.v > 127) lost.extra.add(slotAt(e.v >> 7, e.v & 127));
@@ -449,7 +449,7 @@ function ownMIDI(s, lost) {
 }
 const nothingLost = () => ({ notes: 0, crowded: 0, mixed: 0, from: [], extra: new Set() });
 const mixedText = n => n ? ` ${plural(n, 'track')} still ${n === 1 ? 'changes' : 'change'} instrument partway, because a MIDI file has only 15 channels for tunes. LMMS plays only the last instrument on ${n === 1 ? 'it' : 'them'}.` : '';
-const lostText = l => (l.notes ? ` ${plural(l.notes, 'note')} from ${plural(l.from.length, 'instrument')} not in your soundfont yet ${l.notes === 1 ? 'was' : 'were'} left out.` : '') + (l.crowded ? ` ${plural(l.crowded, 'note')} didn’t fit, because a MIDI file has only 15 channels for tunes.` : '')
+const lostText = l => (l.notes ? ` ${plural(l.notes, 'note')} from ${plural(l.from.length, 'instrument')} not in your SoundFont yet ${l.notes === 1 ? 'was' : 'were'} left out.` : '') + (l.crowded ? ` ${plural(l.crowded, 'note')} didn’t fit, because a MIDI file has only 15 channels for tunes.` : '')
   + (l.extra.size ? ` LMMS and some other programs can’t reach extra banks, so they’ll play the wrong sound for ${and([...[...l.extra].slice(0, 3).map(s => `${s.name} (${bankName(s.bank)} ${s.program})`), ...(l.extra.size > 3 ? [`${l.extra.size - 3} more`] : [])])}. Choose the patch by hand there, or move it to General MIDI.` : '') + mixedText(l.mixed);
 $('take-own').onclick = () => { const s = chosen.item, lost = nothingLost(); keep(() => [ownMIDI(s, lost)], safe(`${game.title} ${s.name} for ${mine.name}`) + '.mid', () => lostText(lost)); };
 // The same song and sounds as in the download, for playing on the page.
@@ -511,14 +511,14 @@ async function openWork(w) {
   known = false; useWork(w); show('game'); edited(); await saveNow();
 }
 $('ws').onchange = async () => { const id = $('ws').value; try { await leave(); const w = await fetchStored(id); if (w) { known = true; useWork(w); localStorage.setItem(LAST, id); $('ws-state').textContent = 'Saved in this browser.'; } } catch (e) { $('ws-state').textContent = e.message; } works(); };
-$('ws-new').onclick = async () => { try { await leave(); } catch (e) { $('ws-state').textContent = e.message; return; } known = false; useWork({ id: '', name: await newName('My soundfont'), fill: false, slots: [] }); works(); $('ws-state').textContent = 'New workspace. It’s saved once you add something.'; };
+$('ws-new').onclick = async () => { try { await leave(); } catch (e) { $('ws-state').textContent = e.message; return; } known = false; useWork({ id: '', name: await newName('My SoundFont'), fill: false, slots: [] }); works(); $('ws-state').textContent = 'New workspace. It’s saved once you add something.'; };
 $('ws-save').onclick = () => { const was = mine.edits; keep(() => toFile(pack(mine, gameNames())), safe(`${mine.name} workspace`) + '.zip').then(async ok => { if (ok) { await saveNow(); if (mine.edits === was) mine.unsaved = false; $('ws-state').textContent = 'Saved to a file. Open that file here to carry on, in any browser.'; } }); };
 let sure = 0;
 $('ws-delete').onclick = async () => {
   const b = $('ws-delete'); if (!sure) { b.textContent = 'Delete for good?'; sure = setTimeout(() => { sure = 0; b.textContent = 'Delete'; }, 4000); return; }
   clearTimeout(sure); sure = 0; b.textContent = 'Delete'; const gone = mine.name; clearTimeout(saveTimer); mine.unsaved = false; await saving; if (mine.id) await forget(mine.id).catch(() => {});
   known = false; const [next] = await stored().catch(() => []), w = next && await fetchStored(next.id).catch(() => null); known = !!w;
-  useWork(w || { id: '', name: 'My soundfont', fill: false, slots: [] }); works(); $('ws-state').textContent = `Deleted ${gone}.`;
+  useWork(w || { id: '', name: 'My SoundFont', fill: false, slots: [] }); works(); $('ws-state').textContent = `Deleted ${gone}.`;
 };
 // Opens the workspace you used last.
 async function resume() {
@@ -604,7 +604,7 @@ function choose(r, open = r.open) {
   } else if (stream) about = `${time(item.seconds)}, recorded audio. There are no separate notes or instruments in it.`;
   else if (bank === mine) about = { 0: `${list.length} of 128 General MIDI patches filled.`, [KIT]: `${list.filter(s => isDrum(s.program)).length} of 47 standard drums filled. Each key is a different drum.`, 1: 'For drums that stand alone, outside the main kit.', 2: 'For sounds with no General MIDI equivalent.', 3: 'For loops and phrases.' }[mine.show]
     + (mine.show && mine.show !== KIT ? ' Some music programs can’t reach extra banks from a MIDI file, so keep what your songs need in General MIDI or the drum kit.' : '')
-    + (list.length ? '' : ' Choose an instrument from any song or bank, then pick its place under “My soundfont”. You can mix instruments from different games.');
+    + (list.length ? '' : ' Choose an instrument from any song or bank, then pick its place under “My SoundFont”. You can mix instruments from different games.');
   else about = bank.songs?.length ? `${plural(list.length, 'instrument')}, used by ${bank.songs.length === 1 ? '1 song or effect' : `${bank.songs.length} songs or effects`}:` : game.archives.includes(bank) ? `${plural(list.length, 'sample')}, including any that no instrument uses.` : 'No song in the game uses this bank.';
   $('item-about').textContent = (item !== mine && item.name !== item.was ? `Called ${item.was} in the game. ` : '') + about;
   // Links from a bank to the songs that use it.
@@ -633,7 +633,7 @@ function reveal(s) {
   const f = game.folders.find(f => f.rows.some(r => r.item === s)), r = f.rows.find(r => r.item === s);
   $('search').value = ''; f.open = true; tree(); choose(r); r.el?.scrollIntoView({ block: 'nearest' });
 }
-// A drum in your own soundfont is shown with the rest of its kit.
+// A drum in your own SoundFont is shown with the rest of its kit.
 const zonesOf = v => !v ? [] : v.drum ? kit() : v.zones;
 function frame(v) { const drums = v.drum || v.kind === 'Drum kit'; centre(v.drum ? v.program : drums ? (v.zones.some(z => z.lo >= 36 && z.lo < 60) ? 36 : v.zones[0].lo) : 60, drums); }
 function pick(v) {
@@ -670,7 +670,7 @@ $('play').onclick = () => {
   if (kind === 'stream') audio.playRecording(item.pcm ||= item.decode(), item.rate, progress);
   else if (!$('own-play-box').hidden && $('own-play').checked) {
     const { missing } = refit(item.seq, item.bank, findPlace), n = [...missing.values()].reduce((a, b) => a + b, 0);
-    $('status').textContent = n ? `${plural(n, 'note')} won’t sound, because ${missing.size === 1 ? 'an instrument isn’t' : `${missing.size} instruments aren’t`} in your soundfont yet.` : '';
+    $('status').textContent = n ? `${plural(n, 'note')} won’t sound, because ${missing.size === 1 ? 'an instrument isn’t' : `${missing.size} instruments aren’t`} in your SoundFont yet.` : '';
     audio.playSong(...ownSong(item), clock(item.seq), progress);
   }
   else audio.playSong(item.seq, new Map((item.bank?.instruments || []).map(i => [i.program, i])), clock(item.seq), progress);
@@ -706,7 +706,7 @@ async function* bankFiles(banks, folder) {
     yield { bank: b, label, name: (folder ? label + '/' : '') + label + '.sf2', parts: writeSF2(b.name, presetsOf(b, 0)) };
   }
 }
-// All the music, with a folder for each bank that holds its soundfont and its songs.
+// All the music, with a folder for each bank that holds its SoundFont and its songs.
 $('take-all').onclick = () => keep(async () => {
   const songs = game.folders[0].rows.map(r => r.item), files = [], names = new Map();
   for await (const f of bankFiles([...new Set(songs.map(s => s.bank).filter(Boolean))], true)) { names.set(f.bank, [f.label, unique()]); files.push(f); }
@@ -871,7 +871,7 @@ async function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-const safe = s => s.replace(/[^\p{L}\p{N} _()+&%,'-]+/gu, '_').trim() || 'soundfont';
+const safe = s => s.replace(/[^\p{L}\p{N} _()+&%,'-]+/gu, '_').trim() || 'SoundFont';
 const size = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB';
 
 // Builds a file, saves it and reports how that went. build returns the parts of a Blob.
@@ -897,7 +897,7 @@ $('save').onclick = () => {
   save(`${game.title} ${bank.name}`, presetsOf(bank, 0), `${game.title} ${bank.name}`);
 };
 
-// One soundfont for each bank, because a MIDI file can't tell banks apart when they share a soundfont.
+// One SoundFont for each bank, because a MIDI file can't tell banks apart when they share a SoundFont.
 $('save-all').onclick = () => keep(async () => {
   const files = []; for await (const f of bankFiles(game.banks.filter(b => visible(b).length), false)) files.push(f);
   return writeZIP(files);
@@ -910,4 +910,4 @@ document.fonts?.ready.then(drawKeys);
 loadSound(testTone(), 'Test pluck');
 info('sample-info', 'Test pluck', 'is loaded so you can try the keys. Open or drop in your own sound to replace it.');
 drawKeys(); buttons();
-useWork({ id: '', name: 'My soundfont', fill: false, slots: [] }); resume();
+useWork({ id: '', name: 'My SoundFont', fill: false, slots: [] }); resume();

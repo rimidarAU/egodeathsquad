@@ -1,5 +1,5 @@
-// General MIDI: patch and drum names, and fitting a game's instruments and songs to one shared soundfont.
-import { speed } from './sf2.js?v=13';
+// General MIDI: patch and drum names, and fitting a game's instruments and songs to one shared SoundFont.
+import { speed } from './sf2.js?v=14';
 
 export const FAMILIES = ['Piano', 'Chromatic percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth lead', 'Synth pad', 'Synth effects', 'Ethnic', 'Percussive', 'Sound effects'];
 export const PATCHES = `Acoustic Grand Piano,Bright Acoustic Piano,Electric Grand Piano,Honky-tonk Piano,Electric Piano 1,Electric Piano 2,Harpsichord,Clavinet
@@ -22,7 +22,7 @@ const DRUMS = `Acoustic Bass Drum,Bass Drum 1,Side Stick,Acoustic Snare,Hand Cla
 export const drumName = key => DRUMS[key - 35] || `Extra drum ${key}`;
 export const isDrum = key => key >= 35 && key <= 81;
 
-export const KIT = 128;           // soundfonts keep the drum kit in bank 128
+export const KIT = 128;           // SoundFonts keep the drum kit in bank 128
 export const BANKS = [[0, 'General MIDI'], [KIT, 'Drum kit'], [1, 'Drum patches'], [2, 'Unique sounds'], [3, 'Loops']];
 
 // How high a zone must be played to sound the same, in cents. A faster recording needs a lower key.
@@ -62,7 +62,7 @@ export function fillGaps(presets) {
   return presets.concat(extra);
 }
 
-// Rewrites a song for the shared soundfont. find(instrument, key) gives { drum } or { bank, program, shift }, or nothing if it has no place yet.
+// Rewrites a song for the shared SoundFont. find(instrument, key) gives { drum } or { bank, program, shift }, or nothing if it has no place yet.
 // Returns { song, missing: Map from instrument to number of notes, crowded: notes lost because a MIDI file has only 15 channels for tunes }.
 export function refit(song, bank, find) {
   const by = new Map((bank?.instruments || []).map(v => [v.program, v])), missing = new Map(), drums = [], tracks = [];

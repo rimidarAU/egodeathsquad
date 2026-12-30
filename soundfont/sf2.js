@@ -155,7 +155,7 @@ export function writeSF2(title, presets) {
   const gens = insts.map(p => p.zones.map(z => zoneGens(z, ids.get(z.sample), ready[ids.get(z.sample)].loop)));
   const zoneCount = gens.reduce((n, g) => n + g.length, 0);
   const genCount = gens.flat().reduce((n, g) => n + g.length, 0);
-  if (zoneCount > 65534 || genCount > 65534 || samples.length > 65534) throw new RangeError('too big for one soundfont');
+  if (zoneCount > 65534 || genCount > 65534 || samples.length > 65534) throw new RangeError('too big for one SoundFont');
 
   const inst = new Bytes((insts.length + 1) * 22), ibag = new Bytes((zoneCount + 1) * 4), igen = new Bytes((genCount + 1) * 4);
   let zi = 0, gi = 0;
@@ -177,7 +177,7 @@ export function writeSF2(title, presets) {
   const body = [
     ...list('INFO', [
       ...chunk('ifil', [new Bytes(4).u16(2).u16(1).u8]), ...chunk('isng', [text('EMU8000')]),
-      ...chunk('INAM', [text(title.slice(0, 200) || 'Soundfont')]), ...chunk('ISFT', [text('egodeathsquad.au/soundfont')])]),
+      ...chunk('INAM', [text(title.slice(0, 200) || 'SoundFont')]), ...chunk('ISFT', [text('egodeathsquad.au/soundfont')])]),
     ...list('sdta', chunk('smpl', smpl)),
     ...list('pdta', [
       ...chunk('phdr', [phdr.u8]), ...chunk('pbag', [pbag.u8]), ...chunk('pmod', [new Uint8Array(10)]), ...chunk('pgen', [pgen.u8]),

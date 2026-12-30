@@ -1,9 +1,9 @@
-// Keeps your own soundfonts between visits, in this browser and as files.
+// Keeps your own SoundFonts between visits, in this browser and as files.
 //
 // A workspace is plain data: { format, version, id, name, fill, slots, samples, names }. Sample data is kept beside it, by mark.
-import { Sample } from './sf2.js?v=13';
-import { writeWAV, writeZIP } from './files.js?v=13';
-import { zipList, zipRead } from './open.js?v=13';
+import { Sample } from './sf2.js?v=14';
+import { writeWAV, writeZIP } from './files.js?v=14';
+import { zipList, zipRead } from './open.js?v=14';
 
 const FORMAT = 'egodeathsquad-soundfont-workspace', VERSION = 1;
 
@@ -16,6 +16,9 @@ export function pack(soundfont, names) {
       zones: s.zones.map(({ lo, hi, sample, root, cents, scale, pan, env }) => ({ lo, hi, sample: add(sample), root, cents, scale, pan, env })) })) }));
   return { data: { format: FORMAT, version: VERSION, id: soundfont.id, name: soundfont.name, fill: soundfont.fill, slots, samples, names }, pcm };
 }
+
+// Workspaces saved before the spelling changed can have the old usual name.
+const renamed = name => name.replace(/^My soundfont(?= \d+$|$)/, 'My SoundFont');
 
 // Files can come from anywhere, so every value is checked.
 const num = (v, lo, hi, or) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or;
@@ -40,7 +43,7 @@ export function unpack(data, pcmOf) {
   }
   const names = {};
   if (data.names && typeof data.names === 'object') for (const [k, v] of Object.entries(data.names)) if (k.startsWith('soundfont:') && v && typeof v === 'object') names[k] = Object.fromEntries(Object.entries(v).filter(([, n]) => typeof n === 'string').map(([i, n]) => [i, n.slice(0, 60)]));
-  return { id: str(data.id), name: str(data.name, 60) || 'My soundfont', fill: data.fill === true, slots, names };
+  return { id: str(data.id), name: renamed(str(data.name, 60)) || 'My SoundFont', fill: data.fill === true, slots, names };
 }
 
 /* ---------- Files ---------- */
@@ -85,7 +88,7 @@ export async function store({ data, pcm }, since = 0) {
   const have = new Set(await ask(p.getAllKeys())); for (const [m, x] of pcm) if (!have.has(m)) p.put(x, m);
   t.objectStore('work').put({ ...data, when }); await done; return when;
 }
-export async function stored() { return (await ask((await open()).transaction('work').objectStore('work').getAll())).map(({ id, name, when }) => ({ id, name, when })).sort((a, b) => b.when - a.when); }
+export async function stored() { return (await ask((await open()).transaction('work').objectStore('work').getAll())).map(({ id, name, when }) => ({ id, name: renamed(name), when })).sort((a, b) => b.when - a.when); }
 export async function fetchStored(id) {
   const t = (await open()).transaction(['work', 'pcm']), data = await ask(t.objectStore('work').get(id)); if (!data) return null;
   const p = t.objectStore('pcm'), pcm = new Map(), marks = [...new Set(data.samples.map(s => s.mark))];

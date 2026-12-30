@@ -118,7 +118,7 @@ export function writeMIDI(song, name, labels = new Map(), renumber = null) {
   if (song.loop) head.push({ t: song.loop.start, o: 2, b: meta(6, label('loopStart')) }, { t: song.loop.end, o: 2, b: meta(6, label('loopEnd')) });
   track(head);
 
-  // In a song made for a shared soundfont, channel 10 is only ever the drum kit.
+  // In a song made for a shared SoundFont, channel 10 is only ever the drum kit.
   let tune = 0;
   song.tracks.slice(0, 16).forEach(({ events, drum }, i) => {
     const c = !song.shared ? channelOf(i) : drum ? 9 : tune++ < 9 ? tune - 1 : tune, list = [], cc = (t, n, v) => list.push({ t, o: 1, b: [0xb0 | c, n, Math.max(0, Math.min(127, Math.round(v)))] });

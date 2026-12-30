@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Soundfont Maker</title>
-<meta name="description" content="Stretch one sound across a whole keyboard, or pull the instruments and songs out of a DS or GBA game. Rename what you find, build your own General MIDI soundfont, and download it all as .sf2, MIDI or WAV files.">
+<title>SoundFont Maker</title>
+<meta name="description" content="Stretch one sound across a whole keyboard, or pull the instruments and songs out of a DS or GBA game. Rename what you find, build your own General MIDI SoundFont, and download it all as .sf2, MIDI or WAV files.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FF6A3D">
 <link rel="icon" href="favicon.ico?v=3" sizes="32x32">
@@ -15,13 +15,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
-<script type="module" src="app.js?v=13"></script>
+<link rel="stylesheet" href="style.css?v=14">
+<script type="module" src="app.js?v=14"></script>
 </head>
 <body>
 <header>
-  <h1 aria-label="Soundfont"><span aria-hidden="true"><i>S</i><i>o</i><i>u</i><i>n</i><i>d</i><i>f</i><i>o</i><i>n</i><i>t</i></span></h1>
-  <p>Stretch one sound across a whole keyboard, or pull the instruments and songs out of a DS or GBA game. Rename what you find, build your own General MIDI soundfont, and download it all as .sf2, MIDI or WAV files.</p>
+  <h1 aria-label="SoundFont"><span aria-hidden="true"><i>S</i><i>o</i><i>u</i><i>n</i><i>d</i><i>F</i><i>o</i><i>n</i><i>t</i></span></h1>
+  <p>Stretch one sound across a whole keyboard, or pull the instruments and songs out of a DS or GBA game. Rename what you find, build your own General MIDI SoundFont, and download it all as .sf2, MIDI or WAV files.</p>
   <noscript><p><b>This page needs JavaScript.</b> Turn it on in your browser’s settings, then reload the page.</p></noscript>
 </header>
 
@@ -71,8 +71,8 @@
         </div>
       </div>
       <div class="bar" id="own-bar">
-        <label>My soundfont <select id="own-place"></select></label>
-        <button id="own-add">Add to my soundfont</button>
+        <label>My SoundFont <select id="own-place"></select></label>
+        <button id="own-add">Add to my SoundFont</button>
       </div>
       <p id="own-info" class="info" role="status"></p>
     </section>
@@ -105,18 +105,18 @@
               <button id="ws-delete">Delete</button>
             </div>
             <p id="ws-state" class="info" role="status"></p>
-            <div id="banks" class="pick" role="radiogroup" aria-label="Part of your soundfont"></div>
+            <div id="banks" class="pick" role="radiogroup" aria-label="Part of your SoundFont"></div>
           </div>
           <div id="player">
             <button id="play">Play</button>
             <progress id="bar" max="1" value="0" aria-label="Position"></progress>
             <span id="time"></span>
             <button id="take">Download MIDI</button>
-            <button id="take-own">Download MIDI for my soundfont</button>
+            <button id="take-own">Download MIDI for my SoundFont</button>
             <button id="take-all">Download all music .zip</button>
           </div>
-          <label class="check" id="own-play-box" hidden><input type="checkbox" id="own-play"><span>Play with my soundfont</span></label>
-          <p id="midi-tip" class="info">The zip holds the MIDI and a soundfont with just this song’s instruments. Use them together, so each part plays the right one.</p>
+          <label class="check" id="own-play-box" hidden><input type="checkbox" id="own-play"><span>Play with my SoundFont</span></label>
+          <p id="midi-tip" class="info">The zip holds the MIDI and a SoundFont with just this song’s instruments. Use them together, so each part plays the right one.</p>
           <label class="check" id="unused-box"><input type="checkbox" id="unused"><span>Show sounds the music doesn’t use</span></label>
           <h3 id="list-name"></h3>
           <div id="instruments" role="listbox" aria-label="Instruments"></div>
@@ -125,7 +125,7 @@
             <button id="wav">Download .wav</button>
           </div>
           <div id="place-box" class="bar">
-            <label>My soundfont <select id="place"></select></label>
+            <label>My SoundFont <select id="place"></select></label>
             <label class="check" id="match-box"><input type="checkbox" id="match" checked><span id="match-text"></span></label>
           </div>
           <details id="drum-box">
@@ -150,8 +150,8 @@
           <p id="added" class="info" role="status"></p>
           <div id="mine-out" hidden>
             <label class="check"><input type="checkbox" id="fill"><span>Fill empty General MIDI patches with the closest sound</span></label>
-            <button id="take-mine" class="line">Download all music for this soundfont .zip</button>
-            <p class="info">The zip holds this soundfont and the open game’s songs, rewritten to play it.</p>
+            <button id="take-mine" class="line">Download all music for this SoundFont .zip</button>
+            <p class="info">The zip holds this SoundFont and the open game’s songs, rewritten to play it.</p>
           </div>
         </div>
       </div>
@@ -187,7 +187,7 @@
   </section>
   <section>
     <h2>Where to use it</h2>
-    <p>An .sf2 file opens in most soundfont players. MuseScore Studio and LMMS have one built in. Other music programs may need a soundfont player plug-in, and there are free ones. In LMMS, set the soundfont as the default in its settings before you import the MIDI file.</p>
+    <p>An .sf2 file opens in most SoundFont players. MuseScore Studio and LMMS have one built in. Other music programs may need a SoundFont player plug-in, and there are free ones. In LMMS, set the SoundFont as the default in its settings before you import the MIDI file.</p>
   </section>
   <section>
     <h2>Your files</h2>

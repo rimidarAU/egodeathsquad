@@ -64,14 +64,22 @@
     return ['Between the horizons, inward is no longer a direction. It is the future', 'Light from the stars still reaches you. Yours will never reach them', f.a ? 'Space itself is falling, and turning as it falls' : 'Space itself is falling, and carrying you with it', 'Deeper in, the pull begins to push back. That is what makes a second horizon'][i % 4];
   }
   var words = '', shown = '';
-  function text(id, s) { var x = el(id); if (x.textContent !== s) x.textContent = s; }
+  /* the font draws some raised digits in another style, so powers of ten are ordinary digits made small and raised */
+  function put(x, s) {
+    if (x.dataset.s === s) return; x.dataset.s = s; x.textContent = '';
+    s.split(/([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/).forEach(function (p, i) {
+      if (!(i % 2)) return x.append(p);
+      var u = document.createElement('sup'); u.textContent = p.replace(/./g, function (c) { return c === '⁻' ? '−' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); }); x.append(u);
+    });
+  }
+  function text(id, s) { put(el(id), s); }
   function facts(list) {
     var key = list.map(function (x) { return x[0]; }).join('|'), box = el('facts');
     if (box.dataset.key !== key) {
       box.dataset.key = key; box.textContent = '';
       list.forEach(function (x) { var d = document.createElement('div'), t = document.createElement('dt'); t.textContent = x[0]; d.append(t, document.createElement('dd')); box.append(d); });
     }
-    list.forEach(function (x, i) { var d = box.children[i].lastChild; if (d.textContent !== x[1]) d.textContent = x[1]; });
+    list.forEach(function (x, i) { put(box.children[i].lastChild, x[1]); });
   }
   var dragging = false;
   function tick() {

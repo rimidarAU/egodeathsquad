@@ -27,6 +27,7 @@
   <div class="now">
     <p id="noview" hidden>This browser can’t draw the view, but the numbers still run</p>
     <p id="kind">The Neutron Lens</p>
+    <noscript><p class="off">This page needs JavaScript, and it’s turned off in this browser. Turn it on and reload the page to see the stars</p></noscript>
     <h1 id="line" aria-live="polite">Loading this hour’s stars</h1>
     <dl id="facts"></dl>
     <div class="time"><input type="range" id="scrub" min="0" max="3599" step="1" value="0" aria-label="Minutes past the hour"><i id="touch"></i><i id="break"></i></div>
@@ -78,7 +79,8 @@
   <div><h3>What nobody knows</h3><p>Nobody knows exactly what neutron stars are made of, so we varied their size and their weight limit. Everything after contact is an illustration: the timing is a guess, and the hole’s spin comes from <a href="https://arxiv.org/abs/0904.2577">a formula for merging black holes</a>. What lies at the bottom of the hole is unknown.</p></div>
 </section>
 </main>
-<footer><a href="/singularity/">The Singularity</a><a href="/singularity/experimental/">The Inner Horizon</a><a href="/">egodeathsquad.au</a><a href="merge.js">The equations</a><a href="simulate.c">The simulation code</a></footer>
+<footer><a href="/singularity/">The Singularity</a><a href="/singularity/experimental/">The Inner Horizon</a><a href="/singularity/astronaut/">The Astronaut</a><a href="/">egodeathsquad.au</a><a href="merge.js">The equations</a><a href="simulate.c">The simulation code</a></footer>
+<script src="late.js"></script>
 <script src="merge.js"></script>
 <script src="merged.js"></script>
 <script src="view.js"></script>

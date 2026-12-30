@@ -111,8 +111,8 @@
     var c = (sec + f.look * 200) % 420, turn = sec > 120 && sec < REAL - 120 && c < 100 ? smooth(0, 26, c) * (1 - smooth(74, 100, c)) : 0;
     var o = { aim: aim, time: sec % 1000, white: 0, zoom: 0.62 + 0.5 * late + 0.35 * turn,
       yaw: (-0.24 + 0.1 * Math.sin(t / 47 + p)) * (1 - turn) + turn * Math.PI + look.yaw, pitch: aim * (1 - turn) - 0.16 * (1 - late * 0.6) + 0.05 * Math.sin(t / 61 + p) + turn * 0.62 + look.pitch };
-    var gone = sec > TOUCH ? after(f, Math.min(sec, GONE)) / 1e3 : 0, orbit = -e.phase + 2 * Math.PI * e.turns * gone, own = left - gone, replay = sec >= REAL && !calm;
-    o.sky = replay ? orbit % (2 * Math.PI) : 0; o.blur = replay ? 0 : 1; o.rot1 = replay ? (-2 * Math.PI * f.a.spin * own - orbit) % (2 * Math.PI) : 0; o.rot2 = replay ? (-2 * Math.PI * f.b.spin * own - orbit) % (2 * Math.PI) : 0;
+    var gone = sec > TOUCH ? after(f, Math.min(sec, GONE)) / 1e3 : 0, orbit = -e.phase + 2 * Math.PI * e.turns * gone, own = left - gone, replay = sec >= REAL, turning = replay && !calm;      // for people who ask for less motion, the replay holds the sky and the skins still
+    o.sky = turning ? orbit % (2 * Math.PI) : 0; o.blur = replay ? 0 : 1; o.rot1 = turning ? (-2 * Math.PI * f.a.spin * own - orbit) % (2 * Math.PI) : 0; o.rot2 = turning ? (-2 * Math.PI * f.b.spin * own - orbit) % (2 * Math.PI) : 0;
     o.speed = Math.min(0.4, 2 * Math.PI * e.turns * e.r * f.b.m / f.M / I.C); o.crack = smooth(0.035, 0.12, s.t1); o.heat = 0.35 * smooth(TOUCH - 4, TOUCH + 3, sec) + 1.1 * sink;
     o.white = sec < 3 ? 1 - smooth(0, 3, sec) : sec < REAL ? smooth(REAL - 1.2, REAL - 0.1, sec) : sec < REAL + 2.5 ? 1 - smooth(REAL, REAL + 2.5, sec) : smooth(GONE - 5, GONE, sec);
     view.start();

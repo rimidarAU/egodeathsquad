@@ -3,73 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="refresh" content="0; url=https://singularity.egodeathsquad.au/">
 <meta name="referrer" content="no-referrer">
 <title>The Singularity</title>
-<meta name="description" content="Every hour, a new 55-minute fall into a black hole, in real time.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#050405">
-<link rel="icon" type="image/png" sizes="48x48" href="icon.png?2">
-<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg?2">
-<link rel="apple-touch-icon" href="icon-phone.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="fall.css">
-<link rel="stylesheet" href="singularity.css">
+<link rel="canonical" href="https://singularity.egodeathsquad.au/">
 </head>
 <body>
-<header class="stage" id="stage">
-  <canvas id="sky" role="img" aria-label="The view of someone falling into a black hole"></canvas>
-  <canvas id="bump" role="img" aria-label="Five-minute break: all ten million falls drawn together" hidden></canvas>
-  <div class="top"><a href="https://singularity.egodeathsquad.au/">Black Hole Basics</a>
-    <span><button type="button" id="live" hidden>Back to live</button><button type="button" id="sound" aria-pressed="false">Sound on</button><button type="button" id="full">Full screen</button></span></div>
-  <div class="now">
-    <p id="noview" hidden>This browser can’t draw the view, but the numbers still run</p>
-    <p id="kind">The Singularity</p>
-    <h1 id="line" aria-live="polite">Loading this hour’s fall</h1>
-    <dl id="facts"></dl>
-    <div class="time"><input type="range" id="scrub" min="0" max="3599" step="1" value="0" aria-label="Minutes past the hour"><i id="mark"></i><i id="break"></i></div>
-    <div class="ends"><span id="clock">00:00</span><span id="mode">Live</span></div>
-  </div>
-</header>
-
-<main>
-<section class="how">
-  <h1>Every hour, one real-time fall</h1>
-  <div><p>A new fall begins at the top of each hour and lasts exactly 55 minutes on the faller’s own watch. Then there is a five-minute break before the next one. Everyone watching sees the same fall at the same moment.</p>
-  <p>These holes are giants, from 10 to 150 million times the mass of the Sun. That is why the fall takes so long. You can drag the picture to look around, or drag the time bar to skip ahead.</p></div>
-</section>
-
-<section class="merged">
-  <div class="head"><h2>Ten million falls, merged</h2>
-  <p>We ran 10,000,000 different falls and laid them on top of each other. Darker means more of them were at that distance at that minute. The orange line is the fall on screen now.</p></div>
-  <div class="pick" role="group" aria-label="Which falls to show"><button type="button" data-k="3" aria-pressed="true">All</button><button type="button" data-k="0" aria-pressed="false">Simple</button><button type="button" data-k="1" aria-pressed="false">Pulsar-style</button><button type="button" data-k="2" aria-pressed="false">Magnetar-style</button></div>
-  <canvas id="map" role="img" aria-label="Distance from the hole against time for all the merged falls"></canvas>
-  <dl class="big" id="big"></dl>
-</section>
-
-<section class="kinds">
-  <h2>Three kinds of hole</h2>
-  <article><b class="share">70%</b><h3>Simple</h3><p>No spin and no charge. The fall ends at the singularity, where everything is crushed to a point.</p><p class="n" id="n0"></p><button type="button" class="see" data-k="0">Watch one now</button></article>
-  <article><b class="share">20%</b><h3>Pulsar-style</h3><p>It spins, and drags space around with it. Two beams sweep past like a lighthouse’s, as they do on a pulsar.</p><p class="n" id="n1"></p><button type="button" class="see" data-k="1">Watch one now</button></article>
-  <article><b class="share">10%</b><h3>Magnetar-style</h3><p>It spins and carries an electric charge, which gives it a magnetic field. The glowing arcs trace that field.</p><p class="n" id="n2"></p><button type="button" class="see" data-k="2">Watch one now</button></article>
-</section>
-
-<section class="honest">
-  <h2>What is real here</h2>
-  <div><h3>Worked out from the equations</h3><p>The path and timing of every fall, the size of the hole in the sky, the way light bends around it, and the shift in colour as you speed up. Each pixel traces a ray of light back through curved space.</p></div>
-  <div><h3>Added for the picture</h3><p>The stars, the disc of gas, the beams and the glowing arcs. Brightness is evened out so you can see both the dark and the bright parts. The sound is invented too: space is silent.</p></div>
-  <div><h3>What nobody knows</h3><p>In a hole that spins or has charge, the equations stop being reliable at a second, inner horizon. The simulation stops there, with a flash. In a simple hole it runs to the singularity itself.</p></div>
-  <div><h3>About the names</h3><p>Pulsars and magnetars are neutron stars, not black holes. The names here only describe the style. Real black holes do spin, but they probably carry almost no charge.</p></div>
-</section>
-</main>
-<footer><a href="/singularity/experimental/">The Inner Horizon</a><a href="/singularity/neutron/">The Neutron Lens</a><a href="/singularity/astronaut/">The Astronaut</a><a href="/">egodeathsquad.au</a><a href="/singularity/subevent/">Naked singularity</a><a href="https://singularity.egodeathsquad.au/">Black Hole Basics</a><a href="https://singularity.egodeathsquad.au/formation/">How a black hole is formed</a><a href="simulate.c">The simulation code</a></footer>
-<script src="physics.js"></script>
-<script src="merged.js"></script>
-<script src="view.js"></script>
-<script src="sound.js"></script>
-<script src="show.js"></script>
-<script src="late.js"></script>
+<p>This page has moved to <a href="https://singularity.egodeathsquad.au/">singularity.egodeathsquad.au</a>.</p>
 </body>
 </html>

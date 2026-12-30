@@ -1,11 +1,13 @@
 // Plays zones in the browser, close to how a soundfont player would.
-import { speed } from './sf2.js?v=7';
+import { speed } from './sf2.js?v=8';
 
 let ctx, out;
 const buffers = new WeakMap(), voices = new Map();
 
 export function wake() {
   if (!ctx) {
+    // Asks iPhones to play sound even when the phone is set to silent.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
     ctx = new AudioContext({ latencyHint: 'interactive' });
     const limit = ctx.createDynamicsCompressor(); out = ctx.createGain(); out.gain.value = 0.5;
     out.connect(limit).connect(ctx.destination);

@@ -463,6 +463,7 @@ function show(t) {
     const on = k === t; $('tab-' + k).setAttribute('aria-selected', on); $('tab-' + k).tabIndex = on ? 0 : -1; $('view-' + k).hidden = !on;
   }
   zones = t === 'sample' ? buildSample() : picked ? picked.zones : [];
+  lastZone = zones[0] || null;             // a key played on the other tab doesn't count here
   $('status').textContent = ''; drawWave(); drawKeys(); buttons(); hint();
 }
 for (const k of ['sample', 'game']) {

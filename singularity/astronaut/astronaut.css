@@ -24,3 +24,6 @@
   .ends { font-size: 13px; gap: 12px; }
 }
 @media (max-height: 500px) { .stage { min-height: 320px; } .now { bottom: 6px; } .now h1 { min-height: 0; max-width: none; } #kind { max-width: none; } #facts { display: flex; gap: 4px 26px; } }
+/* JavaScript turned off: keep the message, hide what can't work */
+.off { font-size: 20px; font-weight: 700; margin-bottom: 12px; max-width: 30em; }
+@media (scripting: none) { #line, .time, .ends, .top span, .merged, .last, .see, .lesson { display: none; } }

@@ -1,11 +1,11 @@
-import { writeSF2, noteName, speed, describe } from './sf2.js?v=12';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=12';
-import { openGame } from './open.js?v=12';
-import { writeMIDI, clock } from './seq.js?v=12';
-import { writeWAV, writeZIP } from './files.js?v=12';
-import { FAMILIES, PATCHES, BANKS, KIT, drumName, isDrum, exactMark, alike, offset, shiftZones, padZones, fillGaps, refit } from './gm.js?v=12';
-import { pack, toFile, fromFile, store, stored, fetchStored, forget } from './workspace.js?v=12';
-import * as audio from './audio.js?v=12';
+import { writeSF2, noteName, speed, describe } from './sf2.js?v=13';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=13';
+import { openGame } from './open.js?v=13';
+import { writeMIDI, clock, mixed } from './seq.js?v=13';
+import { writeWAV, writeZIP } from './files.js?v=13';
+import { FAMILIES, PATCHES, BANKS, KIT, drumName, isDrum, exactMark, alike, offset, shiftZones, padZones, fillGaps, refit } from './gm.js?v=13';
+import { pack, toFile, fromFile, store, stored, fetchStored, forget } from './workspace.js?v=13';
+import * as audio from './audio.js?v=13';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -149,12 +149,13 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
 const and = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0];
 
 let opening = 0;
-async function openROM(file) {
+async function openROM(file, wantsWork) {
   const turn = ++opening;                             // if another game is opened meanwhile, the last one wins
   show('game'); info('game-info', '', 'Looking for sounds…');
   try {
     const work = await fromFile(file); if (turn !== opening) return;
     if (work) { await openWork(work); return info('game-info', '', 'Opened a workspace. Open its games too if you want their songs.'); }
+    if (wantsWork) throw new Error('That isn’t a workspace file. Choose the .zip you saved with “Save to a file”.');
     const g = await openGame(file, p => { if (turn === opening) info('game-info', '', `Looking for sounds… ${Math.round(p * 100)}%`); });
     if (turn !== opening) return;
     audio.stopSong(); game = g; recall(g, `soundfont:${g.title}:`, g.size, file.size);
@@ -429,7 +430,7 @@ $('own-add').onclick = () => {
   const list = buildSample(), key = list[0].root, was = slotAt(b, p)?.sound.name, name = $('name').value.trim() || 'Sample';
   snap(); const slot = put(b, p, { id: newId(), name, kind: 'Sample', zones: b === KIT ? list.map(z => ({ ...z, lo: key, hi: key })) : list }, b === KIT ? { key } : {}, { key: 'sample', title: 'your own sound' });
   slot.pick = slot.sounds.length - 1; edited(); tree(); if (bank === mine) choose(mineRow, chosen === mineRow && mine.slots.includes(picked) ? picked : undefined); zones = list; drawKeys(); ownPlaces();
-  tell(`Added ${name} to ${mine.name}: ${b === KIT ? `${drumName(p)} (${noteName(p)})` : `${bankName(b)}, patch ${p}`}.${was ? ` It plays instead of ${was}, which is kept there too.` : ''}`);
+  tell(`Added ${name} to ${mine.name}: ${b === KIT ? `${drumName(p)} (${noteName(p)})` : `${bankName(b)}, patch ${p}`}.${was && soundSets(slot).length > 1 ? ` It plays instead of ${was}, which is kept there too.` : ''}`);
 };
 $('next').onclick = () => { const v = todo()[0]?.v; if (v) { choose({ kind: 'bank', item: v.home, open: v }); say(''); } };
 $('banks').append(...BANKS.map(([b, n]) => { const l = make('label'), i = document.createElement('input'); i.type = 'radio'; i.name = 'own-bank'; i.value = b; i.onchange = () => { mine.show = b; choose(mineRow); }; l.append(i, make('span', n)); return l; }));
@@ -441,14 +442,15 @@ function ownPresets() {
 }
 // Songs rewritten to play your soundfont. lost collects what had to be left out.
 function ownMIDI(s, lost) {
-  const { song, missing, crowded } = refit(s.seq, s.bank, findPlace); lost.crowded += crowded;
+  const { song, missing, crowded } = refit(s.seq, s.bank, findPlace); lost.crowded += crowded; lost.mixed += mixed(song);
   for (const { events } of song.tracks) for (const e of events) if (e.k === 'prog' && e.v > 127) lost.extra.add(slotAt(e.v >> 7, e.v & 127));
   for (const [v, n] of missing) { lost.notes += n; if (v) addAlike(lost.from, v); else lost.from.push({ n: 1 }); }
   return writeMIDI(song, s.name, new Map(mine.slots.filter(s => !s.drum).map(s => [s.bank << 7 | s.program, s.name])));
 }
-const nothingLost = () => ({ notes: 0, crowded: 0, from: [], extra: new Set() });
+const nothingLost = () => ({ notes: 0, crowded: 0, mixed: 0, from: [], extra: new Set() });
+const mixedText = n => n ? ` ${plural(n, 'track')} still ${n === 1 ? 'changes' : 'change'} instrument partway, because a MIDI file has only 15 channels for tunes. LMMS plays only the last instrument on ${n === 1 ? 'it' : 'them'}.` : '';
 const lostText = l => (l.notes ? ` ${plural(l.notes, 'note')} from ${plural(l.from.length, 'instrument')} not in your soundfont yet ${l.notes === 1 ? 'was' : 'were'} left out.` : '') + (l.crowded ? ` ${plural(l.crowded, 'note')} didn’t fit, because a MIDI file has only 15 channels for tunes.` : '')
-  + (l.extra.size ? ` LMMS and some other programs can’t reach extra banks, so they’ll play the wrong sound for ${and([...[...l.extra].slice(0, 3).map(s => `${s.name} (${bankName(s.bank)} ${s.program})`), ...(l.extra.size > 3 ? [`${l.extra.size - 3} more`] : [])])}. Choose it by hand there, or move it to General MIDI.` : '');
+  + (l.extra.size ? ` LMMS and some other programs can’t reach extra banks, so they’ll play the wrong sound for ${and([...[...l.extra].slice(0, 3).map(s => `${s.name} (${bankName(s.bank)} ${s.program})`), ...(l.extra.size > 3 ? [`${l.extra.size - 3} more`] : [])])}. Choose the patch by hand there, or move it to General MIDI.` : '') + mixedText(l.mixed);
 $('take-own').onclick = () => { const s = chosen.item, lost = nothingLost(); keep(() => [ownMIDI(s, lost)], safe(`${game.title} ${s.name} for ${mine.name}`) + '.mid', () => lostText(lost)); };
 // The same song and sounds as in the download, for playing on the page.
 function ownSong(s) {
@@ -666,7 +668,11 @@ $('play').onclick = () => {
   if (audio.songTime()) return audio.stopSong();
   const { kind, item } = chosen;
   if (kind === 'stream') audio.playRecording(item.pcm ||= item.decode(), item.rate, progress);
-  else if (!$('own-play-box').hidden && $('own-play').checked) audio.playSong(...ownSong(item), clock(item.seq), progress);
+  else if (!$('own-play-box').hidden && $('own-play').checked) {
+    const { missing } = refit(item.seq, item.bank, findPlace), n = [...missing.values()].reduce((a, b) => a + b, 0);
+    $('status').textContent = n ? `${plural(n, 'note')} won’t sound, because ${missing.size === 1 ? 'an instrument isn’t' : `${missing.size} instruments aren’t`} in your soundfont yet.` : '';
+    audio.playSong(...ownSong(item), clock(item.seq), progress);
+  }
   else audio.playSong(item.seq, new Map((item.bank?.instruments || []).map(i => [i.program, i])), clock(item.seq), progress);
   progress();
 };
@@ -686,8 +692,8 @@ function songFiles({ seq, name, bank: b }) {
 $('take').onclick = () => {
   const { kind, item } = chosen, name = safe(`${game.title} ${item.name}`);
   if (kind === 'stream') return keep(() => writeWAV(item.pcm ||= item.decode(), item.rate, item.loop), name + '.wav');
-  if (!item.bank) return keep(() => [writeMIDI(item.seq, item.name)], name + '.mid');
-  keep(() => writeZIP(songFiles(item)), name + '.zip');
+  if (!item.bank) return keep(() => [writeMIDI(item.seq, item.name)], name + '.mid', () => mixedText(mixed(item.seq)));
+  keep(() => writeZIP(songFiles(item)), name + '.zip', () => mixedText(mixed(item.seq)));
 };
 // Names that are safe to use side by side in one folder.
 function unique() { const taken = new Set(); return s => { let n = safe(s), i = 2; while (taken.has(n.toLowerCase())) n = `${safe(s)} ${i++}`; taken.add(n.toLowerCase()); return n; }; }
@@ -707,7 +713,7 @@ $('take-all').onclick = () => keep(async () => {
   names.set(null, ['No instruments', unique()]);
   for (const s of songs) { const [folder, name] = names.get(s.bank); files.push({ name: `${folder}/${name(s.name)}.mid`, parts: [writeMIDI(s.seq, s.name, labels(s.bank))] }); }
   return writeZIP(files);
-}, safe(`${game.title} music`) + '.zip');
+}, safe(`${game.title} music`) + '.zip', () => mixedText(game.folders[0].rows.reduce((n, r) => n + mixed(r.item.seq), 0)));
 
 $('send').onclick = () => {
   if (chosen.kind === 'stream') {
@@ -755,7 +761,7 @@ function buttons() {
   $('save').textContent = !g || bank === mine ? 'Download .sf2' : 'Download this bank .sf2'; $('save').disabled = g && !has;
 }
 const take = (id, fn) => { $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) fn(f); }; };
-take('sample-file', openSound); take('game-file', openROM); take('ws-file', openROM);
+take('sample-file', openSound); take('game-file', openROM); take('ws-file', f => openROM(f, true));
 
 let over = 0;
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drop'); clearTimeout(over); over = setTimeout(() => document.body.classList.remove('drop'), 200); });

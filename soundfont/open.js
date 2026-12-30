@@ -1,6 +1,6 @@
 // Works out what a file is, unzips it if needed, and returns { title, size, system, banks, songs, streams, archives, loose }.
-import { readGBA } from './gba.js?v=12';
-import { readSDAT, readSTRM, findSDATs } from './nds.js?v=12';
+import { readGBA } from './gba.js?v=13';
+import { readSDAT, readSTRM, findSDATs } from './nds.js?v=13';
 
 const LOGO = [0x24, 0xff, 0xae, 0x51];
 

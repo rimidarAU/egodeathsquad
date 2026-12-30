@@ -1,6 +1,6 @@
 // Reads instruments from the SDAT sound archives used by most DS games.
-import { Sample, plain, describe } from './sf2.js?v=12';
-import { assemble, Walk, isMusic } from './seq.js?v=12';
+import { Sample, plain, describe } from './sf2.js?v=13';
+import { assemble, Walk, isMusic } from './seq.js?v=13';
 
 const TICK = 192;                 // envelope steps each second
 const FLOOR = 723 * 128;          // silence, in the driver's units (72.3 dB)

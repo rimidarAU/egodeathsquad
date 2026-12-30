@@ -1,9 +1,9 @@
 // Keeps your own soundfonts between visits, in this browser and as files.
 //
 // A workspace is plain data: { format, version, id, name, fill, slots, samples, names }. Sample data is kept beside it, by mark.
-import { Sample } from './sf2.js?v=12';
-import { writeWAV, writeZIP } from './files.js?v=12';
-import { zipList, zipRead } from './open.js?v=12';
+import { Sample } from './sf2.js?v=13';
+import { writeWAV, writeZIP } from './files.js?v=13';
+import { zipList, zipRead } from './open.js?v=13';
 
 const FORMAT = 'egodeathsquad-soundfont-workspace', VERSION = 1;
 

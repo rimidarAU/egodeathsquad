@@ -1,5 +1,5 @@
 // General MIDI: patch and drum names, and fitting a game's instruments and songs to one shared soundfont.
-import { speed } from './sf2.js?v=12';
+import { speed } from './sf2.js?v=13';
 
 export const FAMILIES = ['Piano', 'Chromatic percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth lead', 'Synth pad', 'Synth effects', 'Ethnic', 'Percussive', 'Sound effects'];
 export const PATCHES = `Acoustic Grand Piano,Bright Acoustic Piano,Electric Grand Piano,Honky-tonk Piano,Electric Piano 1,Electric Piano 2,Harpsichord,Clavinet

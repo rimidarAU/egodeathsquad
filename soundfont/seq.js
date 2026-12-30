@@ -95,9 +95,11 @@ export function separate(song) {
   return { ...song, tracks: tracks.flatMap(t => {
     if (t.parts.length < 2) return [{ events: t.events, drum: t.drum }];
     const rest = t.parts.filter(p => !p.own), sets = [...(rest.length ? [rest] : []), ...t.parts.filter(p => p.own).map(p => [p])];
-    return sets.map(l => ({ events: only(t, new Set(l.map(p => p.prog))) }));
+    return sets.map(l => ({ events: only(t, new Set(l.map(p => p.prog))), mixed: l.length > 1 }));
   }) };
 }
+// How many tracks still change instrument, because there were no channels left.
+export const mixed = song => separate(song).tracks.filter(t => t.mixed).length;
 export function writeMIDI(song, name, labels = new Map(), renumber = null) {
   song = separate(song);
   const chunks = [], text = new TextEncoder().encode(name);

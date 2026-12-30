@@ -1,5 +1,5 @@
 // Turning one recording into an instrument: decoding, pitch detection, loop finding.
-import { Sample } from './sf2.js?v=10';
+import { Sample } from './sf2.js?v=11';
 
 export async function decode(file) {
   const buf = await file.arrayBuffer(), wav = readWav(buf);

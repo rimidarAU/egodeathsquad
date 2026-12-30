@@ -1,5 +1,5 @@
 // General MIDI: patch and drum names, and fitting a game's instruments and songs to one shared soundfont.
-import { speed } from './sf2.js?v=10';
+import { speed } from './sf2.js?v=11';
 
 export const FAMILIES = ['Piano', 'Chromatic percussion', 'Organ', 'Guitar', 'Bass', 'Strings', 'Ensemble', 'Brass', 'Reed', 'Pipe', 'Synth lead', 'Synth pad', 'Synth effects', 'Ethnic', 'Percussive', 'Sound effects'];
 export const PATCHES = `Acoustic Grand Piano,Bright Acoustic Piano,Electric Grand Piano,Honky-tonk Piano,Electric Piano 1,Electric Piano 2,Harpsichord,Clavinet
@@ -25,14 +25,18 @@ export const isDrum = key => key >= 35 && key <= 81;
 export const KIT = 128;           // soundfonts keep the drum kit in bank 128
 export const BANKS = [[0, 'General MIDI'], [KIT, 'Drum kit'], [1, 'Drum patches'], [2, 'Unique sounds'], [3, 'Loops']];
 
-// The key at which a zone plays its sample at its own speed, in cents.
-const tuning = z => z.root * 100 - z.cents;
+// How high a zone must be played to sound the same, in cents. A faster recording needs a lower key.
+const tuning = z => z.root * 100 - z.cents - 1200 * Math.log2(Math.max(1, z.sample.rate));
 const single = v => new Set(v.zones.map(z => z.sample.mark)).size === 1 && v.zones[0].scale === 100;
 
 // Two marks for an instrument: one that is the same only for identical instruments, and one that is the same whenever they use the same samples.
 const digest = s => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { a = Math.imul(a, 33) ^ s.charCodeAt(i); b = Math.imul(b, 31) + s.charCodeAt(i) | 0; } return `${s.length}-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`; };
 export const exactMark = v => digest(v.zones.map(z => [z.lo, z.hi, z.sample.mark, tuning(z), z.scale, z.pan, z.env.a, z.env.d, z.env.s, z.env.r].map(n => typeof n === 'number' ? +n.toFixed(3) : n).join(' ')).join('/'));
 export const looseMark = v => (v.kind === 'Drum kit' ? 'kit ' : '') + [...new Set(v.zones.map(z => z.sample.mark))].sort().join('/');
+// A quick test for sounds that can't match, so most of a large game never has to be decoded just to compare it.
+const outline = v => v.outline ??= [...new Set(v.zones.map(z => z.sample.shape ||= `0 ${z.sample.data.length} ${z.sample.loop}`))].sort().join('/');
+const loose = v => v.loose ??= looseMark(v);
+export const alike = (a, b) => outline(a) === outline(b) && loose(a) === loose(b);
 // How many keys higher b must play to match a, when they share one sample but are tuned differently.
 export const offset = (a, b) => single(a) && single(b) ? Math.round((tuning(b.zones[0]) - tuning(a.zones[0])) / 100) : 0;
 

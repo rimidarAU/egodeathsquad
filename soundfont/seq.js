@@ -100,7 +100,8 @@ export function writeMIDI(song, name, labels = new Map(), renumber = null) {
     const range = Math.min(48, Math.max(2, Math.ceil(Math.max(0, ...events.map(e => e.k === 'bend' ? Math.abs(e.v) : 0)))));
     cc(0, 101, 0); cc(0, 100, 0); cc(0, 6, range); cc(0, 38, 0); cc(0, 10, 64); cc(0, 11, 127);
     const lead = events.find((e, j) => e.k === 'prog' && events.slice(j).find(f => f.k === 'on' || f.k === 'prog' && f !== e)?.k === 'on') || { v: 0 };
-    if (labels.get(lead.v)) list.push({ t: 0, o: 0, b: meta(3, new TextEncoder().encode(labels.get(lead.v)).slice(0, 120)) });
+    if (drum) list.push({ t: 0, o: 0, b: meta(3, label('Drum kit')) });
+    else if (labels.get(lead.v)) list.push({ t: 0, o: 0, b: meta(3, new TextEncoder().encode(labels.get(lead.v)).slice(0, 120)) });
     let bank = 0;
     if (renumber?.get(0) && song.programs.has(0)) list.push({ t: 0, o: 1, b: [0xc0 | c, renumber.get(0)] });
     for (const e of events) {

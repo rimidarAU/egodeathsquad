@@ -12,6 +12,7 @@ export class Sample {
   constructor(meta, decode) {
     Object.assign(this, { name: 'Sample', rate: 44100, loop: false, ls: 0, le: 0 }, meta);
     this.decode = decode;
+    this.shape = this.le && `${this.ls} ${this.le} ${this.loop}`;      // known without decoding, except for generated sounds
   }
   get data() {
     if (!this.pcm) {

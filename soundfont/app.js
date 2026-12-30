@@ -1,11 +1,11 @@
-import { writeSF2, noteName, speed, describe } from './sf2.js?v=10';
-import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=10';
-import { openGame } from './open.js?v=10';
-import { writeMIDI, clock } from './seq.js?v=10';
-import { writeWAV, writeZIP } from './files.js?v=10';
-import { FAMILIES, PATCHES, BANKS, KIT, drumName, isDrum, exactMark, looseMark, offset, shiftZones, padZones, fillGaps, refit } from './gm.js?v=10';
-import { pack, toFile, fromFile, store, stored, fetchStored, forget } from './workspace.js?v=10';
-import * as audio from './audio.js?v=10';
+import { writeSF2, noteName, speed, describe } from './sf2.js?v=11';
+import { decode, trim, detect, findLoop, render, testTone } from './sample.js?v=11';
+import { openGame } from './open.js?v=11';
+import { writeMIDI, clock } from './seq.js?v=11';
+import { writeWAV, writeZIP } from './files.js?v=11';
+import { FAMILIES, PATCHES, BANKS, KIT, drumName, isDrum, exactMark, alike, offset, shiftZones, padZones, fillGaps, refit } from './gm.js?v=11';
+import { pack, toFile, fromFile, store, stored, fetchStored, forget } from './workspace.js?v=11';
+import * as audio from './audio.js?v=11';
 
 const $ = id => document.getElementById(id);
 const INK = '#1D1233', KEY = '#FBF9F6', SIGNAL = '#7FE7DC', SHELL = '#FF6A3D', DIM = '#B9B0CC';
@@ -289,14 +289,14 @@ function usage(g = game) {
   }
   return g.usage;
 }
-const loose = v => v.loose ??= looseMark(v);
+const addAlike = (list, v) => { const same = list.find(x => alike(x.v, v)); if (same) same.n++; else list.push({ v, n: 1 }); };
 // Instruments the music needs that have no place yet, one from each set of matching sounds.
 function todo() {
-  const seen = new Map();
-  for (const [v, keys] of usage()) if ([...keys.keys()].some(k => !placeOf(v, k))) { if (seen.has(loose(v))) seen.get(loose(v)).n++; else seen.set(loose(v), { v, n: 1 }); }
-  return [...seen.values()];
+  if (!mine.slots.length) return [];
+  const list = []; for (const [v, keys] of usage()) if ([...keys.keys()].some(k => !placeOf(v, k))) addAlike(list, v);
+  return list;
 }
-const matching = v => game.banks.flatMap(b => b.instruments).filter(m => m !== v && loose(m) === loose(v));
+const matching = v => game.banks.flatMap(b => b.instruments).filter(m => m !== v && alike(m, v));
 
 function unplace(test) {
   mine.slots = mine.slots.filter(slot => { const now = slot.sound; slot.sounds = slot.sounds.filter(s => !test(s, slot)); slot.pick = Math.max(0, slot.sounds.indexOf(now)); return slot.sounds.length; });
@@ -338,6 +338,7 @@ $('add-drum').onclick = () => {
 $('add-kit').onclick = () => {
   const v = picked, keys = [...new Set(v.zones.flatMap(z => z.hi - z.lo < 12 ? Array.from({ length: z.hi - z.lo + 1 }, (_, i) => z.lo + i) : []))]; let n = 0;
   for (const k of keys) if (addDrum(v, k, k, false)) n++;
+  if (!n) return say('No drums on single keys here. Add them one at a time above.');
   placed(); say(`Added ${plural(n, 'drum')} on the same keys. Check them against the standard drum names, because games don’t always follow them.`);
 };
 // Shows a change to what is placed where, without losing your spot.
@@ -361,8 +362,8 @@ function offer(v) {
     $('match-box').hidden = !match.length; $('match-text').textContent = match.length === 1 ? 'Also place 1 matching sound' : `Also place ${match.length} matching sounds`;
     const keys = usage().get(v) || new Map();
     $('from-key').replaceChildren(...Array.from({ length: 128 }, (_, k) => new Option(noteName(k) + (keys.has(k) ? `, played ${keys.get(k).toLocaleString('en-AU')} times`.replace('played 1 times', 'played once') : ''), k)));
-    const busiest = [...keys].sort((a, b) => b[1] - a[1])[0]?.[0]; setFrom(v.kind === 'Drum kit' ? lastZone?.lo ?? 36 : busiest ?? 60);
-    $('every').checked = v.kind !== 'Drum kit'; $('add-kit').hidden = v.kind !== 'Drum kit'; return;
+    const most = [...keys].sort((a, b) => b[1] - a[1]), busiest = (most.find(([k]) => !placeOf(v, k)) || most[0])?.[0]; setFrom(v.kind === 'Drum kit' ? lastZone?.lo ?? 36 : busiest ?? 60);
+    $('every').checked = false; $('add-kit').hidden = v.kind !== 'Drum kit'; return;
   }
   const sets = soundSets(v);
   $('sound').replaceChildren(...sets.map(l => new Option(`${l[0].name}${v.drum ? ` ${noteName(l[0].key)}` : ''}, ${l[0].title}${l.length > 1 ? ` (${l.length} the same)` : ''}`, v.sounds.indexOf(l[0]))));
@@ -373,21 +374,23 @@ function offer(v) {
   else $('patch').replaceChildren(...patchOptions(p => swap(0, p)), ...BANKS.filter(([b]) => b && b !== KIT).map(([b, n]) => group(n, b === v.bank ? Array.from({ length: 128 }, (_, p) => new Option(`${n} ${p}${swap(b, p)}`, `${b}:${p}`)) : [new Option(`Move to ${n}`, `new:${b}`)])));
   $('patch').value = `${v.bank}:${v.program}`;
 }
-function setFrom(k) { $('from-key').value = k; $('to-drum').replaceChildren(...drumOptions()); $('to-drum').value = picked?.kind === 'Drum kit' && isDrum(k) ? k : 36; }
+function setFrom(k) { const was = $('to-drum').value || 36; $('from-key').value = k; $('to-drum').replaceChildren(...drumOptions()); $('to-drum').value = picked?.kind === 'Drum kit' && isDrum(k) ? k : was; }
 // Sounds that are exactly the same are offered once.
 function soundSets(v) { const m = new Map(); for (const s of v.sounds) { const k = `${s.mark} ${s.key} ${s.shift}`; if (!m.has(k)) m.set(k, []); m.get(k).push(s); } return [...m.values()]; }
 const current = v => soundSets(v).find(l => l.includes(v.sound));
 function ownChanged(v, text) { edited(); mine.show = v ? v.bank : mine.show; tree(); choose(mineRow, v); say(text); }
-$('sound').onchange = () => { const v = picked; v.pick = +$('sound').value; ownChanged(v, `${v.name} now plays ${v.sound.name}.`); };
+$('sound').onchange = () => { const v = picked, own = v.name !== v.was; v.pick = +$('sound').value; v.was = v.usual; if (!own) v.name = v.was; ownChanged(v, `${v.name} now plays ${v.sound.name}.`); };
 $('pitch').append(...Array.from({ length: 73 }, (_, i) => { const n = 36 - i, o = Math.abs(n / 12); return new Option(n ? `${n > 0 ? '+' : '−'}${Math.abs(n)}${n % 12 ? '' : ` (${n > 0 ? 'up' : 'down'} ${o} octave${o > 1 ? 's' : ''})`}` : 'As in the game', n); }));
-$('pitch').onchange = () => { const v = picked, n = +$('pitch').value; for (const s of current(v)) s.shift = n; ownChanged(v, 'Pitch changed. Rebuilt MIDI files allow for it, so songs still play the right notes.'); };
+// Matching sounds move together, so each song still plays the right notes.
+function setPitch(v, n) { const by = n - v.sound.shift, now = v.sound; for (const s of v.sounds) if (alike(s, now)) s.shift += by; }
+$('pitch').onchange = () => { const v = picked; setPitch(v, +$('pitch').value); ownChanged(v, 'Pitch changed. Rebuilt MIDI files allow for it, so songs still play the right notes.'); };
 $('octave').onclick = () => {
   const v = picked, z = v.sound.zones.find(z => z.lo <= 60 && z.hi >= 60) || v.sound.zones[0], s = z.sample, d = s.data, n = s.loop ? Math.max(d.length, Math.round(s.rate)) : d.length;
   const x = Float32Array.from({ length: n }, (_, i) => d[i < d.length ? i : s.ls + (i - s.ls) % (s.le - s.ls)] / 32768), heard = z.scale === 100 && detect(x, s.rate, 0, n);
   const off = heard ? z.root - z.cents / 100 - heard.key - heard.cents / 100 : NaN, to = Math.round(off / 12) * 12;
   if (!(Math.abs(off - to) < 1.5) || Math.abs(to) > 36) return say('No clear octave found. Compare it by ear, and set the pitch yourself.');
   if (to === v.sound.shift) return say('The octave already looks right.');
-  for (const s of current(v)) s.shift = to; ownChanged(v, 'Octave set from the sound itself. Check it by ear.');
+  setPitch(v, to); ownChanged(v, 'Octave set from the sound itself. Check it by ear.');
 };
 $('drop').onclick = () => { const v = picked, gone = new Set(current(v)); unplace(s => gone.has(s)); ownChanged(v, `Removed ${[...gone][0].name} from ${v.name}.`); };
 $('remove').onclick = () => {
@@ -405,17 +408,17 @@ $('banks').append(...BANKS.map(([b, n]) => { const l = make('label'), i = docume
 $('fill').onchange = () => { mine.fill = $('fill').checked; edited(); };
 
 function ownPresets() {
-  const list = mine.slots.filter(s => !s.drum).map(s => ({ bank: s.bank, program: s.program, name: s.name, zones: s.zones })), drums = kit();
+  const list = mine.slots.filter(s => !s.drum).map(s => ({ bank: s.bank, program: s.program, name: s.name.length > 19 ? s.name.replace('Acoustic', 'Acou.').replace('Electric', 'Elec.') : s.name, zones: s.zones })), drums = kit();
   return [...(mine.fill ? fillGaps(list) : list), ...(drums.length ? [{ bank: KIT, program: 0, name: 'Drum kit', zones: drums }] : [])];
 }
 // Songs rewritten to play your soundfont. lost collects what had to be left out.
 function ownMIDI(s, lost) {
   const { song, missing, crowded } = refit(s.seq, s.bank, findPlace); lost.crowded += crowded;
-  for (const [v, n] of missing) { lost.notes += n; lost.from.add(v ? loose(v) : s); }
+  for (const [v, n] of missing) { lost.notes += n; if (v) addAlike(lost.from, v); else lost.from.push({ n: 1 }); }
   return writeMIDI(song, s.name, new Map(mine.slots.filter(s => !s.drum).map(s => [s.bank << 7 | s.program, s.name])));
 }
-const nothingLost = () => ({ notes: 0, crowded: 0, from: new Set() });
-const lostText = l => (l.notes ? ` ${plural(l.notes, 'note')} from ${plural(l.from.size, 'instrument')} not in your soundfont yet ${l.notes === 1 ? 'was' : 'were'} left out.` : '') + (l.crowded ? ` ${plural(l.crowded, 'note')} didn’t fit, because a MIDI file has only 15 channels for tunes.` : '');
+const nothingLost = () => ({ notes: 0, crowded: 0, from: [] });
+const lostText = l => (l.notes ? ` ${plural(l.notes, 'note')} from ${plural(l.from.length, 'instrument')} not in your soundfont yet ${l.notes === 1 ? 'was' : 'were'} left out.` : '') + (l.crowded ? ` ${plural(l.crowded, 'note')} didn’t fit, because a MIDI file has only 15 channels for tunes.` : '');
 $('take-own').onclick = () => { const s = chosen.item, lost = nothingLost(); keep(() => [ownMIDI(s, lost)], safe(`${game.title} ${s.name} for ${mine.name}`) + '.mid', () => lostText(lost)); };
 // The same song and sounds as in the download, for playing on the page.
 function ownSong(s) {
@@ -446,16 +449,23 @@ function edited() {                 // something in the workspace changed
   mine.unsaved = true; mine.edits++; $('ws-state').textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500);
 }
 const gameNames = () => { const out = {}; for (const k of new Set([game.key, ...mine.slots.flatMap(s => s.sounds.map(o => o.game))])) try { const v = k && JSON.parse(localStorage.getItem(k)); if (v) out[k] = v; } catch { /* no names kept */ } return out; };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 function saveNow() {
   clearTimeout(saveTimer); if (!mine.unsaved) return saving;
-  mine.id ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8); const id = mine.id, data = pack(mine, gameNames()); mine.unsaved = false;
-  return saving = saving.then(() => store(data)).then(() => { known = true; try { localStorage.setItem(LAST, id); } catch { /* opens the newest instead */ } if (mine.id === id && !mine.unsaved) $('ws-state').textContent = 'Saved in this browser.'; return works(); })
-    .catch(e => { console.warn(e); if (mine.id === id) { mine.unsaved = true; $('ws-state').textContent = 'This browser couldn’t save your workspace. Save it to a file before you leave.'; } });
+  mine.id ||= newId(); const id = mine.id, data = pack(mine, gameNames()); mine.unsaved = false;
+  return saving = saving.then(async () => {
+    const when = await store(data, mine.id === id ? mine.when : 0);
+    if (when) { if (mine.id === id) mine.when = when; return true; }
+    // Another tab saved this workspace since it was opened here, so keep both.
+    if (mine.id !== id) data.data.id = newId(); else { mine.id = data.data.id = newId(); mine.name = data.data.name = await newName(mine.name); label(); if (chosen === mineRow) $('item-name').textContent = mine.name; }
+    const w = await store(data, 0); if (mine.id === data.data.id) mine.when = w; return false;
+  }).then(same => { const id = data.data.id; known = true; try { localStorage.setItem(LAST, id); } catch { /* opens the newest instead */ } if (mine.id === id && !mine.unsaved) $('ws-state').textContent = same ? 'Saved in this browser.' : `This workspace was also changed in another tab, so this one was saved as ${mine.name}.`; return works(); })
+    .catch(e => { console.warn(e); if (mine.id === data.data.id) { mine.unsaved = true; $('ws-state').textContent = 'This browser couldn’t save your workspace. Save it to a file before you leave.'; } });
 }
 async function works() { const all = await stored().catch(() => []); if (!all.some(w => w.id === mine.id)) all.unshift({ id: mine.id, name: mine.name }); $('ws').replaceChildren(...all.map(w => new Option(w.id === mine.id ? mine.name : w.name, w.id))); $('ws').value = mine.id; return all; }
 const newName = async name => { const taken = new Set((await stored().catch(() => [])).map(w => w.name)); let n = name, i = 2; while (taken.has(n)) n = `${name} ${i++}`; return n; };
 function useWork(w) {
-  clearTimeout(saveTimer); Object.assign(mine, { id: w.id, name: w.name, fill: w.fill, slots: w.slots.map(s => new Slot(s)), unsaved: false }); $('fill').checked = mine.fill;
+  clearTimeout(saveTimer); Object.assign(mine, { id: w.id, when: w.when || 0, name: w.name, fill: w.fill, slots: w.slots.map(s => new Slot(s)), unsaved: false }); $('fill').checked = mine.fill;
   mine.show = [mine.show, ...BANKS.map(b => b[0])].find(b => mine.slots.some(s => s.bank === b)) ?? 0;
   link(game); label(); $('ws-state').textContent = ''; tree(); choose(mineRow);
 }
@@ -560,6 +570,7 @@ function choose(r, open = r.open) {
     about = `${time(seq.seconds)}, ${plural(seq.tracks.length, 'track')}, ${plural(seq.notes, 'note')}${seq.loop ? ', loops' : ''}. ${bank ? `Uses the bank ${bank.name}.` : 'Its instruments are missing from the game file.'}`;
   } else if (stream) about = `${time(item.seconds)}, recorded audio. There are no separate notes or instruments in it.`;
   else if (bank === mine) about = { 0: `${list.length} of 128 General MIDI patches filled.`, [KIT]: `${list.filter(s => isDrum(s.program)).length} of 47 standard drums filled. Each key is a different drum.`, 1: 'For drums that stand alone, outside the main kit.', 2: 'For sounds with no General MIDI equivalent.', 3: 'For loops and phrases.' }[mine.show]
+    + (mine.show && mine.show !== KIT ? ' Some music programs can’t reach extra banks from a MIDI file, so keep what your songs need in General MIDI or the drum kit.' : '')
     + (list.length ? '' : ' Choose an instrument from any song or bank, then pick its place under “My soundfont”. You can mix instruments from different games.');
   else about = bank.songs?.length ? `${plural(list.length, 'instrument')}, used by ${bank.songs.length === 1 ? '1 song or effect' : `${bank.songs.length} songs or effects`}:` : game.archives.includes(bank) ? `${plural(list.length, 'sample')}, including any that no instrument uses.` : 'No song in the game uses this bank.';
   $('item-about').textContent = (item !== mine && item.name !== item.was ? `Called ${item.was} in the game. ` : '') + about;

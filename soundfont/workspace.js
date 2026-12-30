@@ -1,9 +1,9 @@
 // Keeps your own soundfonts between visits, in this browser and as files.
 //
 // A workspace is plain data: { format, version, id, name, fill, slots, samples, names }. Sample data is kept beside it, by mark.
-import { Sample } from './sf2.js?v=10';
-import { writeWAV, writeZIP } from './files.js?v=10';
-import { zipList, zipRead } from './open.js?v=10';
+import { Sample } from './sf2.js?v=11';
+import { writeWAV, writeZIP } from './files.js?v=11';
+import { zipList, zipRead } from './open.js?v=11';
 
 const FORMAT = 'egodeathsquad-soundfont-workspace', VERSION = 1;
 
@@ -76,18 +76,21 @@ function open() {
 }
 const finish = t => new Promise((yes, no) => { t.oncomplete = () => yes(); t.onerror = t.onabort = () => no(t.error || new Error('not saved')); });
 
-export async function store({ data, pcm }) {
+// since is when this copy was last saved. Returns the new time, or 0 without saving if another tab has saved a newer one.
+export async function store({ data, pcm }, since = 0) {
   const d = await open(), t = d.transaction(['work', 'pcm'], 'readwrite'), done = finish(t), p = t.objectStore('pcm');
+  const was = await ask(t.objectStore('work').get(data.id)), when = Math.max(Date.now(), (was?.when || 0) + 1);
+  if (was && was.when !== since) { await done; return 0; }
   // Sounds never change, so each is written only once.
   const have = new Set(await ask(p.getAllKeys())); for (const [m, x] of pcm) if (!have.has(m)) p.put(x, m);
-  t.objectStore('work').put({ ...data, when: Date.now() }); await done;
+  t.objectStore('work').put({ ...data, when }); await done; return when;
 }
 export async function stored() { return (await ask((await open()).transaction('work').objectStore('work').getAll())).map(({ id, name, when }) => ({ id, name, when })).sort((a, b) => b.when - a.when); }
 export async function fetchStored(id) {
   const t = (await open()).transaction(['work', 'pcm']), data = await ask(t.objectStore('work').get(id)); if (!data) return null;
   const p = t.objectStore('pcm'), pcm = new Map(), marks = [...new Set(data.samples.map(s => s.mark))];
   await Promise.all(marks.map(async m => pcm.set(m, await ask(p.get(m)))));
-  return unpack(data, s => pcm.get(s.mark));
+  return { ...unpack(data, s => pcm.get(s.mark)), when: data.when };
 }
 export async function forget(id) {
   const t = (await open()).transaction(['work', 'pcm'], 'readwrite'), done = finish(t), w = t.objectStore('work'), p = t.objectStore('pcm');

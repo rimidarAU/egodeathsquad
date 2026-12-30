@@ -179,5 +179,6 @@ body.drop .screen { outline: 6px dashed var(--signal); outline-offset: -10px; }
 #drum-box .bar { margin-top: 4px; }
 #mine-out { margin-top: 18px; padding-top: 10px; border-top: 2px solid var(--glass); }
 #mine-out .info { margin-top: 8px; }
+#take-mine { margin-top: 10px; }
 #instruments .to { overflow: hidden; text-overflow: ellipsis; color: var(--signal); }
 #instruments [aria-selected=true] .to { color: #5A4E78; font-weight: 700; }

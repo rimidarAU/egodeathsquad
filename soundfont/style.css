@@ -169,10 +169,9 @@ body.drop .screen { outline: 6px dashed var(--signal); outline-offset: -10px; }
 .line input { position: absolute; inset: 0; width: 100% !important; opacity: 0; font-size: 0; cursor: pointer; }
 .line:focus-within { outline: 3px solid var(--key); outline-offset: 2px; }
 .bar button:disabled, .line:disabled { opacity: 0.45; cursor: default; }
-#next { margin-top: 14px; }
 #banks { flex-wrap: wrap; margin-top: 14px; }
 #ws-state { margin-top: 8px; }
-#ws-state:empty, #added:empty { display: none; }
+#ws-state:empty, #added:empty, #own-info:empty { display: none; }
 #added { margin-top: 10px; }
 #drum-box { margin-top: 10px; }
 #drum-box summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; list-style: none; }
@@ -182,3 +181,5 @@ body.drop .screen { outline: 6px dashed var(--signal); outline-offset: -10px; }
 #take-mine { margin-top: 10px; }
 #instruments .to { overflow: hidden; text-overflow: ellipsis; color: var(--signal); }
 #instruments [aria-selected=true] .to { color: #5A4E78; font-weight: 700; }
+#own-bar { margin-top: 24px; }
+#own-info { margin-top: 10px; }

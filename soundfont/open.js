@@ -1,6 +1,6 @@
 // Works out what a file is, unzips it if needed, and returns { title, size, system, banks, songs, streams, archives, loose }.
-import { readGBA } from './gba.js?v=11';
-import { readSDAT, readSTRM, findSDATs } from './nds.js?v=11';
+import { readGBA } from './gba.js?v=12';
+import { readSDAT, readSTRM, findSDATs } from './nds.js?v=12';
 
 const LOGO = [0x24, 0xff, 0xae, 0x51];
 
@@ -63,7 +63,7 @@ export async function zipList(blob) {
 }
 export async function zipRead(blob, { locked, method, packed, local }) {
   if (locked) throw new Error('That zip file has a password. Extract it first.');
-  const lh = new DataView((await bytes(blob, local, local + 30)).buffer);
+  const lh = new DataView((await bytes(blob, local, local + 30)).buffer); if (lh.byteLength < 30) throw new Error('That zip file is damaged.');
   const start = local + 30 + lh.getUint16(26, true) + lh.getUint16(28, true), body = blob.slice(start, start + packed);
   if (method === 0) return body;
   if (method !== 8) throw new Error('That zip file uses a compression method this page can’t open. Extract it first.');

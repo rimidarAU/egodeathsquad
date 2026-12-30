@@ -76,7 +76,30 @@ export function clock({ tempos, division }) {
 export const channelOf = i => i < 9 ? i : i < 15 ? i + 1 : 9;
 
 // labels: Map from program number to instrument name, for naming tracks. renumber: Map from old to new program numbers.
+// Some programs, such as LMMS, give each track only one instrument. So a part that changes instrument becomes
+// one track for each, as far as there are channels. Channel 10 is left out, because it's for drums.
+export function separate(song) {
+  const tracks = song.tracks.map(({ events, drum }) => {
+    if (drum) return { events, drum, parts: [] };
+    const notes = new Map(); let now = 0;
+    for (const e of events) if (e.k === 'prog') now = e.v; else if (e.k === 'on') notes.set(now, (notes.get(now) || 0) + 1);
+    return { events, parts: [...notes].map(([prog, n]) => ({ prog, n })) };
+  });
+  let room = 15 - tracks.filter(t => !t.drum).length;
+  for (const p of tracks.flatMap(t => t.parts.map(p => Object.assign(p, { t }))).sort((a, b) => b.n - a.n)) if (room > 0 && p.t.parts.filter(q => !q.own).length > 1) { p.own = true; room--; }
+  const only = ({ events }, own) => {
+    const out = own.size === 1 ? [{ t: 0, k: 'prog', v: [...own][0] }] : []; let now = 0;
+    for (const e of events) { if (e.k === 'prog') { now = e.v; if (own.size > 1 && own.has(now)) out.push(e); } else if (e.k !== 'on' || own.has(now)) out.push(e); }
+    return out;
+  };
+  return { ...song, tracks: tracks.flatMap(t => {
+    if (t.parts.length < 2) return [{ events: t.events, drum: t.drum }];
+    const rest = t.parts.filter(p => !p.own), sets = [...(rest.length ? [rest] : []), ...t.parts.filter(p => p.own).map(p => [p])];
+    return sets.map(l => ({ events: only(t, new Set(l.map(p => p.prog))) }));
+  }) };
+}
 export function writeMIDI(song, name, labels = new Map(), renumber = null) {
+  song = separate(song);
   const chunks = [], text = new TextEncoder().encode(name);
   const track = list => {
     // Notes end before anything else at the same moment, and start after it.

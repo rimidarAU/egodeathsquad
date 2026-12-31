@@ -25,7 +25,7 @@ try {
   else {
     $('list').replaceChildren(...works.map(({ id, name }) => {
       const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
-      s.textContent = name; b.textContent = 'Save to a file'; b.setAttribute('aria-label', `Save ${name} to a file`); b.onclick = () => save(id); li.append(s, b); return li;
+      s.textContent = name; b.textContent = 'Save to a file'; b.setAttribute('aria-label', `Save to a file: ${name}`); b.onclick = () => save(id); li.append(s, b); return li;
     }));
     $('kept').hidden = false;
   }

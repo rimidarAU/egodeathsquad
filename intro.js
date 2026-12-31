@@ -4,7 +4,7 @@
    its seven regions, the capital last. Each gets the same time, half for the country and half for the landmark that
    stands in it. In the fast half they come round again, a beat each. No stories are told here: that is what
    the programme is for.
-   Shared by /knn24/ ('news'), /knn24/tv/ ('news'), /knn24/opinion/ ('opinion') and /knn24/specialreport/
+   Shared by the main page ('news'), /tv/ ('news'), /opinion/ ('opinion') and the former special report
    ('special': the news titles, until the anchors insist that they stop halfway through).
    They run from the top of the hour on the same clock as everything else, so every device is on the same frame.
    The track: a quiet opening, the beat from 0:49.1 (77.5 a minute), a last hit at 1:40.2, and a long fade.

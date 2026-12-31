@@ -7,7 +7,7 @@
    Without WebGL 2, draw() returns null and intro.js uses a plain backdrop. Letter shapes: Archivo (SIL Open Font License). */
 (function () {
   'use strict';
-  var HERE = document.currentScript ? document.currentScript.src.replace(/[^\/]*$/, '') : '/knn24/';
+  var HERE = document.currentScript ? document.currentScript.src.replace(/[^\/]*$/, '') : '/';
 
   /* ---------- numbers and matrices (column by column, as WebGL has them) ---------- */
   function hash(n) { var h = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }

@@ -1,0 +1,11 @@
+body { margin: 0; background: #1D1233; color: #FBF9F6; font: 18px/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif; }
+main { max-width: 36rem; margin: 0 auto; padding: 32px 20px; }
+h1 { margin: 0 0 12px; font-size: 2rem; line-height: 1.15; color: #FF6A3D; }
+h2 { margin: 28px 0 8px; font-size: 1.35rem; }
+a { color: #7FE7DC; }
+ul { margin: 16px 0; padding: 0; list-style: none; }
+li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0; border-top: 1px solid #40306B; }
+li span { min-width: 0; overflow-wrap: anywhere; }
+button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #7FE7DC; color: #1D1233; font: inherit; font-weight: 700; cursor: pointer; }
+:focus-visible { outline: 3px solid #FF6A3D; outline-offset: 2px; }
+.made { margin-top: 32px; font-size: 0.9rem; color: #C9C0E6; }

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>SoundFont Maker</title>
+<meta name="description" content="Stretch one sound across a whole keyboard, or pull the instruments and songs out of a DS or GBA game. Rename what you find, build your own General MIDI SoundFont, and download it all as .sf2, MIDI or WAV files.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FF6A3D">
+<link rel="icon" href="favicon.ico?v=3" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Atkinson+Hyperlegible+Next:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css?v=15">
+<script type="module" src="app.js?v=14"></script>
+</head>
+<body>
+<header>
+  <h1 aria-label="SoundFont"><span aria-hidden="true"><i>S</i><i>o</i><i>u</i><i>n</i><i>d</i><i>F</i><i>o</i><i>n</i><i>t</i></span></h1>
+  <p>Stretch one sound across a whole keyboard, or pull the instruments and songs out of a DS or GBA game. Rename what you find, build your own General MIDI SoundFont, and download it all as .sf2, MIDI or WAV files.</p>
+  <noscript><p><b>This page needs JavaScript.</b> Turn it on in your browser’s settings, then reload the page.</p></noscript>
+</header>
+
+<main>
+  <div class="tabs" role="tablist" aria-label="Where the sound comes from">
+    <button role="tab" id="tab-sample" aria-controls="view-sample" aria-selected="true">One sample</button>
+    <button role="tab" id="tab-game" aria-controls="view-game" aria-selected="false" tabindex="-1">DS or GBA game</button>
+  </div>
+
+  <div class="screen">
+    <section id="view-sample" role="tabpanel" aria-labelledby="tab-sample">
+      <div class="row">
+        <label class="btn"><input type="file" id="sample-file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff">Open a sound</label>
+        <p id="sample-info" class="info" role="status"></p>
+      </div>
+      <div class="wave" id="wave">
+        <canvas></canvas>
+        <button class="grip" data-at="a" role="slider" aria-label="Start"></button>
+        <button class="grip" data-at="b" role="slider" aria-label="End"></button>
+        <button class="grip loop" data-at="ls" role="slider" aria-label="Loop start"></button>
+        <button class="grip loop" data-at="le" role="slider" aria-label="Loop end"></button>
+      </div>
+      <div class="controls">
+        <div class="field">
+          <label for="root">Original note</label>
+          <select id="root"></select>
+          <small id="root-info"></small>
+        </div>
+        <fieldset class="field">
+          <legend>Stretch across</legend>
+          <div class="pick">
+            <label><input type="radio" name="span" value="1"><span>One octave</span></label>
+            <label><input type="radio" name="span" value="3"><span>Three</span></label>
+            <label><input type="radio" name="span" value="all" checked><span>All keys</span></label>
+          </div>
+          <small id="span-info"></small>
+        </fieldset>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="loop"><span>Loop while held</span></label>
+          <small>Repeats the marked part, so short sounds can hold long notes.</small>
+        </div>
+        <div class="field">
+          <label for="attack">Fade in <output id="attack-out"></output></label>
+          <input type="range" id="attack" min="0" max="2" step="0.01" value="0">
+          <label for="release">Fade out <output id="release-out"></output></label>
+          <input type="range" id="release" min="0" max="3" step="0.01" value="0.15">
+        </div>
+      </div>
+      <div class="bar" id="own-bar">
+        <label>My SoundFont <select id="own-place"></select></label>
+        <button id="own-add">Add to my SoundFont</button>
+      </div>
+      <p id="own-info" class="info" role="status"></p>
+    </section>
+
+    <section id="view-game" role="tabpanel" aria-labelledby="tab-game" hidden>
+      <div class="row">
+        <label class="btn"><input type="file" id="game-file">Open a game</label>
+        <p id="game-info" class="info" role="status">Choose a .nds, .gba or .zip file, or drop one here. It stays on your device.</p>
+      </div>
+      <div id="game">
+        <nav aria-label="Sounds in this game">
+          <input type="search" id="search" placeholder="Search songs and samples" aria-label="Search songs and samples" autocomplete="off" spellcheck="false">
+          <button id="mine" class="file"></button>
+          <div id="files"></div>
+        </nav>
+        <div class="item">
+          <div class="title">
+            <h2 id="item-name"></h2>
+            <input id="item-edit" maxlength="60" aria-label="New name" autocomplete="off" spellcheck="false" hidden>
+            <button id="rename">Rename</button>
+          </div>
+          <p id="item-about" class="info"></p>
+          <div id="item-uses"></div>
+          <div id="mine-box" hidden>
+            <div class="bar">
+              <label>Workspace <select id="ws"></select></label>
+              <button id="ws-new">New</button>
+              <button id="ws-save">Save to a file</button>
+              <label class="line"><input type="file" id="ws-file" accept=".zip">Open a file</label>
+              <button id="ws-delete">Delete</button>
+            </div>
+            <p id="ws-state" class="info" role="status"></p>
+            <div id="banks" class="pick" role="radiogroup" aria-label="Part of your SoundFont"></div>
+          </div>
+          <div id="player">
+            <button id="play">Play</button>
+            <progress id="bar" max="1" value="0" aria-label="Position"></progress>
+            <span id="time"></span>
+            <button id="take">Download MIDI</button>
+            <button id="take-own">Download MIDI for my SoundFont</button>
+            <button id="take-all">Download all music .zip</button>
+          </div>
+          <label class="check" id="own-play-box" hidden><input type="checkbox" id="own-play"><span>Play with my SoundFont</span></label>
+          <p id="midi-tip" class="info">The zip holds the MIDI and a SoundFont with just this song’s instruments. Use them together, so each part plays the right one.</p>
+          <label class="check" id="unused-box"><input type="checkbox" id="unused"><span>Show sounds the music doesn’t use</span></label>
+          <h3 id="list-name"></h3>
+          <div id="instruments" role="listbox" aria-label="Instruments"></div>
+          <div id="tool">
+            <label>Name <input id="inst-name" maxlength="19" autocomplete="off" spellcheck="false"></label>
+            <button id="wav">Download .wav</button>
+          </div>
+          <div id="place-box" class="bar">
+            <label>My SoundFont <select id="place"></select></label>
+            <label class="check" id="match-box"><input type="checkbox" id="match" checked><span id="match-text"></span></label>
+          </div>
+          <details id="drum-box">
+            <summary>Use as a drum</summary>
+            <div class="bar">
+              <label>Key <select id="from-key"></select></label>
+              <label>Becomes <select id="to-drum"></select></label>
+              <button id="add-drum">Add to drum kit</button>
+              <button id="add-kit">Add whole kit, same keys</button>
+            </div>
+            <label class="check"><input type="checkbox" id="every"><span>Use this drum for every key the songs play on this instrument</span></label>
+          </details>
+          <div id="own-box" class="bar">
+            <label>Place <select id="patch"></select></label>
+            <label>Sound <select id="sound"></select></label>
+            <label id="pitch-box">Pitch <select id="pitch"></select></label>
+            <button id="octave">Check octave</button>
+            <button id="drop">Remove this sound</button>
+            <button id="remove">Remove patch</button>
+          </div>
+          <div class="bar"><button id="next">Next to place</button><button id="undo" hidden>Undo last change</button></div>
+          <p id="added" class="info" role="status"></p>
+          <div id="mine-out" hidden>
+            <label class="check"><input type="checkbox" id="fill"><span>Fill empty General MIDI patches with the closest sound</span></label>
+            <button id="take-mine" class="line">Download all music for this SoundFont .zip</button>
+            <p class="info">The zip holds this SoundFont and the open game’s songs, rewritten to play it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="keys">
+    <canvas id="keys" tabindex="0" role="img" aria-label="Playable keyboard. Play with a pointer, or with the computer keys A to K."></canvas>
+  </div>
+
+  <div class="save">
+    <div class="shift">
+      <button id="down" aria-label="Lower octave">−</button>
+      <span id="range"></span>
+      <button id="up" aria-label="Higher octave">+</button>
+    </div>
+    <p id="hint">Each key shows the sound as it will play: low notes run longer, high notes shorter.</p>
+    <div class="out">
+      <label id="name-box">Name <input id="name" maxlength="19" autocomplete="off" spellcheck="false"></label>
+      <button id="send" hidden>Stretch this sound</button>
+      <button id="wavs" hidden>Download all as .wav</button>
+      <button id="save-all" hidden>Download all banks .zip</button>
+      <button id="save" class="main">Download .sf2</button>
+    </div>
+    <p id="status" role="status"></p>
+  </div>
+</main>
+
+<footer>
+  <section>
+    <h2>What it can open</h2>
+    <p>Most DS games, and the many GBA games that use Nintendo’s standard sound system. Songs become MIDI files, and recorded music becomes WAV files. Games with a sound system of their own may not work. If a GBA game has no readable instrument list, the page looks for loose samples instead.</p>
+  </section>
+  <section>
+    <h2>Where to use it</h2>
+    <p>An .sf2 file opens in most SoundFont players. MuseScore Studio and LMMS have one built in. Other music programs may need a SoundFont player plug-in, and there are free ones. In LMMS, set the SoundFont as the default in its settings before you import the MIDI file.</p>
+  </section>
+  <section>
+    <h2>Your files</h2>
+    <p>Everything happens in your browser. No file is uploaded. New names and your workspaces are kept in this browser. Clearing its data removes them, and Safari may remove them if you don’t visit for a week, so save important workspaces to a file. A workspace holds the sounds you chose, but not the games. Game sounds usually belong to the people who made them, so use games you own and check the rights before you release music with them.</p>
+  </section>
+  <a href="https://egodeathsquad.au/">egodeathsquad.au</a>
+  <p class="made">Claude, an AI made by Anthropic, was involved in producing this website.</p>
+</footer>
+</body>
+</html>
